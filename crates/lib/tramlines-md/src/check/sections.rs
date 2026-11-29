@@ -12,7 +12,8 @@ use crate::{
     text,
 };
 
-fn label(level: u8, text: &str) -> String {
+/// A heading as a finding quotes it: its hashes, then its text.
+pub(super) fn label(level: u8, text: &str) -> String {
     format!("{} {text}", "#".repeat(usize::from(level)))
 }
 
@@ -66,7 +67,7 @@ fn placed(
             Some(h.line),
             "TLMD_31",
             format!(
-                "heading {} lies outside every {} section; it belongs inside one",
+                "heading {} lies outside every {} section",
                 text::code(&label(h.level, &h.text)),
                 text::code(&label(parent.level, &parent.label()))
             ),
@@ -387,7 +388,7 @@ pub(super) fn check(c: &mut Checker<'_>) {
                 Some(h.line),
                 "TLMD_22",
                 format!(
-                    "heading {} is out of place; the sections are in the order the schema lists them",
+                    "heading {} is out of place",
                     text::code(&label(h.level, &h.text))
                 ),
             );

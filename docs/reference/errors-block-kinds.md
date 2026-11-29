@@ -1,7 +1,7 @@
 ---
 type: ErrorReference
 id: errors-block-kinds
-title: 'Errors: kinds of block'
+title: "Errors: kinds of block"
 description: The errors that tramlines reports for what a block of each kind declares and contains, such as the tag of a code block or the header of a table, and how to fix each one.
 order: 51
 ---
@@ -24,7 +24,7 @@ A block of the schema declares a key that doesn't apply to its kind, or contains
 
 ### Cause
 
-The error is on the schema. Some keys of a block apply to one kind only: `lang` and `fence` to `code`, `columns` and `columns-open` to `table`, and `source-pattern` to `image`. The error also occurs when a unit rule with `text` sits under a block other than prose, a blockquote, or a list. It occurs too when a rule under `lines` declares `blocks`.
+The error is on the schema. Some keys of a block apply to one kind only: `lang` to `code`, `columns` and `columns-open` to `table`, and `source-pattern` to `image`. The error also occurs when a unit rule with `text` sits under a block other than prose, a blockquote, or a list. It occurs too when a rule under `lines` declares `blocks`.
 
 ### Fix
 
@@ -42,7 +42,7 @@ sections:
   - heading: Note
     level: 1
     blocks:
-      - { kind: prose, lang: text, example: Buy milk. }
+      - { kind: prose, lang: text }
 ```
 
 **`note.md`**
@@ -70,7 +70,15 @@ sections:
   - heading: Note
     level: 1
     blocks:
-      - { kind: prose, example: Buy milk. }
+      - { kind: prose }
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
+
+Buy milk.
 ```
 
 ```console
@@ -110,7 +118,7 @@ sections:
   - heading: Config
     level: 1
     blocks:
-      - { kind: code, example: 'port: 80' }
+      - { kind: code }
 ```
 
 **`note.md`**
@@ -140,8 +148,18 @@ sections:
   - heading: Config
     level: 1
     blocks:
-      - { kind: code, lang: yaml, example: 'port: 80' }
+      - { kind: code, lang: yaml }
 ```
+
+**`note.example.md`**
+
+````markdown
+# Config
+
+```yaml
+port: 80
+```
+````
 
 ```console
 $ tramlines validate --schema note.yaml note.md
@@ -179,7 +197,7 @@ sections:
   - heading: Config
     level: 1
     blocks:
-      - { kind: code, lang: yaml, example: 'port: 80' }
+      - { kind: code, lang: yaml }
 ```
 
 **`note.md`**
@@ -188,7 +206,7 @@ sections:
 # Config
 
 ```json
-{"port": 80}
+{ "port": 80 }
 ```
 ````
 
@@ -246,7 +264,17 @@ sections:
   - heading: Prices
     level: 1
     blocks:
-      - { kind: table, columns: [Item, Price], example: Milk | 1.20 }
+      - { kind: table, columns: [Item, Price] }
+```
+
+**`note.example.md`**
+
+```markdown
+# Prices
+
+| Item | Price |
+| ---- | ----- |
+| Milk | 1.20  |
 ```
 
 **`note.md`**
@@ -283,149 +311,6 @@ $ tramlines validate --schema note.yaml note.md
 0 errors, 0 warnings
 ```
 
-## TLMD_207
-
-A table block of the schema declares `example-columns` that names no column, or its `columns` or its `columns-open` reject the header that the key names ([TLMD_207][sokf:tramlines:tramlines-md-spec#tlmd_207]).
-
-### Message
-
-```text
-<file>:<line>: error[TLMD_207]: `example-columns` names no column, so the scaffold writes a header with no cell
-<file>:<line>: error[TLMD_207]: `example-columns` names the header of a table with `columns: []` and `columns-open: true`, and the block declares `columns`, which the scaffold writes as its header
-<file>:<line>: error[TLMD_207]: `example-columns` names the header of a table with `columns: []` and `columns-open: true`, and the block does not declare `columns-open: true`, so its check accepts no header but an empty one
-```
-
-### Cause
-
-The error is on the schema. `example-columns` names the header row of the scaffold of a table whose columns vary from document to document, which the block declares as `columns: []` and `columns-open: true`. A block with columns of its own writes them as the header of its scaffold. A block without `columns-open: true` accepts only an empty header, so the header of `example-columns` fails the check of the table.
-
-### Fix
-
-Remove `example-columns` from a block that declares its columns. On a block whose columns vary, declare `columns: []` and `columns-open: true`.
-
-### Example
-
-This schema names the header of its scaffold, and its table accepts no column:
-
-**`ports.yaml`**
-
-```yaml
-line-limit: 0
-sections:
-  - heading: Ports
-    level: 1
-    blocks:
-      - kind: table
-        columns: []
-        example-columns: [Port, Program]
-        example: edit | acme
-```
-
-**`ports.md`**
-
-```markdown
-# Ports
-
-| Port | Program |
-| ---- | ------- |
-| edit | acme    |
-```
-
-```console
-$ tramlines validate --schema ports.yaml ports.md
-ports.yaml:6: error[TLMD_207]: `example-columns` names the header of a table with `columns: []` and `columns-open: true`, and the block does not declare `columns-open: true`, so its check accepts no header but an empty one
-1 error, 0 warnings
-[exit 1]
-```
-
-Accept the columns of each document:
-
-**`ports.yaml`**
-
-```yaml
-line-limit: 0
-sections:
-  - heading: Ports
-    level: 1
-    blocks:
-      - kind: table
-        columns: []
-        columns-open: true
-        example-columns: [Port, Program]
-        example: edit | acme
-```
-
-```console
-$ tramlines validate --schema ports.yaml ports.md
-0 errors, 0 warnings
-```
-
-## TLMD_208
-
-A row that the scaffold writes in a table block has a different number of cells from the `example-columns` of the block ([TLMD_208][sokf:tramlines:tramlines-md-spec#tlmd_208]).
-
-### Message
-
-```text
-<file>:<line>: error[TLMD_208]: the schema derives no scaffold: the example row `<row>` has <n> cells, and `example-columns` names <m> columns
-```
-
-### Cause
-
-The error is on the schema, at the rule whose example gives the row, or at the block when the row is the example of the block. The scaffold writes the header row from `example-columns` and each row of the scaffold under it, so a row with more or fewer cells than the header doesn't fit the table. The rows are the ones that the scaffold writes: the example of the block, of a unit rule, or of the format that a unit rule binds, but not the example of a position of a sequence that the scaffold leaves out. A row of the example is its cells joined by `|`, without the outer pipes, and an escaped pipe, `\|`, is part of a cell.
-
-### Fix
-
-Give each row of the example, or of the example of the format, one cell for each column of `example-columns`, or name a column in `example-columns` for each cell.
-
-### Example
-
-This schema names one column and gives a row of two cells:
-
-**`ports.yaml`**
-
-```yaml
-line-limit: 0
-sections:
-  - heading: Ports
-    level: 1
-    blocks:
-      - kind: table
-        columns: []
-        columns-open: true
-        example-columns: [Port]
-        example: edit | acme
-```
-
-```console
-$ tramlines validate --schema ports.yaml ports.md
-ports.yaml:6: error[TLMD_208]: the schema derives no scaffold: the example row `edit | acme` has 2 cells, and `example-columns` names 1 column
-1 error, 0 warnings
-[exit 1]
-```
-
-Name the second column:
-
-**`ports.yaml`**
-
-```yaml
-line-limit: 0
-sections:
-  - heading: Ports
-    level: 1
-    blocks:
-      - kind: table
-        columns: []
-        columns-open: true
-        example-columns: [Port, Program]
-        example: edit | acme
-```
-
-```console
-$ tramlines validate --schema ports.yaml ports.md
-0 errors, 0 warnings
-```
-
 ## TLMD_45
 
 A block contains HTML, and its rule doesn't accept HTML ([TLMD_45][sokf:tramlines:tramlines-md-spec#tlmd_45]).
@@ -456,7 +341,15 @@ sections:
   - heading: Note
     level: 1
     blocks:
-      - { kind: prose, example: Buy milk. }
+      - { kind: prose }
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
+
+Buy **milk**.
 ```
 
 **`note.md`**
@@ -496,8 +389,8 @@ The path of an image doesn't match the `source-pattern` of its block ([TLMD_163]
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_163]: the image `<path>` does not match `<pattern>`; a target of this kind reads `<example>` (schema <id>, <place of the rule>)
-<file>:<line>: error[TLMD_163]: the image `<reference>` names a document; this rule takes what matches `<pattern>`, a file or an asset by its path; a target of this kind reads `<example>` (schema <id>, <place of the rule>)
+<file>:<line>: error[TLMD_163]: the image `<path>` does not match `<pattern>`[; a target of this kind reads `<example>`] (schema <id>, <place of the rule>)
+<file>:<line>: error[TLMD_163]: the image `<reference>` names a document; this rule takes what matches `<pattern>`, a file or an asset by its path[; a target of this kind reads `<example>`] (schema <id>, <place of the rule>)
 ```
 
 ### Cause
@@ -522,7 +415,14 @@ sections:
     blocks:
       - kind: image
         source-pattern: '^images/.+\.svg$'
-        example: '![Flow](images/flow.svg)'
+```
+
+**`note.example.md`**
+
+```markdown
+# Diagram
+
+![Flow](images/flow.svg)
 ```
 
 **`note.md`**
@@ -535,7 +435,7 @@ sections:
 
 ```console
 $ tramlines validate --schema note.yaml note.md
-note.md:3: error[TLMD_163]: the image `flow.png` does not match `^images/.+\.svg$`; a target of this kind reads `![Flow](images/flow.svg)` (schema note, section "Diagram" block 1)
+note.md:3: error[TLMD_163]: the image `flow.png` does not match `^images/.+\.svg$`; a target of this kind reads `images/flow.svg` (schema note, section "Diagram" block 1)
 1 error, 0 warnings
 [exit 1]
 ```
@@ -586,9 +486,9 @@ sections:
     level: 1
     blocks:
       - kind: bullet-list
-        each: { template: 'STEP ${}', example: STEP Open the lid. }
+        each: { template: "STEP ${}" }
         rules:
-          - { template: 'NOTE ${}', min: 0, example: NOTE Use both hands. }
+          - { template: "NOTE ${}", min: 0 }
 ```
 
 **`note.md`**
@@ -618,8 +518,16 @@ sections:
     blocks:
       - kind: bullet-list
         rules:
-          - { template: 'STEP ${}', example: STEP Open the lid. }
-          - { template: 'NOTE ${}', min: 0, example: NOTE Use both hands. }
+          - { template: "STEP ${}" }
+          - { template: "NOTE ${}", min: 0 }
+```
+
+**`note.example.md`**
+
+```markdown
+# Steps
+
+- STEP Open the lid.
 ```
 
 ```console
@@ -634,7 +542,7 @@ A blockquote contains a heading ([TLMD_172][sokf:tramlines:tramlines-md-spec#tlm
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_172]: heading `<heading>` is inside a blockquote; a heading of the document stands outside every quote (schema <id>, <place of the rule>)
+<file>:<line>: error[TLMD_172]: heading `<heading>` is inside a blockquote (schema <id>, <place of the rule>)
 ```
 
 ### Cause
@@ -658,9 +566,19 @@ sections:
     level: 1
     blocks:
       - kind: blockquote
-        example: Keep the lid closed.
       - kind: bullet-list
-        example: Open the lid.
+```
+
+**`note.example.md`**
+
+```markdown
+# Notes
+
+> Keep the lid closed.
+>
+> Why: the steam escapes.
+
+- Open the lid.
 ```
 
 This document puts a heading inside the quote:
@@ -679,7 +597,7 @@ This document puts a heading inside the quote:
 
 ```console
 $ tramlines validate --schema note.yaml note.md
-note.md:5: error[TLMD_172]: heading `## Why` is inside a blockquote; a heading of the document stands outside every quote (schema note, section "Notes" block 1)
+note.md:5: error[TLMD_172]: heading `## Why` is inside a blockquote (schema note, section "Notes" block 1)
 1 error, 0 warnings
 [exit 1]
 ```
@@ -710,8 +628,6 @@ $ tramlines validate --schema note.yaml note.md
 [sokf:tramlines:tramlines-md-spec#tlmd_163]: /knowledge/spec/tramlines-md-spec.md#tlmd_163
 [sokf:tramlines:tramlines-md-spec#tlmd_172]: /knowledge/spec/tramlines-md-spec.md#tlmd_172
 [sokf:tramlines:tramlines-md-spec#tlmd_200]: /knowledge/spec/tramlines-md-spec.md#tlmd_200
-[sokf:tramlines:tramlines-md-spec#tlmd_207]: /knowledge/spec/tramlines-md-spec.md#tlmd_207
-[sokf:tramlines:tramlines-md-spec#tlmd_208]: /knowledge/spec/tramlines-md-spec.md#tlmd_208
 [sokf:tramlines:tramlines-md-spec#tlmd_42]: /knowledge/spec/tramlines-md-spec.md#tlmd_42
 [sokf:tramlines:tramlines-md-spec#tlmd_43]: /knowledge/spec/tramlines-md-spec.md#tlmd_43
 [sokf:tramlines:tramlines-md-spec#tlmd_44]: /knowledge/spec/tramlines-md-spec.md#tlmd_44

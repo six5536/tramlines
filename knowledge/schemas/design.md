@@ -5,14 +5,13 @@ title: Design schema
 description: "A design explains how one building block is built, for the developer or agent who changes its code: its approach, its modules and how they work together, its interfaces and data, its limits, and the decisions behind it."
 ---
 
-<!-- prettier-ignore -->
 ````yaml
-line-limit: 2000
+line-limit: 0
 labels: [human, agent]
 root: /knowledge/designs
 # A `Planned:` paragraph promises work that an open issue owns, so it links no
 # closed issue.
-current-links: ['^Planned: ']
+current-links: ["^Planned: "]
 
 guidance: >
   A design describes how one building block is built, so that a developer can change its
@@ -31,12 +30,12 @@ frontmatter:
   id:
     template: "design-${:slug}"
   code:
-    template: '${:requirement-code}'
+    template: "${:requirement-code}"
     guidance: >
       The code is 1 to 10 capital letters, and it begins every key in the design, such as
       PLMB-1 and PLMB_P-1. It differs from the code of the contract, so that the design's
       keys never collide with the contract's keys.
-    example: 'PLMB'
+    example: "PLMB"
   resource:
     list: true
     min: 1
@@ -44,9 +43,9 @@ frontmatter:
       The resource lists the paths of the block's code, one directory or file for each
       module, so that `sokf graph` finds the design from any of those paths. A path that
       an open issue's Files section links counts before the file exists.
-    example: '/sys/src/cmd/plumb'
+    example: "/sys/src/cmd/plumb"
   description:
-    example: 'How the plumber matches each message against the rules and delivers it to a port.'
+    example: "How the plumber matches each message against the rules and delivers it to a port."
 
 # The architecture overview lists every design in its Designs section.
 cited-by:
@@ -58,21 +57,21 @@ links:
     guidance: The design has one implements link to each contract that the block implements, and none when the block implements no contract.
 
 types:
-  module-name: '[A-Z][^*`:]*|`[^`]+`'
-  topic: '[A-Z][^*`:]*|`[^`]+`'
+  module-name: "[A-Z][^*`:]*|`[^`]+`"
+  topic: "[A-Z][^*`:]*|`[^`]+`"
   labelled-text: '[A-Z`].*\.'
 
 formats:
   decision:
-    template: '**${:topic}**: ${}. Why: ${}.'
-    example: '**File server**: The plumber is a file server, and programs send and receive messages by writing and reading its files. Why: a program needs no new mechanism to use the plumber.'
+    template: "**${:topic}**: ${}. Why: ${}."
+    example: "**File server**: The plumber is a file server, and programs send and receive messages by writing and reading its files. Why: a program needs no new mechanism to use the plumber."
   planned:
     pattern: '^Planned: [A-Z`].*\[[^\]]+\]\[sokf:[^\]]*issue-[^\]]+\].*\.$'
-    example: 'Planned: `matchruleset` also returns the number of the failed pattern, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes.'
+    example: "Planned: `matchruleset` also returns the number of the failed pattern, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes."
 
 prohibited-patterns:
   - pattern: '\*\*[^*]+\*\*([^:]|$)'
-    message: 'The body uses bold only for a topic that a colon ends.'
+    message: "The body uses bold only for a topic that a colon ends."
 
 sections:
   - heading: { from: title }
@@ -87,28 +86,28 @@ sections:
       - kind: prose
         sequence:
           - pattern: '^[A-Z].*\.$'
-            example: 'This design describes how the plumber is built.'
+            example: "This design describes how the plumber is built."
           - pattern: '^[A-Z].*\[[^\]]+\]\[sokf:([a-z0-9-]+:)?architecture#[a-z0-9_-]+\].*\.$'
-            example: 'The [plumber][sokf:architecture#plumber] passes messages between interactive programs. A program writes a message to `/mnt/plumb/send`, and the plumber delivers it to the port that the first matching rule set names, such as `edit` for the text editor. The plumber implements the [Plumbing][sokf:contract-plumbing] contract. The contract promises each program that has opened a port one copy of each message sent to that port. It also promises that a write to `send` fails when no rule set matches and the message names no port.'
+            example: "The [plumber][sokf:architecture#plumber] passes messages between interactive programs. A program writes a message to `/mnt/plumb/send`, and the plumber delivers it to the port that the first matching rule set names, such as `edit` for the text editor. The plumber implements the [Plumbing][sokf:contract-plumbing] contract. The contract promises each program that has opened a port one copy of each message sent to that port. It also promises that a write to `send` fails when no rule set matches and the message names no port."
           - pattern: '^[A-Z`].*\.$'
             repeat: true
-            example: 'The plumber doesn''t interpret the data that it passes, beyond what the rules say, and it doesn''t confirm that a message was read. Each program decides what to do with a message that it reads. The sender of a message fills in the message''s working directory.'
+            example: "The plumber doesn't interpret the data that it passes, beyond what the rules say, and it doesn't confirm that a message was read. Each program decides what to do with a message that it reads. The sender of a message fills in the message's working directory."
       - kind: bullet-list
         guidance: >
           The contents list has one item for each section of the design,
           in order. Each item links to the section's heading.
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Approach](#approach)'
-            - '[Structure](#structure)'
-            - '[Runtime behaviour](#runtime-behaviour)'
-            - '[Interfaces](#interfaces)'
-            - '[Data](#data)'
-            - '[Cross-cutting concerns](#cross-cutting-concerns)'
-            - '[Limits](#limits)'
-            - '[Changing the plumber](#changing-the-plumber)'
-            - '[Decisions](#decisions)'
+            - "[Approach](#approach)"
+            - "[Structure](#structure)"
+            - "[Runtime behaviour](#runtime-behaviour)"
+            - "[Interfaces](#interfaces)"
+            - "[Data](#data)"
+            - "[Cross-cutting concerns](#cross-cutting-concerns)"
+            - "[Limits](#limits)"
+            - "[Changing the plumber](#changing-the-plumber)"
+            - "[Decisions](#decisions)"
 
   - heading: Approach
     level: 2
@@ -119,17 +118,17 @@ sections:
     blocks:
       - kind: prose
         each:
-          pattern: '^[A-Z`].*[.:]$'
-          example: 'The plumber rests on these ideas:'
+          pattern: "^[A-Z`].*[.:]$"
+          example: "The plumber rests on these ideas:"
       - kind: bullet-list
         optional: true
         guidance: Each item states one idea, usually in one sentence, and a longer idea becomes two items.
         each:
           pattern: '^[A-Z`].*\.$'
           example:
-            - 'The plumber is a file server, and programs pass messages by writing and reading its files.'
-            - 'Rules kept in one file decide where every message goes, and a user changes them while the plumber runs.'
-            - 'A write to `send` never waits for the message to be read.'
+            - "The plumber is a file server, and programs pass messages by writing and reading its files."
+            - "Rules kept in one file decide where every message goes, and a user changes them while the plumber runs."
+            - "A write to `send` never waits for the message to be read."
 
   - heading: Structure
     level: 2
@@ -152,16 +151,26 @@ sections:
           - pattern: '^[A-Z].*\.$'
             rule-id: opening-paragraph
             min: 1
-            prohibited-patterns: [{pattern: '^`', message: 'The opening paragraph begins with a word, not with code.'}, {pattern: ' Code: \[', message: 'The opening paragraph links no module''s code, because each module''s paragraph links its own.'}]
-            example: 'The modules of the plumber are in [`/sys/src/cmd/plumb`](/sys/src/cmd/plumb). Programs reach the plumber only through the files that the file server serves in `/mnt/plumb`, never by calling its functions.'
-          - template: '**${name:module-name}**: ${:labelled-text} Code: [${}](/${}).'
+            prohibited-patterns:
+              [
+                {
+                  pattern: "^`",
+                  message: "The opening paragraph begins with a word, not with code.",
+                },
+                {
+                  pattern: ' Code: \[',
+                  message: "The opening paragraph links no module's code, because each module's paragraph links its own.",
+                },
+              ]
+            example: "The modules of the plumber are in [`/sys/src/cmd/plumb`](/sys/src/cmd/plumb). Programs reach the plumber only through the files that the file server serves in `/mnt/plumb`, never by calling its functions."
+          - template: "**${name:module-name}**: ${:labelled-text} Code: [${}](/${})."
             key: name
             min: 1
             example:
-              - '**Main module**: The main module reads the user''s rules from `lib/plumbing` in the home directory, creates each port that a rule set names, and starts the file server. It prints `parse error` and exits when the rules have a syntax error. Code: [`plumber.c`](/sys/src/cmd/plumb/plumber.c).'
-              - '**Rules reader**: The rules reader parses the text of the rules into a list of `Ruleset`s, and it is the only module that understands the syntax of the rules. It turns the name of each verb into the verb''s number. Code: [`rules.c`](/sys/src/cmd/plumb/rules.c).'
-              - '**Matcher**: The matcher tests whether a message matches a rule set, and rewrites the message as the rule set says. When the message has a `click` attribute, the matcher narrows the data to the text that the patterns match around the click position. Code: [`match.c`](/sys/src/cmd/plumb/match.c).'
-              - '**File server**: The file server serves the files in `/mnt/plumb` over 9P, the Plan 9 file protocol, and collects each message that a program writes to `send`. It keeps a queue of messages for each port, and starts the program that a `plumb start` or `plumb client` action names. Code: [`fsys.c`](/sys/src/cmd/plumb/fsys.c).'
+              - "**Main module**: The main module reads the user's rules from `lib/plumbing` in the home directory, creates each port that a rule set names, and starts the file server. It prints `parse error` and exits when the rules have a syntax error. Code: [`plumber.c`](/sys/src/cmd/plumb/plumber.c)."
+              - "**Rules reader**: The rules reader parses the text of the rules into a list of `Ruleset`s, and it is the only module that understands the syntax of the rules. It turns the name of each verb into the verb's number. Code: [`rules.c`](/sys/src/cmd/plumb/rules.c)."
+              - "**Matcher**: The matcher tests whether a message matches a rule set, and rewrites the message as the rule set says. When the message has a `click` attribute, the matcher narrows the data to the text that the patterns match around the click position. Code: [`match.c`](/sys/src/cmd/plumb/match.c)."
+              - "**File server**: The file server serves the files in `/mnt/plumb` over 9P, the Plan 9 file protocol, and collects each message that a program writes to `send`. It keeps a queue of messages for each port, and starts the program that a `plumb start` or `plumb client` action names. Code: [`fsys.c`](/sys/src/cmd/plumb/fsys.c)."
       - kind: code
         optional: true
         guidance: >
@@ -209,45 +218,77 @@ sections:
               max: { hard: 1, when-at-limit: "Put the rest in the text before the diagram." }
             - format: flowchart-type
               min: 1
-              max: { hard: 1, when-at-limit: "Draw a task in the Runtime behaviour section, and the data in the Data section." }
+              max:
+                {
+                  hard: 1,
+                  when-at-limit: "Draw a task in the Runtime behaviour section, and the data in the Data section.",
+                }
             - format: node
               min: 2
-              max: { hard: 9, when-at-limit: "Draw only the modules of this level, and give a larger module a design of its own. Never fold several stores into one node to stay within the count." }
+              max:
+                {
+                  hard: 9,
+                  when-at-limit: "Draw only the modules of this level, and give a larger module a design of its own. Never fold several stores into one node to stay within the count.",
+                }
               prohibited-patterns:
-                - pattern: ':::(user|neighbour|external|contract|group)$'
+                - pattern: ":::(user|neighbour|external|contract|group)$"
                   message: A node of the parts diagram is a block or a store of this design, so it takes neither the user, neighbour, external, contract, nor group class, although the diagram declares each class.
             - format: arrow
               min: 1
-              max: { hard: 9, when-at-limit: "Join the exchanges between two nodes into one arrow, such as `Sends and reads`. Never join the exchanges with different modules into one arrow to stay within the count." }
+              max:
+                {
+                  hard: 9,
+                  when-at-limit: "Join the exchanges between two nodes into one arrow, such as `Sends and reads`. Never join the exchanges with different modules into one arrow to stay within the count.",
+                }
             - format: class-style
               min: 7
-              max: { hard: 7, when-at-limit: "Say in a node's label what sets it apart from the others of its class." }
-            - select-pattern: '^classDef user '
+              max:
+                {
+                  hard: 7,
+                  when-at-limit: "Say in a node's label what sets it apart from the others of its class.",
+                }
+            - select-pattern: "^classDef user "
               min: 1
-            - select-pattern: '^classDef block '
+            - select-pattern: "^classDef block "
               min: 1
-            - select-pattern: '^classDef neighbour '
+            - select-pattern: "^classDef neighbour "
               min: 1
-            - select-pattern: '^classDef external '
+            - select-pattern: "^classDef external "
               min: 1
-            - select-pattern: '^classDef store '
+            - select-pattern: "^classDef store "
               min: 1
-            - select-pattern: '^classDef contract '
+            - select-pattern: "^classDef contract "
               min: 1
-            - select-pattern: '^classDef group '
+            - select-pattern: "^classDef group "
               min: 1
             - format: canvas
               min: 1
-              max: { hard: 1, when-at-limit: "Show the hosts that the block runs on in the architecture's Deployment section." }
+              max:
+                {
+                  hard: 1,
+                  when-at-limit: "Show the hosts that the block runs on in the architecture's Deployment section.",
+                }
             - format: boundary
               min: 1
-              max: { hard: 1, when-at-limit: "Show the blocks that this block connects to in the architecture." }
+              max:
+                {
+                  hard: 1,
+                  when-at-limit: "Show the blocks that this block connects to in the architecture.",
+                }
             - format: boundary-style
               min: 1
-              max: { hard: 1, when-at-limit: "Draw the modules of another block in that block's design." }
+              max:
+                {
+                  hard: 1,
+                  when-at-limit: "Draw the modules of another block in that block's design.",
+                }
             - format: ground-end
               min: 2
-              max: { hard: 2, when-at-limit: "Draw a set of modules that belong together as one module." }
+              max:
+                {
+                  hard: 2,
+                  when-at-limit: "Draw a set of modules that belong together as one module.",
+                }
 
   - heading: Runtime behaviour
     level: 2
@@ -259,7 +300,7 @@ sections:
       architecture's flow rather than repeating its diagram.
     blocks: []
 
-  - heading: { template: '${}', example: Delivering a message }
+  - heading: { template: "${}", example: Delivering a message }
     level: 3
     repeat: true
     parent: runtime
@@ -288,24 +329,24 @@ sections:
           - pattern: '^[A-Z`].*\.$'
             min: 0
             example:
-              - 'A program such as the editor or the `plumb` command writes a message to `/mnt/plumb/send`, and the write returns when the plumber has queued the message or rejected it.'
-          - pattern: '^[A-Z`].*:$'
+              - "A program such as the editor or the `plumb` command writes a message to `/mnt/plumb/send`, and the write returns when the plumber has queued the message or rejected it."
+          - pattern: "^[A-Z`].*:$"
             rule-id: steps-intro-paragraph
             min: 0
             max: { soft: 1, when-at-limit: "End every other paragraph with a full stop." }
             example:
-              - 'A message follows one path through the plumber:'
+              - "A message follows one path through the plumber:"
       - kind: numbered-list
         optional: true
         guidance: Each step says which module acts and what the module does, and what another module then does is a step of its own. Where the reason for a step isn't obvious, the step gives it, and each further reason is a sentence of its own.
         each:
           pattern: '^[A-Z`].*\.$'
           example:
-            - 'The file server collects the bytes of the write into a `Plumbmsg`, and joins a message that arrives in several writes. A write that can''t be part of a message fails with the error for a bad message.'
-            - 'The file server calls `matchruleset` for each rule set in order, and stops at the first set whose patterns all succeed.'
-            - 'The matcher rewrites the message as the matching rule set says. It sets the destination port and adds attributes such as `addr=27`. When the message has a `click` attribute, the matcher replaces the data with the text that the patterns matched around the click position.'
-            - 'The file server queues the message on the port when a program has opened the port. Otherwise it calls `startup` to start a program, and for a `plumb client` action it holds the message until the new program opens the port.'
-            - 'The write to `send` returns. When no rule set matched and the message named no port, the write fails with `no matching plumb rule`.'
+            - "The file server collects the bytes of the write into a `Plumbmsg`, and joins a message that arrives in several writes. A write that can't be part of a message fails with the error for a bad message."
+            - "The file server calls `matchruleset` for each rule set in order, and stops at the first set whose patterns all succeed."
+            - "The matcher rewrites the message as the matching rule set says. It sets the destination port and adds attributes such as `addr=27`. When the message has a `click` attribute, the matcher replaces the data with the text that the patterns matched around the click position."
+            - "The file server queues the message on the port when a program has opened the port. Otherwise it calls `startup` to start a program, and for a `plumb client` action it holds the message until the new program opens the port."
+            - "The write to `send` returns. When no rule set matched and the message named no port, the write fails with `no matching plumb rule`."
       - kind: code
         optional: true
         guidance: >
@@ -343,20 +384,36 @@ sections:
             - format: acc-descr
               min: 0
               max: { hard: 1, when-at-limit: "Put the rest in the text before the diagram." }
-            - select-pattern: '^(sequenceDiagram|flowchart TD)$'
+            - select-pattern: "^(sequenceDiagram|flowchart TD)$"
               rule-id: runtime-diagram-type
               min: 1
-              max: { hard: 1, when-at-limit: "Draw how the modules connect in the Structure section, and the states of the data in the Data section." }
+              max:
+                {
+                  hard: 1,
+                  when-at-limit: "Draw how the modules connect in the Structure section, and the states of the data in the Data section.",
+                }
             - format: participant
               min: 0
-              max: { hard: 9, when-at-limit: "Draw only the modules that the task passes through, and describe the rest of the task in the steps. Never fold several modules into one participant to stay within the count." }
+              max:
+                {
+                  hard: 9,
+                  when-at-limit: "Draw only the modules that the task passes through, and describe the rest of the task in the steps. Never fold several modules into one participant to stay within the count.",
+                }
             - format: sequence-message
               min: 0
-              max: { hard: 15, when-at-limit: "Split a longer task into two, each with a subsection of its own." }
-            - select-pattern: '.'
+              max:
+                {
+                  hard: 15,
+                  when-at-limit: "Split a longer task into two, each with a subsection of its own.",
+                }
+            - select-pattern: "."
               rule-id: runtime-diagram-line
               min: 3
-              max: { hard: 30, when-at-limit: "Draw the usual path, and describe the other paths in the numbered steps." }
+              max:
+                {
+                  hard: 30,
+                  when-at-limit: "Draw the usual path, and describe the other paths in the numbered steps.",
+                }
 
   - heading: Interfaces
     level: 2
@@ -370,10 +427,10 @@ sections:
     blocks: []
 
   - heading:
-      template: '${id:requirement-id} ${:part-name}'
+      template: "${id:requirement-id} ${:part-name}"
       key: id
       unique: knowledge
-      key-derives-from: { from: code, separator: '-' }
+      key-derives-from: { from: code, separator: "-" }
       example: PLMB-1 `matchruleset`
     level: 3
     repeat: true
@@ -410,11 +467,11 @@ sections:
           the criteria that follow give the detail.
         each:
           format: requirement-summary
-          example: '`matchruleset` matches a message against one rule set, and returns an `Exec` with the matched text and the changes to the message, or nil when a pattern fails.'
+          example: "`matchruleset` matches a message against one rule set, and returns an `Exec` with the matched text and the changes to the message, or nil when a pattern fails."
       - kind: include
         optional: true
         repeat: true
-        source-pattern: '^/'
+        source-pattern: "^/"
         guidance: >
           An include shows the code of the interface. Before the code exists, the include
           names a file that an open issue's Files section plans and holds a sketch of the
@@ -434,7 +491,7 @@ sections:
           - kind: prose
             each:
               format: planned
-              example: 'Planned: `matchruleset` takes a new argument, through which it returns the number of the failed pattern, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes.'
+              example: "Planned: `matchruleset` takes a new argument, through which it returns the number of the failed pattern, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes."
           - kind: code
             lang: any
             example: |
@@ -448,17 +505,17 @@ sections:
         rules:
           - format: requirement-ears
             unique: knowledge
-            key-derives-from: { rule: interface-parts, separator: '_' }
+            key-derives-from: { rule: interface-parts, separator: "_" }
             min: 0
             example:
-              - 'PLMB-1_AC-1 [unwanted]: IF a pattern of the rule set fails, THEN the matcher SHALL return nil and leave the message unchanged.'
-              - 'PLMB-1_AC-2 [optional]: WHERE the message has a `click` attribute, the matcher SHALL return nil unless every pattern matches the same text around the click position.'
+              - "PLMB-1_AC-1 [unwanted]: IF a pattern of the rule set fails, THEN the matcher SHALL return nil and leave the message unchanged."
+              - "PLMB-1_AC-2 [optional]: WHERE the message has a `click` attribute, the matcher SHALL return nil unless every pattern matches the same text around the click position."
           - format: requirement-property
             unique: knowledge
-            key-derives-from: { from: code, separator: '_' }
+            key-derives-from: { from: code, separator: "_" }
             min: 0
             example:
-              - 'PLMB_P-1 [idempotent]: FOR ANY message and rule set, the matcher SHALL return the same result each time while the rules and the files that the patterns test are unchanged.'
+              - "PLMB_P-1 [idempotent]: FOR ANY message and rule set, the matcher SHALL return the same result each time while the rules and the files that the patterns test are unchanged."
 
   - heading: Data
     level: 2
@@ -478,18 +535,24 @@ sections:
         rules:
           - pattern: '^[A-Z`].*\.$'
             min: 1
-            prohibited-patterns: [{pattern: '^Planned: ', message: 'A caption describes code that exists, not a planned change.'}]
-            example: 'A `Ruleset` keeps its patterns and its actions in two lists. It keeps the port that its `plumb to` action names in a field of its own, so the plumber creates every port before any message arrives.'
-          - pattern: '^[A-Z`].*:$'
+            prohibited-patterns:
+              [
+                {
+                  pattern: "^Planned: ",
+                  message: "A caption describes code that exists, not a planned change.",
+                },
+              ]
+            example: "A `Ruleset` keeps its patterns and its actions in two lists. It keeps the port that its `plumb to` action names in a field of its own, so the plumber creates every port before any message arrives."
+          - pattern: "^[A-Z`].*:$"
             rule-id: definitions-intro-paragraph
             min: 1
             max: { soft: 1, when-at-limit: "End every other paragraph with a full stop." }
             example:
-              - 'The matcher reads two structures and builds a third:'
+              - "The matcher reads two structures and builds a third:"
       - kind: include
         optional: true
         repeat: true
-        source-pattern: '^/'
+        source-pattern: "^/"
         example: |
           <!-- sokf:include /sys/src/cmd/plumb/plumber.h#rules -->
           <!-- /sokf:include -->
@@ -505,8 +568,14 @@ sections:
           - kind: prose
             each:
               format: caption
-              prohibited-patterns: [{pattern: '^Planned: ', message: 'A caption describes code that exists, not a planned change.'}]
-              example: 'A `Ruleset` contains one `Rule` for each pattern and each action. `matchruleset` builds one `Exec` for each `Plumbmsg` that it matches.'
+              prohibited-patterns:
+                [
+                  {
+                    pattern: "^Planned: ",
+                    message: "A caption describes code that exists, not a planned change.",
+                  },
+                ]
+              example: "A `Ruleset` contains one `Rule` for each pattern and each action. `matchruleset` builds one `Exec` for each `Plumbmsg` that it matches."
           - kind: code
             lang: mermaid
             each:
@@ -537,13 +606,21 @@ sections:
                 - format: acc-descr
                   min: 0
                   max: { hard: 1, when-at-limit: "Put the rest in the caption." }
-                - select-pattern: '^(classDiagram|erDiagram|stateDiagram-v2)$'
+                - select-pattern: "^(classDiagram|erDiagram|stateDiagram-v2)$"
                   rule-id: data-diagram-type
                   min: 1
-                  max: { hard: 1, when-at-limit: "Show each further view of the data in a diagram of its own." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Show each further view of the data in a diagram of its own.",
+                    }
                 - format: class-namespace
                   min: 0
-                  max: { hard: 1, when-at-limit: "Draw the classes of another block in that block's design." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Draw the classes of another block in that block's design.",
+                    }
                 - format: class-declare
                   rule-id: data-classes
                   key-of: data-classes
@@ -556,15 +633,27 @@ sections:
                 - select-pattern: '^class \w+ *\{'
                   rule-id: class-body
                   min: 0
-                  max: { hard: 0, when-at-limit: "Show the class's fields and methods with an include of its definition." }
+                  max:
+                    {
+                      hard: 0,
+                      when-at-limit: "Show the class's fields and methods with an include of its definition.",
+                    }
                 - select-pattern: '^\w+ : '
                   rule-id: class-member
                   min: 0
-                  max: { hard: 0, when-at-limit: "Explain a member that matters in the paragraphs before the definitions." }
-                - select-pattern: '.'
+                  max:
+                    {
+                      hard: 0,
+                      when-at-limit: "Explain a member that matters in the paragraphs before the definitions.",
+                    }
+                - select-pattern: "."
                   rule-id: data-diagram-line
                   min: 3
-                  max: { hard: 24, when-at-limit: "Split the diagram into two, each with its own caption." }
+                  max:
+                    {
+                      hard: 24,
+                      when-at-limit: "Split the diagram into two, each with its own caption.",
+                    }
       - kind: group
         optional: true
         repeat: true
@@ -577,7 +666,7 @@ sections:
           - kind: prose
             each:
               format: planned
-              example: 'Planned: A message can carry the attribute `explain=yes`, which asks the plumber to name the failed pattern in its error, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes.'
+              example: "Planned: A message can carry the attribute `explain=yes`, which asks the plumber to name the failed pattern in its error, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes."
           - kind: code
             lang: any
             example: |
@@ -590,7 +679,7 @@ sections:
     guidance: This section explains the rules that affect more than one module of the block.
     blocks: []
 
-  - heading: { template: '${}', example: Errors }
+  - heading: { template: "${}", example: Errors }
     level: 3
     repeat: true
     parent: concerns
@@ -621,14 +710,14 @@ sections:
     blocks:
       - kind: prose
         example:
-          - 'The plumber reports every error as the error string of a 9P request. A write to `send` fails with `no matching plumb rule` when no rule set matches and the message names no port. A write to `rules` with a syntax error fails with the rules reader''s error, such as `malformed rule`.'
-          - 'A syntax error in the rules at startup is different: the main module prints `parse error`, and the plumber exits.'
-          - 'A failed write leaves no message behind:'
+          - "The plumber reports every error as the error string of a 9P request. A write to `send` fails with `no matching plumb rule` when no rule set matches and the message names no port. A write to `rules` with a syntax error fails with the rules reader's error, such as `malformed rule`."
+          - "A syntax error in the rules at startup is different: the main module prints `parse error`, and the plumber exits."
+          - "A failed write leaves no message behind:"
       - kind: bullet-list
         optional: true
         example:
-          - 'A write of a malformed message fails, and the file server drops what it had collected for that message.'
-          - 'A write of a message that matches no rule set fails, and the file server queues the message on no port.'
+          - "A write of a malformed message fails, and the file server drops what it had collected for that message."
+          - "A write of a message that matches no rule set fails, and the file server queues the message on no port."
       - kind: group
         optional: true
         repeat: true
@@ -638,10 +727,14 @@ sections:
           test can read the example from the design and compare it with the real output.
         blocks:
           - kind: prose
-            max: { soft: 1, when-at-limit: "Say more about the example in the subsection's paragraphs." }
+            max:
+              {
+                soft: 1,
+                when-at-limit: "Say more about the example in the subsection's paragraphs.",
+              }
             each:
-              pattern: '^[A-Z`].*:$'
-              example: 'The test `nomatch.rc` sends a message that matches no rule set, and checks that the write fails with this error:'
+              pattern: "^[A-Z`].*:$"
+              example: "The test `nomatch.rc` sends a message that matches no rule set, and checks that the write fails with this error:"
           - kind: code
             lang: any
             example: |
@@ -659,12 +752,12 @@ sections:
         each:
           pattern: '^[A-Z`].*\.$'
           example:
-            - 'The plumber can''t tell a sender when a message has been read.'
-            - 'A message is lost when its reader exits with messages still in the queue. The user notices the failure immediately, because the program that should show the message isn''t there.'
-            - 'The rules match a file by its name, not by its contents. An image file without a `.jpg` suffix therefore goes to the editor rather than the image viewer.'
-            - 'A write to `rules` reports no error in its last rule set unless the text ends with a blank line. The rules reader parses that rule set only when the file is closed, after the write has returned.'
+            - "The plumber can't tell a sender when a message has been read."
+            - "A message is lost when its reader exits with messages still in the queue. The user notices the failure immediately, because the program that should show the message isn't there."
+            - "The rules match a file by its name, not by its contents. An image file without a `.jpg` suffix therefore goes to the editor rather than the image viewer."
+            - "A write to `rules` reports no error in its last rule set unless the text ends with a blank line. The rules reader parses that rule set only when the file is closed, after the write has returned."
 
-  - heading: { template: 'Changing the ${}', example: Changing the plumber }
+  - heading: { template: "Changing the ${}", example: Changing the plumber }
     level: 2
     optional: true
     guidance: >
@@ -675,15 +768,15 @@ sections:
       - kind: prose
         max: { soft: 1, when-at-limit: "Put each rule in an item of its own." }
         each:
-          pattern: '^[A-Z`].*:$'
-          example: 'A change that breaks one of these rules causes no compiler error and no failing test:'
+          pattern: "^[A-Z`].*:$"
+          example: "A change that breaks one of these rules causes no compiler error and no failing test:"
       - kind: bullet-list
         each:
           pattern: '^[A-Z`].*\.$'
           example:
-            - 'A new verb needs an entry in the list of verbs in `plumber.h`, a name in the parser in `rules.c`, and a case in `match.c`, because nothing checks that the three agree.'
-            - 'A change to the six header lines needs a matching change to `libplumb` and to every program that sends or reads messages, because the header is part of the plumbing contract.'
-            - 'A change to `plumbmsg.schema.json` goes into the `Plumbmsg` type, because `jsonschema.rc` generates the file from that type and loses a hand edit at the next run.'
+            - "A new verb needs an entry in the list of verbs in `plumber.h`, a name in the parser in `rules.c`, and a case in `match.c`, because nothing checks that the three agree."
+            - "A change to the six header lines needs a matching change to `libplumb` and to every program that sends or reads messages, because the header is part of the plumbing contract."
+            - "A change to `plumbmsg.schema.json` goes into the `Plumbmsg` type, because `jsonschema.rc` generates the file from that type and loses a hand edit at the next run."
 
   - heading: Decisions
     level: 2
@@ -714,12 +807,11 @@ sections:
                 guidance: >
                   The decision's consequences: each item states one effect of the choice, good
                   or bad, in a sentence of its own.
-                label: required
                 example:
-                  - '[agent] A shell script sends a message by writing to `/mnt/plumb/send`, with no library of its own.'
-                  - '[agent] A message carries only text, because a file holds no types, so each program parses the header lines itself.'
+                  - "A shell script sends a message by writing to `/mnt/plumb/send`, with no library of its own."
+                  - "A message carries only text, because a file holds no types, so each program parses the header lines itself."
             example:
-              - '[agent] **File server**: The plumber is a file server, and programs send and receive messages by writing and reading its files. Why: a program needs no new mechanism to use the plumber.'
-              - '[agent] **Rules in one file**: Rules kept in one file decide where every message goes, and the plumber serves that file as `/mnt/plumb/rules`. Why: a user changes the rules while the plumber runs, and the next message follows the new rules.'
-              - '[agent] **Writes never wait**: A write to `send` returns without waiting for the message to be read. Why: in a user interface, a write that never waits matters more than certain delivery. Rejected: a write that returns only after a program reads the message. Why not: the sender would wait as long as its slowest reader.'
+              - "[agent] **File server**: The plumber is a file server, and programs send and receive messages by writing and reading its files. Why: a program needs no new mechanism to use the plumber."
+              - "[agent] **Rules in one file**: Rules kept in one file decide where every message goes, and the plumber serves that file as `/mnt/plumb/rules`. Why: a user changes the rules while the plumber runs, and the next message follows the new rules."
+              - "[agent] **Writes never wait**: A write to `send` returns without waiting for the message to be read. Why: in a user interface, a write that never waits matters more than certain delivery. Rejected: a write that returns only after a program reads the message. Why not: the sender would wait as long as its slowest reader."
 ````

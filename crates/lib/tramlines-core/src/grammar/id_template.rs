@@ -102,7 +102,7 @@ impl IdTemplate {
                         return Err(Problem::new(
                             "TL_122",
                             format!(
-                                "template {source}: the state `{bad}` of `{name}` is not a slug, so no id can hold it",
+                                "template {source}: the state `{bad}` of `{name}` is not a slug",
                                 source = text::code(source)
                             ),
                         ));
@@ -116,7 +116,7 @@ impl IdTemplate {
                     return Err(Problem::new(
                         "TL_58",
                         format!(
-                            "template {source}: an id holds only the holes a new document is filled with, `${{:seq}}`, `${{:slug}}` and `${{<lifecycle key>}}`, not {} `{ty}`",
+                            "template {source}: an id holds only `${{:seq}}`, `${{:slug}}` and `${{<lifecycle key>}}`, not {} `{ty}`",
                             text::article(ty),
                             source = text::code(source)
                         ),
@@ -312,7 +312,6 @@ mod tests {
         LifecycleDimension {
             key: "kind".into(),
             states: states.iter().map(ToString::to_string).collect(),
-            guidance: None,
             line: 1,
             extensions: BTreeMap::default(),
         }

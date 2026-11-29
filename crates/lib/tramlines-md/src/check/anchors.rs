@@ -261,9 +261,9 @@ pub(super) fn check(c: &mut Checker<'_>) {
                 &mut findings,
                 p.spot.line(),
                 format!(
-                    "key {} has no anchor; its repair writes `{}` before it",
+                    "key {} has no anchor {}",
                     text::code(&p.key),
-                    render_anchor(&p.id)
+                    text::code(&render_anchor(&p.id))
                 ),
             ),
             None => fail(
@@ -358,9 +358,5 @@ pub(super) fn check(c: &mut Checker<'_>) {
     // sokf-implements: MD-4_AC-8
     wanted.extend(kept);
     c.out.anchors = wanted;
-    // A scaffold carries no anchors until a new document is written from it.
-    // sokf-implements: MD-4_AC-5
-    if !c.options.scaffold {
-        c.out.findings.extend(findings);
-    }
+    c.out.findings.extend(findings);
 }

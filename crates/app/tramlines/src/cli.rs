@@ -58,7 +58,7 @@ pub struct ValidateArgs {
     /// Read every document in this format, whatever its extension: `md`.
     #[arg(long, value_name = "NAME")]
     pub format: Option<String>,
-    /// A file of the words of each label and each limit's count, by language.
+    /// A file of the words of each label, by language.
     // sokf-implements: CLI-17_AC-4
     #[arg(long, value_name = "FILE")]
     pub texts: Option<PathBuf>,
@@ -97,7 +97,7 @@ pub struct NewArgs {
     /// A file of line formats and types that the schema can use.
     #[arg(long, value_name = "FILE")]
     pub formats: Option<PathBuf>,
-    /// A file of the words of each label and each limit's count, by language.
+    /// A file of the words of each label, by language.
     #[arg(long, value_name = "FILE")]
     pub texts: Option<PathBuf>,
     /// Fills the `slug` hole of the id template.

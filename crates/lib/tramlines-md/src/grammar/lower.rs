@@ -13,8 +13,9 @@ use tramlines_core::grammar::{
 };
 
 use super::{
-    Block, FormatRegistry, Grammar, Label, Lang, Preamble, ProhibitedHeading, RegexCache,
-    RuleCommon, Schema, Section, Unit, read, read_formats, read_row, reads_prose, squash,
+    Block, BodyTaken, FormatRegistry, Grammar, Label, Lang, Preamble, ProhibitedHeading,
+    RegexCache, RuleCommon, Schema, Section, Unit, read, read_formats, read_row, reads_prose,
+    squash,
 };
 use crate::{
     Finding, RepoPath, Severity, Spanned,
@@ -57,7 +58,6 @@ const UNIT_KEYS: &[&str] = &[
     "select-pattern",
     "min",
     "max",
-    "example",
 ];
 
 /// Lower a schema that passed `validate_schema`: the schema, with every
@@ -103,6 +103,7 @@ pub fn lower(
         severity: Severity::Error,
         unloaded,
         units: 0,
+        blocks: 0,
         prose: false,
         row: false,
     };
@@ -116,13 +117,14 @@ pub fn lower(
 /// which the rules inside it take unless they declare their own, the
 /// formats the schema declares that did not load and the formats under the
 /// schema that a type of the schema breaks, and the number of unit rules
-/// lowered so far, which gives each its `index`.
+/// and of block rules lowered so far, which gives each its `index`.
 struct MdLowerer<'a> {
     core: Lowerer<'a>,
     dialect: Dialect,
     severity: Severity,
     unloaded: HashSet<String>,
     units: usize,
+    blocks: usize,
     /// Whether the units of the block being lowered read prose.
     prose: bool,
     /// Whether the units of the block being lowered are table rows.
@@ -182,7 +184,6 @@ impl MdLowerer<'_> {
                 blocks: self.inside(&common, |l| l.blocks(p)),
                 common,
                 blocks_ordered: ordered(p, "blocks-ordered"),
-                guidance: str_of(p, "guidance"),
             }
         });
         let sections: Vec<Section> = seq(yaml, "sections")
@@ -263,6 +264,13 @@ impl MdLowerer<'_> {
             extensions: extensions(yaml, &known),
             read_formats,
             row_formats,
+            // The host passes the complete examples once the schema has
+            // compiled, through `check::check_examples`, which keeps the
+            // texts that the rules took in them too.
+            examples: Vec::new(),
+            taken: BodyTaken::default(),
+            // The host passes the guidance through `check::check_guidance`.
+            guidance: None,
         };
         self.check_references(&schema);
         schema
@@ -270,16 +278,11 @@ impl MdLowerer<'_> {
 
     fn section(&mut self, node: &Spanned) -> Section {
         let heading = self.heading(node);
-        // Guidance and the example are one voice each, the example now on
-        // the heading the section's guidance precedes.
-        if let Some(g) = str_of(node, "guidance") {
-            self.one_voice_in(node.line, &g, heading.example.clone());
-        }
         if node.get("for-each-key-of").is_some() && heading.key.is_none() {
             self.fail(
                 node.line,
                 "TLMD_98",
-                "`for-each-key-of` pairs headings by their key: the heading declares `key`",
+                "`for-each-key-of` on a section whose heading declares no `key`",
             );
         }
         if let Some(id) = str_of(node, "rule-id") {
@@ -292,7 +295,6 @@ impl MdLowerer<'_> {
             .and_then(Spanned::as_int)
             .and_then(|l| u8::try_from(l).ok())
             .unwrap_or(1);
-        let examples = self.occurrences(node, usize::from(level));
         Section {
             common,
             heading,
@@ -314,63 +316,7 @@ impl MdLowerer<'_> {
             number_from_parent: bool_of(node, "number-from-parent"),
             blocks,
             blocks_ordered: ordered(node, "blocks-ordered"),
-            guidance: str_of(node, "guidance"),
-            examples,
         }
-    }
-
-    /// The `examples` of a section: the further occurrences that the
-    /// scaffold writes after the one it derives. Only a section that repeats
-    /// has further occurrences, so one that doesn't refuses `examples`. Each
-    /// text begins with a heading of the section's level,
-    /// because the scaffold writes the text as the whole occurrence.
-    fn occurrences(&mut self, node: &Spanned, level: usize) -> Vec<String> {
-        let Some(list) = node.get("examples") else {
-            return Vec::new();
-        };
-        if !bool_of(node, "repeat") {
-            self.fail(
-                list.line,
-                "TLMD_180",
-                "`examples` holds further occurrences of a section, so the section declares `repeat: true`",
-            );
-        }
-        let mut out = Vec::new();
-        for (i, item) in list.as_seq().unwrap_or(&[]).iter().enumerate() {
-            let text = item.as_str().unwrap_or_default();
-            let first = text.lines().find(|l| !l.trim().is_empty()).unwrap_or("");
-            let hashes = first.len() - first.trim_start_matches('#').len();
-            if hashes != level || !first[hashes..].starts_with(' ') {
-                self.fail(
-                    item.line,
-                    "TLMD_181",
-                    format!(
-                        "item {} of `examples` begins with {first}, but each occurrence begins with a heading of level {level}",
-                        i + 1, first = text::code(first)),
-                );
-            }
-            out.push(text.to_string());
-        }
-        out
-    }
-
-    /// The texts of the `example` of a block or a unit rule, and whether the
-    /// schema writes them as a list. A single string is a list of one text.
-    /// An empty list gives the scaffold nothing to write, so it is refused.
-    fn examples_of(&mut self, node: &Spanned) -> (Vec<String>, bool) {
-        let Some(value) = node.get("example") else {
-            return (Vec::new(), false);
-        };
-        let listed = value.as_seq().is_some();
-        let texts = list_of(node, "example");
-        if listed && texts.is_empty() {
-            self.fail(
-                value.line,
-                "TLMD_182",
-                "`example` is an empty list: write at least one text, or leave `example` out",
-            );
-        }
-        (texts, listed)
     }
 
     fn blocks(&mut self, node: &Spanned) -> Option<Vec<Block>> {
@@ -385,22 +331,8 @@ impl MdLowerer<'_> {
     }
 
     fn block(&mut self, node: &Spanned, pos: usize) -> Block {
-        self.explained(node, &["source-pattern"], true);
-        // The scaffold writes a block's guidance before its units, so the
-        // guidance is one voice with each unit's example as well as its own.
-        // sokf-implements: TL_68
-        if let Some(g) = str_of(node, "guidance") {
-            let units = node.get("each").into_iter().chain(
-                ["sequence", "rules"]
-                    .into_iter()
-                    .filter_map(|k| seq(node, k))
-                    .flatten(),
-            );
-            let examples = list_of(node, "example")
-                .into_iter()
-                .chain(units.flat_map(|u| list_of(u, "example")));
-            self.one_voice_in(node.line, &g, examples);
-        }
+        let index = self.blocks;
+        self.blocks += 1;
         let kind = str_of(node, "kind")
             .and_then(|k| BlockKind::parse_in(&k, &self.dialect))
             .unwrap_or(BlockKind::Prose);
@@ -415,7 +347,6 @@ impl MdLowerer<'_> {
                 }
             });
         let common = self.rule_common(node);
-        let (examples, example_list) = self.examples_of(node);
         // The unit rules of the block read prose where its units do.
         let prose = std::mem::replace(&mut self.prose, reads_prose(kind));
         let row = std::mem::replace(&mut self.row, kind == BlockKind::Table);
@@ -444,24 +375,18 @@ impl MdLowerer<'_> {
             rules,
             units_open: bool_of(node, "units-open"),
             lang,
-            fence: usize_of(node, "fence").unwrap_or(3),
             columns_read: columns
                 .as_ref()
                 .map(|c| c.iter().map(|name| read(name)).collect()),
             columns,
             columns_open: bool_of(node, "columns-open"),
-            example_columns: node
-                .get("example-columns")
-                .and_then(Spanned::as_str_or_list),
             source_pattern: self.regex(node, "source-pattern"),
             inline_html: bool_of(node, "inline-html"),
             label: label(node),
             blocks,
             rule_id: str_of(node, "rule-id"),
-            examples,
-            example_list,
-            guidance: str_of(node, "guidance"),
             pos,
+            index,
         }
     }
 
@@ -482,25 +407,25 @@ impl MdLowerer<'_> {
                 "select-pattern",
                 !guarded,
                 "TLMD_91",
-                "`select-pattern` applies to a rule under `rules` or `lines`, which chooses what it governs",
+                "`select-pattern` applies to a rule under `rules` or `lines`",
             ),
             (
                 "min",
                 !guarded,
                 "TLMD_91",
-                "`min` applies to a rule under `rules` or `lines`; elsewhere the block bounds its units",
+                "`min` applies to a rule under `rules` or `lines`",
             ),
             (
                 "max",
                 !guarded,
                 "TLMD_91",
-                "`max` applies to a rule under `rules` or `lines`; elsewhere the block bounds its units",
+                "`max` applies to a rule under `rules` or `lines`",
             ),
             (
                 "lines",
                 matches!(pos, UnitPos::Line),
                 "TLMD_90",
-                "`lines` does not nest",
+                "`lines` on a rule under `lines`",
             ),
             (
                 "blocks",
@@ -518,35 +443,12 @@ impl MdLowerer<'_> {
         // them, so the rule states for itself whether it demands. One key
         // settled by a sibling key reads as a demand it does not make.
         // sokf-implements: TLMD_92
-        // A rule under `lines` is held too: its example is what the failure
-        // of a line shows. A guard alone declares no shape.
-        self.explained(node, &["pattern", "template"], true);
         let unstated_guard = guarded && node.get("select-pattern").is_some();
         if unstated_guard && node.get("min").is_none() {
             self.fail(
                 node.line,
                 "TLMD_92",
-                "a guarded rule states `min`: `min: 0` governs such units without demanding one, and a number demands that many",
-            );
-        }
-        // A host words the lead of a rule's limit with the rule's name, the
-        // format that it binds or else its `rule-id`. A rule with neither
-        // would take the unit of its block alone, which reads as a limit on
-        // the whole block. A ban is a limit too, and its lead names the
-        // units that it bans.
-        // sokf-implements: TLMD_235
-        if guarded
-            && node.get("max").is_some()
-            && node.get("format").is_none()
-            && node.get("rule-id").is_none()
-        {
-            self.fail(
-                node.line,
-                "TLMD_235",
-                format!(
-                    "{} has `max`, so it names what it counts: declare a `rule-id`, or bind a `format`",
-                    unnamed_rule(node)
-                ),
+                "a guarded rule states no `min`; write `min: 0`, which demands no unit, or a number",
             );
         }
         let min = match usize_of(node, "min") {
@@ -563,14 +465,9 @@ impl MdLowerer<'_> {
         // unit whole, so the repair would drop what the guard read.
         if select.is_some() && node.get("text").is_some() {
             // sokf-implements: TLMD_142
-            self.fail(
-                node.line,
-                "TLMD_142",
-                "`text` beside `select-pattern`: the repair rewrites the unit whole and would drop what the guard selected on",
-            );
+            self.fail(node.line, "TLMD_142", "`text` beside `select-pattern`");
         }
         let common = self.rule_common(node);
-        let (examples, example_list) = self.examples_of(node);
         // A rule of the lines of a fence reads each line as written, and so
         // does its shape (TLMD_261).
         let reads_prose = self.prose && pos != UnitPos::Line;
@@ -620,8 +517,6 @@ impl MdLowerer<'_> {
             min,
             max: self.limit(node, "max"),
             select,
-            examples,
-            example_list,
             // sokf-implements: TL_9
             // sokf-implements: MD-2_AC-9
             extensions: extensions(node, UNIT_KEYS),
@@ -681,27 +576,6 @@ fn ordered(node: &Spanned, key: &str) -> bool {
 /// The items of the sequence `key` of `node`, where it holds one.
 fn seq<'a>(node: &'a Spanned, key: &str) -> Option<&'a [Spanned]> {
     node.get(key).and_then(|s| s.as_seq())
-}
-
-/// A rule that has no name, as a finding on the schema names it: by its
-/// guard, else by its shape, such as "the rule with `select-pattern`
-/// `^Step`" or "the rule with `text` from the frontmatter `title`", and
-/// else as "the rule", which has neither.
-fn unnamed_rule(node: &Spanned) -> String {
-    ["select-pattern", "template", "pattern", "text"]
-        .into_iter()
-        .find_map(|key| {
-            node.get(key)
-                .and_then(Spanned::as_str)
-                .map(|v| format!("the rule with `{key}` {}", text::code(v)))
-        })
-        .or_else(|| {
-            node.get("text")
-                .and_then(|t| t.get("from"))
-                .and_then(Spanned::as_str)
-                .map(|k| format!("the rule with `text` from the frontmatter `{k}`"))
-        })
-        .unwrap_or_else(|| "the rule".to_string())
 }
 
 #[cfg(test)]

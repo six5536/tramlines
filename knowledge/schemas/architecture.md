@@ -5,12 +5,11 @@ title: Architecture schema
 description: "An architecture introduces a system to a reader new to it, in a hierarchy of diagrams: its context, its subsystems and their parts, its flows, where it runs, and its technology, with links to its contracts and designs."
 ---
 
-<!-- prettier-ignore -->
 ````yaml
-line-limit: 1500
+line-limit: 0
 # A `Planned:` paragraph promises work that an open issue owns, so it links no
 # closed issue.
-current-links: ['^Planned: ']
+current-links: ["^Planned: "]
 
 guidance: >
   An architecture introduces one system to a reader who has never seen it. It shows the
@@ -25,7 +24,7 @@ frontmatter:
   id:
     const: architecture
   description:
-    example: 'The plumbing system passes text between the interactive programs of Plan 9. A file server, the plumber, delivers each message to the program that handles it, according to the user''s rules.'
+    example: "The plumbing system passes text between the interactive programs of Plan 9. A file server, the plumber, delivers each message to the program that handles it, according to the user's rules."
 
 # A story cites each flow, because a flow that no user needs is waste.
 cited-by:
@@ -34,7 +33,7 @@ cited-by:
 types:
   link-text: '[^\]]+'
   link-name: '[A-Z][^\]]*'
-  path: '[^) ]+'
+  path: "[^) ]+"
   block-name: '[A-Z][^:"<]*'
   purpose: '[a-z][^"<]*'
   article: [a, an]
@@ -47,7 +46,7 @@ formats:
   legend-node:
     prohibited-patterns:
       - pattern: '^(graph|subgraph|end|class|classDef|style|linkStyle|click|call|href|default|direction)[\[({]'
-        message: 'A node''s id is no Mermaid keyword.'
+        message: "A node's id is no Mermaid keyword."
     variants:
       user:
         template: '${:word}(["${:label}"]):::user'
@@ -71,33 +70,33 @@ formats:
         template: '${:word}[["${:label}"]]:::group'
         example: '    group[["Group"]]:::group'
   provides:
-    template: '${from:word} -.- ${to:word}'
-    example: '    fsys -.- plumbing'
+    template: "${from:word} -.- ${to:word}"
+    example: "    fsys -.- plumbing"
   nav-link-subsystem:
-    template: '[Subsystem: ${:link-text}][sokf:${:store}architecture#subsystem-${:slug}]'
-    example: '[Subsystem: Plumber][sokf:architecture#subsystem-plumber]'
+    template: "[Subsystem: ${:link-text}][sokf:${:store}architecture#subsystem-${:slug}]"
+    example: "[Subsystem: Plumber][sokf:architecture#subsystem-plumber]"
   nav-link-group:
-    template: '[Group: ${:link-text}][sokf:${:store}architecture#group-${:slug}]'
-    example: '[Group: File server][sokf:architecture#group-file-server]'
+    template: "[Group: ${:link-text}][sokf:${:store}architecture#group-${:slug}]"
+    example: "[Group: File server][sokf:architecture#group-file-server]"
   design-link:
     variants:
       written:
-        template: '[${:link-name}][sokf:${:store}design-${:slug}] (${block:block-name}): ${:purpose}.'
-        example: '[Plumber][sokf:design-plumber] (Plumber): how the plumber reads the rules, matches each message, and delivers it to a port.'
+        template: "[${:link-name}][sokf:${:store}design-${:slug}] (${block:block-name}): ${:purpose}."
+        example: "[Plumber][sokf:design-plumber] (Plumber): how the plumber reads the rules, matches each message, and delivers it to a port."
       planned:
-        template: 'Planned: [${:link-name}][sokf:${:store}issue-${:slug}] (${block:block-name}): ${:purpose}.'
-        example: 'Planned: [Plumbing library][sokf:issue-004-chore-document-plumbing-library] (Plumbing library): how the library converts a message to and from text.'
+        template: "Planned: [${:link-name}][sokf:${:store}issue-${:slug}] (${block:block-name}): ${:purpose}."
+        example: "Planned: [Plumbing library][sokf:issue-004-chore-document-plumbing-library] (Plumbing library): how the library converts a message to and from text."
   part-design-link:
-    template: '[${:link-name}][sokf:${:store}design-${:slug}] (${part:part-path}): ${:purpose}.'
-    example: '[Rules reader][sokf:design-rules-reader] (File server: Rules reader): how the file server parses a rules file and reports the line of each error.'
+    template: "[${:link-name}][sokf:${:store}design-${:slug}] (${part:part-path}): ${:purpose}."
+    example: "[Rules reader][sokf:design-rules-reader] (File server: Rules reader): how the file server parses a rules file and reports the line of each error."
   contract-link:
     variants:
       written:
-        template: '[${name:link-name}][sokf:${:store}contract-${:slug}] (${:block-name}): ${:purpose}.'
-        example: '[Plumbing][sokf:contract-plumbing] (Plumber): the files in `/mnt/plumb`, the format of a message, and what a program that sends or reads a message can rely on.'
+        template: "[${name:link-name}][sokf:${:store}contract-${:slug}] (${:block-name}): ${:purpose}."
+        example: "[Plumbing][sokf:contract-plumbing] (Plumber): the files in `/mnt/plumb`, the format of a message, and what a program that sends or reads a message can rely on."
       planned:
-        template: 'Planned: [${name:link-name}][sokf:${:store}issue-${:slug}] (${:block-name}): ${:purpose}.'
-        example: 'Planned: [Plumbing library][sokf:issue-004-chore-document-plumbing-library] (Plumbing library): the functions that a program calls to open a port, send a message, and read one.'
+        template: "Planned: [${name:link-name}][sokf:${:store}issue-${:slug}] (${:block-name}): ${:purpose}."
+        example: "Planned: [Plumbing library][sokf:issue-004-chore-document-plumbing-library] (Plumbing library): the functions that a program calls to open a port, send a message, and read one."
 
 sections:
   - heading: { from: title }
@@ -110,23 +109,23 @@ sections:
           overview introduces the system itself.
         each:
           pattern: '^[A-Z].*\.$'
-          example: 'This architecture describes the structure of the plumbing system.'
+          example: "This architecture describes the structure of the plumbing system."
       - kind: bullet-list
         guidance: >
           The contents list has one item for each level-2 section of
           the architecture, in order. Each item links to the section's heading.
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Overview](#overview)'
-            - '[Context](#context)'
-            - '[Subsystems](#subsystems)'
-            - '[Contracts](#contracts)'
-            - '[Designs](#designs)'
-            - '[Flows](#flows)'
-            - '[Deployment](#deployment)'
-            - '[Technology](#technology)'
-            - '[Legend](#legend)'
+            - "[Overview](#overview)"
+            - "[Context](#context)"
+            - "[Subsystems](#subsystems)"
+            - "[Contracts](#contracts)"
+            - "[Designs](#designs)"
+            - "[Flows](#flows)"
+            - "[Deployment](#deployment)"
+            - "[Technology](#technology)"
+            - "[Legend](#legend)"
 
   - heading: Overview
     level: 2
@@ -141,9 +140,9 @@ sections:
     blocks:
       - kind: prose
         example:
-          - 'The plumbing system passes text between the interactive programs of Plan 9. A program writes a message to `/mnt/plumb/send`, and the plumber delivers it to the port that the user''s rules choose. A program can send text without knowing which program handles it.'
-          - 'The plumbing system connects the window system, the editor, the image viewer, and the mail file system. It reads each user''s rules from the Plan 9 file server.'
-          - 'The [non-goals][sokf:non-goals] say what the plumbing system doesn''t do, and why.'
+          - "The plumbing system passes text between the interactive programs of Plan 9. A program writes a message to `/mnt/plumb/send`, and the plumber delivers it to the port that the user's rules choose. A program can send text without knowing which program handles it."
+          - "The plumbing system connects the window system, the editor, the image viewer, and the mail file system. It reads each user's rules from the Plan 9 file server."
+          - "The [non-goals][sokf:non-goals] say what the plumbing system doesn't do, and why."
 
   - heading: Context
     level: 2
@@ -153,7 +152,11 @@ sections:
       hosted.
     blocks:
       - kind: group
-        max: { hard: 1, when-at-limit: "Draw the system's parts in the Subsystems section, and each request in a Flow section." }
+        max:
+          {
+            hard: 1,
+            when-at-limit: "Draw the system's parts in the Subsystems section, and each request in a Flow section.",
+          }
         guidance: The section has one caption and one diagram of the system in its context.
         blocks:
           - kind: prose
@@ -210,7 +213,11 @@ sections:
                   max: { hard: 1, when-at-limit: "Give a node its colours through its class." }
                 - format: flowchart-type
                   min: 1
-                  max: { hard: 1, when-at-limit: "Draw how the system is delivered and hosted in the Deployment section." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Draw how the system is delivered and hosted in the Deployment section.",
+                    }
                 - format: acc-title
                   min: 1
                   max: { hard: 1, when-at-limit: "Describe the diagram in the `accDescr` line." }
@@ -219,37 +226,58 @@ sections:
                   max: { hard: 1, when-at-limit: "Put the rest in the caption." }
                 - format: node
                   min: 2
-                  max: { hard: 9, when-at-limit: "Draw one user for each kind of person, and move each external system that only one subsystem uses to that subsystem's diagram. Never fold several external systems into one node to stay within the count." }
-                - select-pattern: ':::block$'
+                  max:
+                    {
+                      hard: 9,
+                      when-at-limit: "Draw one user for each kind of person, and move each external system that only one subsystem uses to that subsystem's diagram. Never fold several external systems into one node to stay within the count.",
+                    }
+                - select-pattern: ":::block$"
                   rule-id: context-block
                   min: 1
-                  max: { hard: 1, when-at-limit: "Draw the system's parts in the Subsystems section." }
+                  max:
+                    { hard: 1, when-at-limit: "Draw the system's parts in the Subsystems section." }
                 - format: arrow
                   min: 1
-                  max: { hard: 9, when-at-limit: "Join the exchanges between two nodes into one arrow, such as `Sends and reads`, and move each external system that only one subsystem uses to that subsystem's diagram. Never join the exchanges with different systems into one arrow to stay within the count." }
+                  max:
+                    {
+                      hard: 9,
+                      when-at-limit: "Join the exchanges between two nodes into one arrow, such as `Sends and reads`, and move each external system that only one subsystem uses to that subsystem's diagram. Never join the exchanges with different systems into one arrow to stay within the count.",
+                    }
                 - format: class-style
                   min: 7
-                  max: { hard: 7, when-at-limit: "Say in a node's label what sets it apart from the others of its class." }
-                - select-pattern: '^classDef user '
+                  max:
+                    {
+                      hard: 7,
+                      when-at-limit: "Say in a node's label what sets it apart from the others of its class.",
+                    }
+                - select-pattern: "^classDef user "
                   min: 1
-                - select-pattern: '^classDef block '
+                - select-pattern: "^classDef block "
                   min: 1
-                - select-pattern: '^classDef neighbour '
+                - select-pattern: "^classDef neighbour "
                   min: 1
-                - select-pattern: '^classDef external '
+                - select-pattern: "^classDef external "
                   min: 1
-                - select-pattern: '^classDef store '
+                - select-pattern: "^classDef store "
                   min: 1
-                - select-pattern: '^classDef contract '
+                - select-pattern: "^classDef contract "
                   min: 1
-                - select-pattern: '^classDef group '
+                - select-pattern: "^classDef group "
                   min: 1
                 - format: canvas
                   min: 1
-                  max: { hard: 1, when-at-limit: "Mark a system that runs on another machine in its label, such as `a separate machine`." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Mark a system that runs on another machine in its label, such as `a separate machine`.",
+                    }
                 - format: ground-end
                   min: 1
-                  max: { hard: 1, when-at-limit: "Draw the system's parts in the Subsystems section, and each external system as a node of its own, outside any boundary." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Draw the system's parts in the Subsystems section, and each external system as a node of its own, outside any boundary.",
+                    }
 
   - heading: Subsystems
     level: 2
@@ -258,7 +286,8 @@ sections:
       connect to, and the stores they use.
     blocks:
       - kind: group
-        max: { hard: 1, when-at-limit: "Show each request between the subsystems in a Flow section." }
+        max:
+          { hard: 1, when-at-limit: "Show each request between the subsystems in a Flow section." }
         guidance: The section has one caption and one diagram, which shows every subsystem.
         blocks:
           - kind: prose
@@ -325,7 +354,11 @@ sections:
                   max: { hard: 1, when-at-limit: "Give a node its colours through its class." }
                 - format: flowchart-type
                   min: 1
-                  max: { hard: 1, when-at-limit: "Draw where the subsystems run in the Deployment section." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Draw where the subsystems run in the Deployment section.",
+                    }
                 - format: acc-title
                   min: 1
                   max: { hard: 1, when-at-limit: "Describe the diagram in the `accDescr` line." }
@@ -334,69 +367,110 @@ sections:
                   max: { hard: 1, when-at-limit: "Put the rest in the caption." }
                 - format: node
                   min: 2
-                  max: { hard: 9, when-at-limit: "Move each external system or store that only one subsystem uses to that subsystem's diagram, or join related subsystems into one larger subsystem. Never fold several external systems or stores into one node, or draw a store that several subsystems use as an arrow to its owner, to stay within the count." }
-                - select-pattern: ':::block$'
+                  max:
+                    {
+                      hard: 9,
+                      when-at-limit: "Move each external system or store that only one subsystem uses to that subsystem's diagram, or join related subsystems into one larger subsystem. Never fold several external systems or stores into one node, or draw a store that several subsystems use as an arrow to its owner, to stay within the count.",
+                    }
+                - select-pattern: ":::block$"
                   rule-id: subsystems
                   key-of: subsystems
                   min: 1
-                  max: { hard: 7, when-at-limit: "Join related subsystems into one larger subsystem. Its diagram draws each of them as a group, and each group has a Group section of its own." }
+                  max:
+                    {
+                      hard: 7,
+                      when-at-limit: "Join related subsystems into one larger subsystem. Its diagram draws each of them as a group, and each group has a Group section of its own.",
+                    }
                   pattern: '^\w+\["(?P<name>[^"<]+)'
                   key: name
                   example: '      plumber["Plumber<br/><i>/sys/src/cmd/plumb</i>"]:::block'
-                - select-pattern: ':::contract$'
+                - select-pattern: ":::contract$"
                   rule-id: subsystems-contract
                   min: 0
-                  max: { hard: 0, when-at-limit: "Draw each contract in the diagram of the subsystem that provides it." }
+                  max:
+                    {
+                      hard: 0,
+                      when-at-limit: "Draw each contract in the diagram of the subsystem that provides it.",
+                    }
                 - format: arrow
                   min: 1
-                  max: { hard: 9, when-at-limit: "Join the exchanges between two nodes into one arrow, such as `Sends and reads`, move each external system or store that only one subsystem uses to that subsystem's diagram, or join related subsystems into one larger subsystem. Never join the exchanges with different systems into one arrow, or draw a store that several subsystems use as an arrow to its owner, to stay within the count." }
+                  max:
+                    {
+                      hard: 9,
+                      when-at-limit: "Join the exchanges between two nodes into one arrow, such as `Sends and reads`, move each external system or store that only one subsystem uses to that subsystem's diagram, or join related subsystems into one larger subsystem. Never join the exchanges with different systems into one arrow, or draw a store that several subsystems use as an arrow to its owner, to stay within the count.",
+                    }
                 - select-pattern: ' -\.- '
                   rule-id: subsystems-contract-line
                   min: 0
-                  max: { hard: 0, when-at-limit: "Name the subsystem that provides each contract in the Contracts section." }
+                  max:
+                    {
+                      hard: 0,
+                      when-at-limit: "Name the subsystem that provides each contract in the Contracts section.",
+                    }
                 - format: class-style
                   min: 7
-                  max: { hard: 7, when-at-limit: "Say in a node's label what sets it apart from the others of its class." }
-                - select-pattern: '^classDef user '
+                  max:
+                    {
+                      hard: 7,
+                      when-at-limit: "Say in a node's label what sets it apart from the others of its class.",
+                    }
+                - select-pattern: "^classDef user "
                   min: 1
-                - select-pattern: '^classDef block '
+                - select-pattern: "^classDef block "
                   min: 1
-                - select-pattern: '^classDef neighbour '
+                - select-pattern: "^classDef neighbour "
                   min: 1
-                - select-pattern: '^classDef external '
+                - select-pattern: "^classDef external "
                   min: 1
-                - select-pattern: '^classDef store '
+                - select-pattern: "^classDef store "
                   min: 1
-                - select-pattern: '^classDef contract '
+                - select-pattern: "^classDef contract "
                   min: 1
-                - select-pattern: '^classDef group '
+                - select-pattern: "^classDef group "
                   min: 1
                 - format: canvas
                   min: 1
-                  max: { hard: 1, when-at-limit: "Draw each host as a boundary in a Deployment diagram." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Draw each host as a boundary in a Deployment diagram.",
+                    }
                 - format: boundary
                   min: 1
-                  max: { hard: 1, when-at-limit: "Draw the inside of each subsystem in the subsystem's own section." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Draw the inside of each subsystem in the subsystem's own section.",
+                    }
                 - format: boundary-style
                   min: 1
-                  max: { hard: 1, when-at-limit: "Draw another system as one external system, with no boundary of its own." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Draw another system as one external system, with no boundary of its own.",
+                    }
                 - format: ground-end
                   min: 2
-                  max: { hard: 2, when-at-limit: "Draw subsystems that belong together as one subsystem, rather than inside a further boundary." }
+                  max:
+                    {
+                      hard: 2,
+                      when-at-limit: "Draw subsystems that belong together as one subsystem, rather than inside a further boundary.",
+                    }
       - kind: prose
-        max: { hard: 1, when-at-limit: "Say what each subsystem does in the caption of the diagram." }
+        max:
+          { hard: 1, when-at-limit: "Say what each subsystem does in the caption of the diagram." }
         each:
-          text: 'Each subsystem has a section of its own, which shows its parts:'
+          text: "Each subsystem has a section of its own, which shows its parts:"
       - kind: bullet-list
         guidance: The list links to the section of each subsystem, which shows the subsystem's parts.
         each:
           format: nav-link-subsystem
           example:
-            - '[Subsystem: Plumber][sokf:architecture#subsystem-plumber]'
-            - '[Subsystem: Plumbing library][sokf:architecture#subsystem-plumbing-library]'
-            - '[Subsystem: Plumb command][sokf:architecture#subsystem-plumb-command]'
+            - "[Subsystem: Plumber][sokf:architecture#subsystem-plumber]"
+            - "[Subsystem: Plumbing library][sokf:architecture#subsystem-plumbing-library]"
+            - "[Subsystem: Plumb command][sokf:architecture#subsystem-plumb-command]"
 
-  - heading: { template: 'Subsystem: ${name}', key: name, example: "Subsystem: Plumber" }
+  - heading: { template: "Subsystem: ${name}", key: name, example: "Subsystem: Plumber" }
     level: 3
     repeat: true
     for-each-key-of: subsystems
@@ -484,7 +558,11 @@ sections:
         ```
     blocks:
       - kind: group
-        max: { hard: 2, when-at-limit: "Draw the inside of each group, with the stores that only its parts use, in the group's Group section." }
+        max:
+          {
+            hard: 2,
+            when-at-limit: "Draw the inside of each group, with the stores that only its parts use, in the group's Group section.",
+          }
         guidance: >
           The section has one caption and one diagram. A subsystem whose diagram can't hold
           its parts, what they use, its contracts, and a caller for each kind of request, such
@@ -511,7 +589,7 @@ sections:
                   - The file server collects each message that a program writes. It calls the matcher for each message. The matcher tests the message against the rule sets. The file server then queues the message on the destination port.
               - pattern: '^Planned: [A-Z].*\[[^\]]+\]\[sokf:([a-z0-9-]+:)?issue-[0-9]+-[a-z0-9-]+\].*\.$'
                 optional: true
-                example: 'Planned: The matcher reports which pattern failed when a message with the attribute `explain=yes` matches no rule set, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes.'
+                example: "Planned: The matcher reports which pattern failed when a message with the attribute `explain=yes` matches no rule set, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes."
           - kind: code
             guidance: >
               The diagram shows only what a reader needs at this level: the subsystem's
@@ -558,7 +636,11 @@ sections:
                   max: { hard: 1, when-at-limit: "Give a node its colours through its class." }
                 - format: flowchart-type
                   min: 1
-                  max: { hard: 1, when-at-limit: "Show how the parts carry out each task in the subsystem's design." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Show how the parts carry out each task in the subsystem's design.",
+                    }
                 - format: acc-title
                   min: 1
                   max: { hard: 1, when-at-limit: "Describe the diagram in the `accDescr` line." }
@@ -567,12 +649,20 @@ sections:
                   max: { hard: 1, when-at-limit: "Put the rest in the caption." }
                 - format: node
                   min: 2
-                  max: { hard: 9, when-at-limit: "Draw related parts together as one group, with a Group section of its own, and move each store that only the parts of one group use to that group's diagram. Draw the callers in a second diagram, with a caption of its own, where the parts, what they use, and the contracts leave no room for them. Never fold several external systems, neighbours, or stores into one node, or leave out a caller or what a part uses to make room for a contract, to stay within the count." }
-                - select-pattern: ':::(block|group)$'
+                  max:
+                    {
+                      hard: 9,
+                      when-at-limit: "Draw related parts together as one group, with a Group section of its own, and move each store that only the parts of one group use to that group's diagram. Draw the callers in a second diagram, with a caption of its own, where the parts, what they use, and the contracts leave no room for them. Never fold several external systems, neighbours, or stores into one node, or leave out a caller or what a part uses to make room for a contract, to stay within the count.",
+                    }
+                - select-pattern: ":::(block|group)$"
                   rule-id: part-or-group
                   min: 1
-                  max: { hard: 7, when-at-limit: "Join related groups into one larger group, or divide the subsystem into two subsystems." }
-                - select-pattern: ':::block$'
+                  max:
+                    {
+                      hard: 7,
+                      when-at-limit: "Join related groups into one larger group, or divide the subsystem into two subsystems.",
+                    }
+                - select-pattern: ":::block$"
                   rule-id: parts
                   key-of: parts
                   key-repeats: true
@@ -580,7 +670,7 @@ sections:
                   pattern: '^\w+\["(?P<name>[^"<]+)<br/>'
                   key: name
                   example: '      startup["Startup<br/><i>plumber.c</i>"]:::block'
-                - select-pattern: ':::group$'
+                - select-pattern: ":::group$"
                   rule-id: groups
                   key-of: groups
                   min: 0
@@ -588,7 +678,7 @@ sections:
                   key: name
                   key-repeats: true
                   example: '      fsys[["File server<br/><i>fsys.c</i>"]]:::group'
-                - select-pattern: ':::contract$'
+                - select-pattern: ":::contract$"
                   rule-id: contracts
                   key-of: contracts
                   min: 0
@@ -597,39 +687,67 @@ sections:
                   example: '    plumbing{{"Plumbing<br/><i>public</i>"}}:::contract'
                 - format: arrow
                   min: 1
-                  max: { hard: 9, when-at-limit: "Join the exchanges between two nodes into one arrow, such as `Sends and reads`, and draw related parts together as one group, with a Group section of its own. Draw the callers in a second diagram, with a caption of its own, where the parts, what they use, and the contracts leave no room for them. Never join the exchanges with different systems or parts into one arrow to stay within the count." }
+                  max:
+                    {
+                      hard: 9,
+                      when-at-limit: "Join the exchanges between two nodes into one arrow, such as `Sends and reads`, and draw related parts together as one group, with a Group section of its own. Draw the callers in a second diagram, with a caption of its own, where the parts, what they use, and the contracts leave no room for them. Never join the exchanges with different systems or parts into one arrow to stay within the count.",
+                    }
                 - format: provides
                   min: 0
-                  max: { hard: 9, when-at-limit: "Give the parts that provide the other contracts a subsystem of their own. Never leave out a caller to make room for a contract: draw the callers in a second diagram, with a caption of its own." }
+                  max:
+                    {
+                      hard: 9,
+                      when-at-limit: "Give the parts that provide the other contracts a subsystem of their own. Never leave out a caller to make room for a contract: draw the callers in a second diagram, with a caption of its own.",
+                    }
                 - format: class-style
                   min: 7
-                  max: { hard: 7, when-at-limit: "Say in a node's label what sets it apart from the others of its class." }
-                - select-pattern: '^classDef user '
+                  max:
+                    {
+                      hard: 7,
+                      when-at-limit: "Say in a node's label what sets it apart from the others of its class.",
+                    }
+                - select-pattern: "^classDef user "
                   min: 1
-                - select-pattern: '^classDef block '
+                - select-pattern: "^classDef block "
                   min: 1
-                - select-pattern: '^classDef neighbour '
+                - select-pattern: "^classDef neighbour "
                   min: 1
-                - select-pattern: '^classDef external '
+                - select-pattern: "^classDef external "
                   min: 1
-                - select-pattern: '^classDef store '
+                - select-pattern: "^classDef store "
                   min: 1
-                - select-pattern: '^classDef contract '
+                - select-pattern: "^classDef contract "
                   min: 1
-                - select-pattern: '^classDef group '
+                - select-pattern: "^classDef group "
                   min: 1
                 - format: canvas
                   min: 1
-                  max: { hard: 1, when-at-limit: "Show the hosts that the parts run on in the Deployment section." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Show the hosts that the parts run on in the Deployment section.",
+                    }
                 - format: boundary
                   min: 1
-                  max: { hard: 1, when-at-limit: "Draw a part of another subsystem as a neighbour, outside the boundary." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Draw a part of another subsystem as a neighbour, outside the boundary.",
+                    }
                 - format: boundary-style
                   min: 1
-                  max: { hard: 1, when-at-limit: "Draw another system as one external system, with no boundary of its own." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Draw another system as one external system, with no boundary of its own.",
+                    }
                 - format: ground-end
                   min: 2
-                  max: { hard: 2, when-at-limit: "Describe what is inside a part in the subsystem's design." }
+                  max:
+                    {
+                      hard: 2,
+                      when-at-limit: "Describe what is inside a part in the subsystem's design.",
+                    }
       - kind: group
         optional: true
         max: { hard: 1, when-at-limit: "Link every group in the one list." }
@@ -637,13 +755,13 @@ sections:
           - kind: prose
             max: { hard: 1, when-at-limit: "Say what is inside each group in its Group section." }
             each:
-              text: 'Each group in the diagram has a Group section of its own:'
+              text: "Each group in the diagram has a Group section of its own:"
           - kind: bullet-list
             guidance: The list links to the Group section of each group in the subsystem's diagram.
             each:
               format: nav-link-group
 
-  - heading: { template: 'Group: ${name}', key: name, example: "Group: File server" }
+  - heading: { template: "Group: ${name}", key: name, example: "Group: File server" }
     level: 4
     repeat: true
     for-each-key-of: groups
@@ -655,7 +773,11 @@ sections:
       subsystem's diagram.
     blocks:
       - kind: group
-        max: { hard: 1, when-at-limit: "Draw some of the group's parts outside the group, in the subsystem's diagram." }
+        max:
+          {
+            hard: 1,
+            when-at-limit: "Draw some of the group's parts outside the group, in the subsystem's diagram.",
+          }
         guidance: The section has one caption and one diagram.
         blocks:
           - kind: prose
@@ -674,7 +796,7 @@ sections:
                 example: The request handler answers each 9P request. It passes each complete message to the dispatcher. The dispatcher appends the message to the queue of the destination port. The request handler takes the message from the queue when a program reads the port.
               - pattern: '^Planned: [A-Z].*\[[^\]]+\]\[sokf:([a-z0-9-]+:)?issue-[0-9]+-[a-z0-9-]+\].*\.$'
                 optional: true
-                example: 'Planned: The request handler returns an error that names the failed pattern to the program that writes to `send`, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes.'
+                example: "Planned: The request handler returns an error that names the failed pattern to the program that writes to `send`, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes."
           - kind: code
             guidance: >
               The diagram shows only the group's contents, inside a boundary named after
@@ -711,7 +833,11 @@ sections:
                   max: { hard: 1, when-at-limit: "Give a node its colours through its class." }
                 - format: flowchart-type
                   min: 1
-                  max: { hard: 1, when-at-limit: "Show how the parts carry out each task in the group's design." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Show how the parts carry out each task in the group's design.",
+                    }
                 - format: acc-title
                   min: 1
                   max: { hard: 1, when-at-limit: "Describe the diagram in the `accDescr` line." }
@@ -720,55 +846,95 @@ sections:
                   max: { hard: 1, when-at-limit: "Put the rest in the caption." }
                 - format: node
                   min: 2
-                  max: { hard: 9, when-at-limit: "Move each store that parts outside the group also use to the subsystem's diagram, or split the group into two groups, each with a Group section of its own. Never fold several stores into one node to stay within the count." }
-                - select-pattern: ':::block$'
+                  max:
+                    {
+                      hard: 9,
+                      when-at-limit: "Move each store that parts outside the group also use to the subsystem's diagram, or split the group into two groups, each with a Group section of its own. Never fold several stores into one node to stay within the count.",
+                    }
+                - select-pattern: ":::block$"
                   rule-id: group-parts
                   key-of: group-parts
                   min: 1
-                  max: { hard: 7, when-at-limit: "Split the group into two groups, each with a Group section of its own." }
+                  max:
+                    {
+                      hard: 7,
+                      when-at-limit: "Split the group into two groups, each with a Group section of its own.",
+                    }
                   pattern: '^\w+\["(?P<name>[^"<]+)<br/>'
                   key: name
                   example: '      handler["Request handler<br/><i>fsys.c</i>"]:::block'
-                - select-pattern: ':::(user|neighbour|external|contract|group)$'
+                - select-pattern: ":::(user|neighbour|external|contract|group)$"
                   rule-id: group-outside-node
                   min: 0
-                  max: { hard: 0, when-at-limit: "Draw what the group connects to in the subsystem's diagram." }
+                  max:
+                    {
+                      hard: 0,
+                      when-at-limit: "Draw what the group connects to in the subsystem's diagram.",
+                    }
                 - format: arrow
                   min: 1
-                  max: { hard: 9, when-at-limit: "Join the exchanges between two nodes into one arrow, such as `Sends and reads`, or split the group into two groups, each with a Group section of its own. Never join the exchanges with different parts or stores into one arrow to stay within the count." }
+                  max:
+                    {
+                      hard: 9,
+                      when-at-limit: "Join the exchanges between two nodes into one arrow, such as `Sends and reads`, or split the group into two groups, each with a Group section of its own. Never join the exchanges with different parts or stores into one arrow to stay within the count.",
+                    }
                 - select-pattern: ' -\.- '
                   rule-id: group-contract-line
                   min: 0
-                  max: { hard: 0, when-at-limit: "Name the group as the provider of its contracts in the Contracts section." }
+                  max:
+                    {
+                      hard: 0,
+                      when-at-limit: "Name the group as the provider of its contracts in the Contracts section.",
+                    }
                 - format: class-style
                   min: 7
-                  max: { hard: 7, when-at-limit: "Say in a node's label what sets it apart from the others of its class." }
-                - select-pattern: '^classDef user '
+                  max:
+                    {
+                      hard: 7,
+                      when-at-limit: "Say in a node's label what sets it apart from the others of its class.",
+                    }
+                - select-pattern: "^classDef user "
                   min: 1
-                - select-pattern: '^classDef block '
+                - select-pattern: "^classDef block "
                   min: 1
-                - select-pattern: '^classDef neighbour '
+                - select-pattern: "^classDef neighbour "
                   min: 1
-                - select-pattern: '^classDef external '
+                - select-pattern: "^classDef external "
                   min: 1
-                - select-pattern: '^classDef store '
+                - select-pattern: "^classDef store "
                   min: 1
-                - select-pattern: '^classDef contract '
+                - select-pattern: "^classDef contract "
                   min: 1
-                - select-pattern: '^classDef group '
+                - select-pattern: "^classDef group "
                   min: 1
                 - format: canvas
                   min: 1
-                  max: { hard: 1, when-at-limit: "Show the hosts that the parts run on in the Deployment section." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Show the hosts that the parts run on in the Deployment section.",
+                    }
                 - format: group-boundary
                   min: 1
-                  max: { hard: 1, when-at-limit: "Describe the inside of a part in a design of its own." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Describe the inside of a part in a design of its own.",
+                    }
                 - format: boundary-style
                   min: 1
-                  max: { hard: 1, when-at-limit: "Draw each other group of the subsystem in its own Group section." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Draw each other group of the subsystem in its own Group section.",
+                    }
                 - format: ground-end
                   min: 2
-                  max: { hard: 2, when-at-limit: "Draw a group within the group as one more group of the subsystem." }
+                  max:
+                    {
+                      hard: 2,
+                      when-at-limit: "Draw a group within the group as one more group of the subsystem.",
+                    }
 
   - heading: Contracts
     level: 2
@@ -788,7 +954,7 @@ sections:
         rules:
           - format: contract-link
             key: name
-            example: '[Plumbing][sokf:contract-plumbing] (Plumber): the files in `/mnt/plumb`, the format of a message, and what a program that sends or reads a message can rely on.'
+            example: "[Plumbing][sokf:contract-plumbing] (Plumber): the files in `/mnt/plumb`, the format of a message, and what a program that sends or reads a message can rely on."
             for-each-key-of: contracts
           - select-pattern: '\] \('
             pattern: '\] \((?P<block>[^)]+)\): '
@@ -797,7 +963,7 @@ sections:
             rule-id: providers
             key-of: providers
             min: 1
-            example: '[Plumbing][sokf:contract-plumbing] (Plumber): the files in `/mnt/plumb`, the format of a message, and what a program that sends or reads a message can rely on.'
+            example: "[Plumbing][sokf:contract-plumbing] (Plumber): the files in `/mnt/plumb`, the format of a message, and what a program that sends or reads a message can rely on."
 
   - heading: Designs
     level: 2
@@ -818,12 +984,12 @@ sections:
           - format: design-link
             key: block
             for-each-key-of: [subsystems, groups, providers]
-            example: '[Plumber][sokf:design-plumber] (Plumber): how the plumber reads the rules, matches each message, and delivers it to a port.'
+            example: "[Plumber][sokf:design-plumber] (Plumber): how the plumber reads the rules, matches each message, and delivers it to a port."
           - format: part-design-link
             key: part
-            key-derives-from: { rule: groups, separator: ': ' }
+            key-derives-from: { rule: groups, separator: ": " }
             min: 0
-            example: '[Rules reader][sokf:design-rules-reader] (File server: Rules reader): how the file server parses a rules file and reports the line of each error.'
+            example: "[Rules reader][sokf:design-rules-reader] (File server: Rules reader): how the file server parses a rules file and reports the line of each error."
 
   - heading: Flows
     level: 2
@@ -831,7 +997,8 @@ sections:
       This section shows how the subsystems work together in each important request, with
       one subsection for each request.
     blocks: []
-  - heading: { template: 'Flow: ${name}', key: name, example: "Flow: Open a file from an error message" }
+  - heading:
+      { template: "Flow: ${name}", key: name, example: "Flow: Open a file from an error message" }
     level: 3
     repeat: true
     rule-id: flows
@@ -901,10 +1068,15 @@ sections:
               lines:
                 - format: theme
                   min: 1
-                  max: { hard: 1, when-at-limit: "Start each further diagram in a fence of its own." }
+                  max:
+                    { hard: 1, when-at-limit: "Start each further diagram in a fence of its own." }
                 - format: sequence-type
                   min: 1
-                  max: { hard: 1, when-at-limit: "Give each further request a Flow section of its own." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Give each further request a Flow section of its own.",
+                    }
                 - format: acc-title
                   min: 1
                   max: { hard: 1, when-at-limit: "Describe the diagram in the `accDescr` line." }
@@ -913,16 +1085,32 @@ sections:
                   max: { hard: 1, when-at-limit: "Put the rest in the caption." }
                 - format: sequence-message
                   min: 1
-                  max: { hard: 15, when-at-limit: "Split the request into two diagrams, each with its own caption." }
+                  max:
+                    {
+                      hard: 15,
+                      when-at-limit: "Split the request into two diagrams, each with its own caption.",
+                    }
                 - format: box
                   min: 1
-                  max: { hard: 1, when-at-limit: "Show the modules inside a subsystem in the Runtime behaviour section of the subsystem's design." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Show the modules inside a subsystem in the Runtime behaviour section of the subsystem's design.",
+                    }
                 - format: participant
                   min: 2
-                  max: { hard: 9, when-at-limit: "Draw each subsystem as one participant, or split the request into two diagrams, each with its own caption. Never fold several external systems into one participant to stay within the count." }
+                  max:
+                    {
+                      hard: 9,
+                      when-at-limit: "Draw each subsystem as one participant, or split the request into two diagrams, each with its own caption. Never fold several external systems into one participant to stay within the count.",
+                    }
                 - format: ground-end
                   min: 1
-                  max: { hard: 1, when-at-limit: "Draw each other path in a diagram of its own, with its own caption." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Draw each other path in a diagram of its own, with its own caption.",
+                    }
 
   - heading: Deployment
     level: 2
@@ -994,7 +1182,11 @@ sections:
                   max: { hard: 1, when-at-limit: "Give a node its colours through its class." }
                 - format: flowchart-type
                   min: 1
-                  max: { hard: 1, when-at-limit: "Draw each further environment in a diagram of its own, after a caption of its own." }
+                  max:
+                    {
+                      hard: 1,
+                      when-at-limit: "Draw each further environment in a diagram of its own, after a caption of its own.",
+                    }
                 - format: acc-title
                   min: 1
                   max: { hard: 1, when-at-limit: "Describe the diagram in the `accDescr` line." }
@@ -1003,33 +1195,53 @@ sections:
                   max: { hard: 1, when-at-limit: "Put the rest in the caption." }
                 - format: node
                   min: 2
-                  max: { hard: 9, when-at-limit: "Draw the environment in a diagram for each subsystem, each after a caption of its own, with the external systems and stores that the subsystem uses. Take this way out in every environment, a staging or a test environment as well as production. Never fold several external systems or stores into one node to stay within the count." }
-                - select-pattern: ':::block$'
+                  max:
+                    {
+                      hard: 9,
+                      when-at-limit: "Draw the environment in a diagram for each subsystem, each after a caption of its own, with the external systems and stores that the subsystem uses. Take this way out in every environment, a staging or a test environment as well as production. Never fold several external systems or stores into one node to stay within the count.",
+                    }
+                - select-pattern: ":::block$"
                   rule-id: deployment-block
                   min: 1
-                  max: { hard: 7, when-at-limit: "Draw the parts that always run together as one block." }
+                  max:
+                    {
+                      hard: 7,
+                      when-at-limit: "Draw the parts that always run together as one block.",
+                    }
                 - format: arrow
                   min: 1
-                  max: { hard: 9, when-at-limit: "Join the exchanges between two nodes into one arrow, such as `Sends and reads`, or draw the environment in a diagram for each subsystem, each after a caption of its own. Never join the exchanges with different systems into one arrow to stay within the count." }
+                  max:
+                    {
+                      hard: 9,
+                      when-at-limit: "Join the exchanges between two nodes into one arrow, such as `Sends and reads`, or draw the environment in a diagram for each subsystem, each after a caption of its own. Never join the exchanges with different systems into one arrow to stay within the count.",
+                    }
                 - format: provides
                   min: 0
-                  max: { hard: 9, when-at-limit: "Connect the other contracts in the diagrams of their subsystems." }
+                  max:
+                    {
+                      hard: 9,
+                      when-at-limit: "Connect the other contracts in the diagrams of their subsystems.",
+                    }
                 - format: class-style
                   min: 7
-                  max: { hard: 7, when-at-limit: "Say in a node's label what sets it apart from the others of its class." }
-                - select-pattern: '^classDef user '
+                  max:
+                    {
+                      hard: 7,
+                      when-at-limit: "Say in a node's label what sets it apart from the others of its class.",
+                    }
+                - select-pattern: "^classDef user "
                   min: 1
-                - select-pattern: '^classDef block '
+                - select-pattern: "^classDef block "
                   min: 1
-                - select-pattern: '^classDef neighbour '
+                - select-pattern: "^classDef neighbour "
                   min: 1
-                - select-pattern: '^classDef external '
+                - select-pattern: "^classDef external "
                   min: 1
-                - select-pattern: '^classDef store '
+                - select-pattern: "^classDef store "
                   min: 1
-                - select-pattern: '^classDef contract '
+                - select-pattern: "^classDef contract "
                   min: 1
-                - select-pattern: '^classDef group '
+                - select-pattern: "^classDef group "
                   min: 1
                 - format: canvas
                   min: 1
@@ -1040,7 +1252,11 @@ sections:
                   min: 1
                 - format: ground-end
                   min: 2
-                  max: { hard: 8, when-at-limit: "Draw the hosts that run the same parts as one host." }
+                  max:
+                    {
+                      hard: 8,
+                      when-at-limit: "Draw the hosts that run the same parts as one host.",
+                    }
 
   - heading: Technology
     level: 2
@@ -1049,7 +1265,7 @@ sections:
       runtimes, stores, and libraries. The build manifests record the versions and the
       other libraries.
     blocks: []
-  - heading: { template: 'Technology: ${:block-name}', example: "Technology: Plumber" }
+  - heading: { template: "Technology: ${:block-name}", example: "Technology: Plumber" }
     level: 3
     repeat: true
     guidance: >
@@ -1070,11 +1286,11 @@ sections:
           follow `Why:`. Each reason is one sentence, and an item can give several. Where a
           design describes the choice in depth, the item links to the design.
         each:
-          template: '**${}**: ${}. Why: ${}.'
+          template: "**${}**: ${}. Why: ${}."
           example:
-            - '**C**: C is the language of the plumber and of the programs that send it messages. Why: the plumber shares its types, such as `Plumbmsg`, with those programs through `libplumb`.'
-            - '**9P**: 9P, the Plan 9 file protocol, carries every read and write of the files in `/mnt/plumb`. Why: every Plan 9 program can already read and write files, on its own machine or across the network ([the design of the plumber][sokf:design-plumber]).'
-            - '**regexp**: The `regexp` library matches the patterns of the rules. Why: it finds the longest leftmost match, which the `click` attribute needs.'
+            - "**C**: C is the language of the plumber and of the programs that send it messages. Why: the plumber shares its types, such as `Plumbmsg`, with those programs through `libplumb`."
+            - "**9P**: 9P, the Plan 9 file protocol, carries every read and write of the files in `/mnt/plumb`. Why: every Plan 9 program can already read and write files, on its own machine or across the network ([the design of the plumber][sokf:design-plumber])."
+            - "**regexp**: The `regexp` library matches the patterns of the rules. Why: it finds the longest leftmost match, which the `click` attribute needs."
 
   - heading: Legend
     level: 2
@@ -1120,7 +1336,11 @@ sections:
               max: { hard: 1, when-at-limit: "Give each class its colours in its `classDef` line." }
             - format: flowchart-type
               min: 1
-              max: { hard: 1, when-at-limit: "Draw each further diagram in the section that it belongs to." }
+              max:
+                {
+                  hard: 1,
+                  when-at-limit: "Draw each further diagram in the section that it belongs to.",
+                }
             - format: acc-title
               min: 1
               max: { hard: 1, when-at-limit: "Describe the diagram in the `accDescr` line." }
@@ -1129,57 +1349,83 @@ sections:
               max: { hard: 1, when-at-limit: "Explain each class in the list after the diagram." }
             - format: legend-node
               min: 7
-              max: { hard: 7, when-at-limit: "Show further nodes of a class in the diagrams that the legend explains." }
+              max:
+                {
+                  hard: 7,
+                  when-at-limit: "Show further nodes of a class in the diagrams that the legend explains.",
+                }
             - format: arrow
               min: 1
-              max: { hard: 1, when-at-limit: "Draw each real exchange in the diagram of its level." }
+              max:
+                { hard: 1, when-at-limit: "Draw each real exchange in the diagram of its level." }
             - format: provides
               min: 1
-              max: { hard: 1, when-at-limit: "Connect each real contract to its provider in its subsystem's diagram." }
+              max:
+                {
+                  hard: 1,
+                  when-at-limit: "Connect each real contract to its provider in its subsystem's diagram.",
+                }
             - format: class-style
               min: 7
-              max: { hard: 7, when-at-limit: "Say in a node's label what sets it apart from the others of its class." }
-            - select-pattern: '^classDef user '
+              max:
+                {
+                  hard: 7,
+                  when-at-limit: "Say in a node's label what sets it apart from the others of its class.",
+                }
+            - select-pattern: "^classDef user "
               min: 1
-            - select-pattern: '^classDef block '
+            - select-pattern: "^classDef block "
               min: 1
-            - select-pattern: '^classDef neighbour '
+            - select-pattern: "^classDef neighbour "
               min: 1
-            - select-pattern: '^classDef external '
+            - select-pattern: "^classDef external "
               min: 1
-            - select-pattern: '^classDef store '
+            - select-pattern: "^classDef store "
               min: 1
-            - select-pattern: '^classDef contract '
+            - select-pattern: "^classDef contract "
               min: 1
-            - select-pattern: '^classDef group '
+            - select-pattern: "^classDef group "
               min: 1
             - format: canvas
               min: 1
-              max: { hard: 1, when-at-limit: "Draw the other examples of boundaries in the diagrams that the legend explains." }
+              max:
+                {
+                  hard: 1,
+                  when-at-limit: "Draw the other examples of boundaries in the diagrams that the legend explains.",
+                }
             - format: boundary
               min: 1
-              max: { hard: 1, when-at-limit: "Write the level's noun, such as System or Host, in each diagram's own boundary." }
+              max:
+                {
+                  hard: 1,
+                  when-at-limit: "Write the level's noun, such as System or Host, in each diagram's own boundary.",
+                }
             - format: boundary-style
               min: 1
-              max: { hard: 1, when-at-limit: "Draw several hosts, each with a `style` line of its own, in the Deployment diagram." }
+              max:
+                {
+                  hard: 1,
+                  when-at-limit: "Draw several hosts, each with a `style` line of its own, in the Deployment diagram.",
+                }
             - format: ground-end
               min: 2
-              max: { hard: 2, when-at-limit: "Draw a boundary within the boundary as a group node." }
+              max:
+                { hard: 2, when-at-limit: "Draw a boundary within the boundary as a group node." }
       - kind: bullet-list
         guidance: >
           The list says what each class of node in the diagram stands for, in the order of
           the diagram, and links the glossary term of the class, so that the glossary
           defines each kind of node once.
         rules:
-          - template: '**${:phrase}**: ${:article} [${:link-text}][sokf:${:store}glossary-workflow#${:slug}].'
+          - template: "**${:phrase}**: ${:article} [${:link-text}][sokf:${:store}glossary-workflow#${:slug}]."
             example:
-            - '**Block**: a [building block][sokf:glossary-workflow#building-block].'
-            - '**User**: a [user][sokf:glossary-workflow#user].'
-            - '**Neighbour**: a [neighbour][sokf:glossary-workflow#neighbour].'
-            - '**External system**: an [external system][sokf:glossary-workflow#external-system].'
-            - '**Data store**: a [data store][sokf:glossary-workflow#data-store].'
-            - '**Contract**: a [contract][sokf:glossary-workflow#contract].'
-            - '**Group**: a [group][sokf:glossary-workflow#group].'
+              - "**Block**: a [building block][sokf:glossary-workflow#building-block]."
+              - "**User**: a [user][sokf:glossary-workflow#user]."
+              - "**Neighbour**: a [neighbour][sokf:glossary-workflow#neighbour]."
+              - "**External system**: an [external system][sokf:glossary-workflow#external-system]."
+              - "**Data store**: a [data store][sokf:glossary-workflow#data-store]."
+              - "**Contract**: a [contract][sokf:glossary-workflow#contract]."
+              - "**Group**: a [group][sokf:glossary-workflow#group]."
           - select-pattern: 'glossary-workflow#building-block\]'
             rule-id: legend-building-block-item
             min: 1
@@ -1195,7 +1441,8 @@ sections:
           - select-pattern: 'glossary-workflow#external-system\]'
             rule-id: legend-external-system-item
             min: 1
-            max: { hard: 1, when-at-limit: "Say more in the glossary entry for an external system." }
+            max:
+              { hard: 1, when-at-limit: "Say more in the glossary entry for an external system." }
           - select-pattern: 'glossary-workflow#data-store\]'
             rule-id: legend-data-store-item
             min: 1
@@ -1208,5 +1455,4 @@ sections:
             rule-id: legend-group-item
             min: 1
             max: { hard: 1, when-at-limit: "Say more in the glossary entry for a group." }
-
 ````

@@ -64,8 +64,10 @@ process.on("exit", () => {
 });
 writeFileSync(
   join(dir, "list.yaml"),
-  "line-limit: 20\nfrontmatter:\n  title:\n    example: Groceries\nsections:\n  - heading: { from: title }\n    level: 1\n    blocks:\n      - kind: bullet-list\n        example: Milk\n",
+  "line-limit: 20\nfrontmatter:\n  title: {}\nsections:\n  - heading: { from: title }\n    level: 1\n    blocks:\n      - kind: bullet-list\n",
 );
+// A schema passes only with a complete example beside it.
+writeFileSync(join(dir, "list.example.md"), "---\ntitle: Chores\n---\n\n# Chores\n\n- Dishes\n");
 writeFileSync(join(dir, "good.md"), "---\ntitle: Groceries\n---\n\n# Groceries\n\n- Milk\n");
 writeFileSync(join(dir, "bad.md"), "---\ntitle: Groceries\n---\n\n# Shopping\n\n- Milk\n");
 

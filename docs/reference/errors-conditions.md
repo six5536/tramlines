@@ -1,7 +1,7 @@
 ---
 type: ErrorReference
 id: errors-conditions
-title: 'Errors: conditions'
+title: "Errors: conditions"
 description: The errors that tramlines reports for the condition of a rule, in `only` or in `optional`, and how to fix each one.
 order: 14
 ---
@@ -86,6 +86,28 @@ sections:
     level: 2
     only: { status: [draft] }
     blocks: []
+```
+
+**`note.draft.example.md`**
+
+```markdown
+---
+status: draft
+---
+
+# Note
+
+## Open questions
+```
+
+**`note.done.example.md`**
+
+```markdown
+---
+status: done
+---
+
+# Note
 ```
 
 ```console
@@ -180,7 +202,7 @@ A condition of a rule is an empty list, or one of its maps lists no state for a 
 
 ```text
 <file>:<line>: error[TL_136]: `<key>` is an empty list; give it a map of states, or a list of maps
-<file>:<line>: error[TL_136]: `<key>` lists no state for `<dimension>`; list at least one
+<file>:<line>: error[TL_136]: `<key>` lists no state for `<dimension>`
 ```
 
 ### Cause

@@ -25,7 +25,7 @@ In this guide, you write the frontmatter of a requirement list: a fixed type, a 
 
    - `const`: the value must equal the given value.
    - `enum`: the value must be one of the listed values.
-   - `template` or `pattern`: the value must match the shape. Give the key an `example`, as on any rule.
+   - `template` or `pattern`: the value must match the shape. The frontmatter of each complete example shows a value that passes.
    - `format`: `url` for an absolute URL, or `slug` for lowercase letters and digits joined by single hyphens.
 
 3. For a key whose value is a list, set `list: true`. The constraint then applies to every element, and `min` and a hard `max` bound the number of elements. `max` is a map of a limit and `when-at-limit`, as on a block. A list where no list is declared, or a single value where a list is declared, is an error.
@@ -36,22 +36,21 @@ In this guide, you write the frontmatter of a requirement list: a fixed type, a 
    - `${:slug}`: one or more slug words.
    - `${<key>}`: a hole with no type, named for a lifecycle key. It holds the state of the document for that key. Step 7 shows an example.
 
-   An `id` template takes no `example`. For a kind that has only one document, set the id with `const` instead.
+   For a kind that has only one document, set the id with `const` instead.
 
 **`requirements.yaml`**
 
 ```yaml
 line-limit: 0
 types:
-  code: '[A-Z]{2,6}'
+  code: "[A-Z]{2,6}"
 frontmatter:
   type:
     const: Requirements
   id:
-    template: 'req-${:seq}-${:slug}'
+    template: "req-${:seq}-${:slug}"
   code:
-    template: '${:code}'
-    example: LINK
+    template: "${:code}"
   status:
     enum: [draft, approved]
   homepages:
@@ -60,19 +59,33 @@ frontmatter:
     min: 1
     max:
       hard: 2
-      when-at-limit: 'Link any further homepages in the body of the document.'
-    example: https://example.com/link-checker
+      when-at-limit: "Link any further homepages in the body of the document."
   tags:
     list: true
     format: slug
     optional: true
-    example: parsing
 sections:
   - heading: Link checker
     level: 1
     blocks:
       - kind: prose
-        example: The link checker follows every link in a document.
+```
+
+**`requirements.example.md`**
+
+```markdown
+---
+type: Requirements
+id: req-007-link-checker
+code: LINK
+status: draft
+homepages: [https://example.com/link-checker]
+tags: [parsing, links]
+---
+
+# Link checker
+
+The link checker follows every link in a document.
 ```
 
 5. Check a document. Each error names the frontmatter key that fails:
@@ -139,15 +152,14 @@ $ tramlines validate --schema requirements.yaml link-checker.md
 line-limit: 0
 frontmatter-open: true
 types:
-  code: '[A-Z]{2,6}'
+  code: "[A-Z]{2,6}"
 frontmatter:
   type:
     const: Requirements
   id:
-    template: 'req-${:seq}-${:slug}'
+    template: "req-${:seq}-${:slug}"
   code:
-    template: '${:code}'
-    example: LINK
+    template: "${:code}"
   status:
     enum: [draft, approved]
   homepages:
@@ -156,19 +168,16 @@ frontmatter:
     min: 1
     max:
       hard: 2
-      when-at-limit: 'Link any further homepages in the body of the document.'
-    example: https://example.com/link-checker
+      when-at-limit: "Link any further homepages in the body of the document."
   tags:
     list: true
     format: slug
     optional: true
-    example: parsing
 sections:
   - heading: Link checker
     level: 1
     blocks:
       - kind: prose
-        example: The link checker follows every link in a document.
 ```
 
 **`owned.md`**
@@ -203,14 +212,39 @@ lifecycle:
   - { key: kind, states: [bug, feature] }
 frontmatter:
   id:
-    template: 'issue-${:seq}-${kind}-${:slug}'
+    template: "issue-${:seq}-${kind}-${:slug}"
     seq-width: 4
 sections:
   - heading: Issue
     level: 1
     blocks:
       - kind: prose
-        example: A list item indented with a tab is read as a code block.
+```
+
+**`issue.bug.example.md`**
+
+```markdown
+---
+id: issue-0001-bug-example
+kind: bug
+---
+
+# Issue
+
+A list item indented with a tab is read as a code block.
+```
+
+**`issue.feature.example.md`**
+
+```markdown
+---
+id: issue-0001-feature-example
+kind: feature
+---
+
+# Issue
+
+A list item indented with a tab is read as a code block.
 ```
 
 **`tab.md`**

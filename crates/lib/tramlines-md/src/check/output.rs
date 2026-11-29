@@ -50,8 +50,8 @@ pub struct Capture {
     /// capture that defines it, else the key's first capture. A capture that
     /// pairs names the key of its set. The check sets it after every key is
     /// captured, also where the body holds no such anchor yet, where it is
-    /// the id that the repair writes, and on a scaffold; it is empty until
-    /// then, and where the key's slug is empty.
+    /// the id that the repair writes; it is empty until then, and where the
+    /// key's slug is empty.
     pub anchor: String,
 }
 

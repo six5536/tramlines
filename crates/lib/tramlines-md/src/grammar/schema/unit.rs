@@ -1,8 +1,6 @@
 //! What a unit rule reads and captures: the name its keys are filed
 //! under, its shape and its format as a unit reads them, and its bounds.
 
-use std::ops::Range;
-
 use super::{FormatRegistry, Unit, captured, nearest};
 use crate::{
     grammar::{Format, Limit, Shape, row_reading},
@@ -61,19 +59,6 @@ impl Unit {
         Some(captured(shape, name, text)?.key)
     }
 
-    /// The bytes of the squashed `text` that the key that `key_in` gives
-    /// covers.
-    pub(crate) fn key_span_in(&self, formats: &FormatRegistry, text: &str) -> Option<Range<usize>> {
-        let (shape, name) = if let Some(shape) = self.matcher() {
-            (shape, self.key.as_deref()?)
-        } else {
-            let format = self.format_in(formats)?;
-            let name = self.key.as_ref().or(format.key.as_ref())?;
-            (format.shape_for(text)?.0, name.as_str())
-        };
-        Some(shape.captures(text)?.name(name)?.range())
-    }
-
     /// Whether the squashed `text` has the rule's shape, its own or else its
     /// format's. `value` gives the frontmatter value a `text` is bound to.
     pub(crate) fn fits(
@@ -128,12 +113,6 @@ impl Unit {
     /// shape as written where no reading was lowered.
     pub(crate) fn matcher(&self) -> Option<&Shape> {
         self.read.as_ref().or(self.shape.as_ref())
-    }
-
-    /// The first text of the rule's `example`, which a failure quotes as the
-    /// text of a valid unit.
-    pub fn example(&self) -> Option<&str> {
-        self.examples.first().map(String::as_str)
     }
 
     /// Whether the rule declares what a unit looks like, by its own shape

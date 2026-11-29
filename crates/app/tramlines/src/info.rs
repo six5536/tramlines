@@ -33,7 +33,11 @@ fn formats(args: &InfoFormatsArgs) -> Result<String, Stop> {
     let Some(path) = &args.schema else {
         return Ok(engine.registry.to_yaml(true));
     };
-    Ok(load::compiled(&engine, path)?.core.formats.to_yaml(true))
+    let files = [("--formats", args.formats.as_deref())];
+    Ok(load::compiled(&engine, path, &files)?
+        .core
+        .formats
+        .to_yaml(true))
 }
 
 #[cfg(test)]

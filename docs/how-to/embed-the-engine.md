@@ -2,13 +2,13 @@
 type: HowTo
 id: how-to-embed-the-engine
 title: Embed the engine in a Rust program
-description: Use the tramlines-md library to compile a schema, check documents, repair them, derive a starter document, and add schema keys of your own.
+description: Use the tramlines-md library to compile a schema, check documents, repair them, start a new document from its skeleton, and add schema keys of your own.
 order: 120
 ---
 
 # Embed the engine in a Rust program
 
-When your program owns the documents, as an editor plugin or a documentation tool does, call the engine as a library instead of running `tramlines validate`. The library compiles a schema, checks each document, applies the repairs that the frontmatter and the schema require, and derives the scaffold that a new document starts from. Your program is the host. It chooses the schema for each document, and it can add its own keys to the grammar.
+When your program owns the documents, as an editor plugin or a documentation tool does, call the engine as a library instead of running `tramlines validate`. The library compiles a schema, checks each document, applies the repairs that the frontmatter and the schema require, and derives the skeleton that a new document starts from. Your program is the host. It chooses the schema for each document, and it can add its own keys to the grammar.
 
 ## Before you begin
 
@@ -20,7 +20,7 @@ When your program owns the documents, as an editor plugin or a documentation too
 
 The following code comes from the test `crates/lib/tramlines-md/tests/it/embed.rs` of the repository, so it compiles and runs as shown.
 
-1. Load the grammar and compile the schema. The function `load_grammar` returns the markdown grammar merged onto the core grammar. The library has both grammars built in. The function `compile` checks the schema against the grammar, and returns findings when the schema breaks the grammar. The function `check_schema` then checks the schema against its own examples and scaffolds, as the command does.
+1. Load the grammar and compile the schema. The function `load_grammar` returns the markdown grammar merged onto the core grammar. The library has both grammars built in. The function `compile` checks the schema against the grammar, and returns findings when the schema breaks the grammar. The function `check_schema` then checks the schema against itself, as the command does: the examples of its formats, and the texts that its rules fix. Pass the complete examples that you read beside the schema to `check_examples`, and its guidance to `check_guidance`, before you check a document, so that a finding can quote a line of an example.
 
 <!-- sokf:include /crates/lib/tramlines-md/tests/it/embed.rs#compile -->
 
@@ -38,7 +38,8 @@ fn compile_schema(grammar: &Grammar, text: &str) -> Result<Schema, Vec<Finding>>
         "list",
         &Dialect::default(),
     )?;
-    // A schema is checked against its own examples and scaffolds too.
+    // A schema is checked against itself too: the examples of its formats,
+    // and the texts that its rules fix.
     let findings = check_schema(&schema, &NullHost, &RepoPath::root(), "list");
     if findings.is_empty() {
         Ok(schema)
@@ -127,51 +128,36 @@ fn repair(schema: &Schema, text: &str) -> String {
 
 <!-- /sokf:include -->
 
-4. Start a new document. The function `derive` returns the scaffolds of a schema, which its examples make, and which `check_schema` checks. [How a schema derives its scaffold][sokf:explanation-scaffolds] explains what a scaffold contains, and why a new document starts from a skeleton instead.
+To say how many findings the repair settles, as `tramlines validate` does in the line `` <n> fixable with `--fix` `` after its count, call `Document::fixable` with the output of `Document::check`. It checks the repaired text again, and returns the index in `CheckOutput::findings` of each finding that the second check no longer reports. A finding that the repair renumbers, or whose quoted text it rewrites, counts as still reported where the second check reports it again. A finding doesn't say that it is fixable, so print the count once, in your summary.
 
-<!-- sokf:include /crates/lib/tramlines-md/tests/it/embed.rs#derive -->
-
-```rust
-    // The scaffold a new document starts from: one for each combination
-    // of lifecycle states, each with its frontmatter and its examples.
-    let derived = derive(&schema, &NullHost).expect("the schema derives");
-    let scaffold = &derived.scaffolds[0].document;
-```
-
-<!-- /sokf:include -->
-
-   Write a new document from its skeleton, which `skeleton` returns: the values that your program gives the document, such as its `id` and its `title`, by key, what the schema fixes, its states, and each required frontmatter key with no value, and no example and no guidance. The lines of the frontmatter that your host writes, `ScaffoldFront::leading` and `ScaffoldFront::trailing`, go into the skeleton as your host gives them, so a host that seeds a placeholder, such as a link to `target-id`, gives a skeleton none. Show the writer the guide that `guide_for` returns for the same values beside the document, because the guide is where the writer reads each part's guidance and example: each frontmatter key, section, and block has an `example`, the text that the scaffold for the document writes for it, as `derive_for` derives it. `skeleton` returns the refusals of the scaffold where the schema derives none.
+4. Start a new document. Write it from its skeleton, which `skeleton` returns: the values that your program gives the document, such as its `id` and its `title`, by key, what the schema fixes, its states, and each required frontmatter key with no value, and no example. The lines of the frontmatter that your host writes, `SkeletonFront::leading` and `SkeletonFront::trailing`, which `Host::skeleton_front` returns, go into the skeleton as your host gives them, so a host that seeds a placeholder, such as a link to `target-id`, gives a skeleton none. Show the writer the guide beside the document, as the last part of this step describes, because the skeleton holds no example. `skeleton` derives from the schema alone, so it returns a skeleton for a schema that fails its check, and refuses only a text of its own that it can't write: a value that no paragraph or item bound to it can hold, or that such a unit refuses with an error for its inline HTML or a ban of its rule, or a `text` of a rule that no such unit can hold, wherever the schema has the unit in the parts of those states, even a part that the skeleton leaves out. Each `Refusal` names its criterion, `TLMD_277` or `TLMD_324`. [Complete examples and the skeleton][sokf:explanation-scaffolds] says why a new document starts from a skeleton. Check the schema, its guidance, and its examples first, as `tramlines new` does. To tell a fault of your values from the parts that the writer has still to write, check the skeleton, and read an error whose key `derive::SKELETON_GAPS` holds as a part still to write.
 
 <!-- sokf:include /crates/lib/tramlines-md/tests/it/embed.rs#skeleton -->
 
 ```rust
     // A new document holds only what is true of it: the values that the
-    // host gives it, and what the schema fixes. The guide gives each part
-    // its guidance and its example, with the document's values in it.
+    // host gives it, and what the schema fixes, and no example.
     let states = States::default();
     let values = [("title".to_string(), "Shopping".to_string())].into();
     let new = skeleton(&schema, &states, &NullHost, &values).expect("the schema derives");
-    let parts = guide_for(&schema, &states, &NullHost, &values);
-    let example = parts.sections[0].blocks[0].example.as_deref();
 ```
 
 <!-- /sokf:include -->
 
-   To word the count of each limit in a scaffold, implement `Host::limit_lead`. It takes a `LimitFacts`, which holds the kind, the count, and the subject of a limit, and the `language` that the schema declares, as written. It returns the words that the guidance line holds before the limit's `when-at-limit`, in that language, or `None` for no words. The subject is a `LimitSubject`: the kind of the block for a block's own limit, the key for a frontmatter key's limit, and for a rule's limit `LimitSubject::Rule`, which holds the kind of the rule's block, whether the rule counts units or lines (`Counts`), and the format that it binds or else its `rule-id` (`RuleName`), where it has either. In a compiled schema, every rule with a limit has one of the two, as [TLMD_235][sokf:errors-units#tlmd_235] requires. Write the count, then a sentence that forbids leaving out or merging content to stay within the count, then a label that words the key `when-at-limit` in the schema's language, such as `When at the limit:`. From a rule that binds the format `node`, counts lines, and has a hard count of 9, an English host writes ``At most 9 `node` lines. Never leave out or merge content to stay within the count. When at the limit:``, and from a block's own soft count of 1 in a prose block, `Usually up to 1 paragraph. Never leave out or merge content to stay within the count. When at the limit:`. A hard count of 0 bans what the rule counts, so word it as a ban rather than as a count. Compare the language ignoring case, because `EN` and `en` name one language, and fall back from a tag such as `en-GB` to `en` where you have no words for the region. The engine adds no words of its own. Where your host returns `None` or blank words, such as for a schema in a language that it has no words for, the line holds the limit in the syntax of the schema, such as `` `hard: 9`, `when-at-limit`: ``, before its text.
+A finding on a hard limit quotes the limit's `when-at-limit` after the engine's English words and `When at the limit:`, before the place of the rule, so write `when-at-limit` in the language of the schema.
 
-   A finding on a hard limit holds none of the host's words: it quotes the limit's `when-at-limit` after the engine's English words and `When at the limit:`, before the place of the rule.
+Where a schema declares `labels`, implement `Host::label_words` to give the words of each label in the schema's language. It takes a `LabelFacts`, which holds the key of the label and the `language` that the schema declares, and returns the words that a document writes between the label's brackets, such as `Mensch` for the key `human` in German, or `None` for no words. The engine asks for them when it checks a document, when it checks a schema, and when it derives a skeleton, so pass the same host to each. A document accepts only the words that your host gives, and a label's key where your host gives none, blank words, or words that hold a square bracket or begin with `^`. The repair of a check, in `CheckOutput::label_repairs`, writes the words in place of a label written as its key: pass it to `line_edits`, as the preceding code does. To name the label that a new document's units carry, such as `agent` for a document that an agent writes, implement `Host::skeleton_label`, which takes the keys of the schema's labels and returns one of them. Where your host names none, each unit takes the label that the `text` of its rule carries, else the first label of the schema. The engine gives a label no meaning, and writes no words of its own for one.
 
-   Where a schema declares `labels`, implement `Host::label_words` to give the words of each label in the schema's language. It takes a `LabelFacts`, which holds the key of the label and the `language` that the schema declares, and returns the words that a document writes between the label's brackets, such as `Mensch` for the key `human` in German, or `None` for no words. The engine asks for them when it checks a document, when it checks a schema, when it derives a scaffold, and when it returns the guide, so pass the same host to each. A document accepts only the words that your host gives, and a label's key where your host gives none, blank words, or words that hold a square bracket or begin with `^`. The repair of a check, in `CheckOutput::label_repairs`, writes the words in place of a label written as its key: pass it to `line_edits`, as the preceding code does. To name the label that a new document's units carry, such as `agent` for a document that an agent writes, implement `Host::scaffold_label`, which takes the keys of the schema's labels and returns one of them. Where your host names none, each unit takes the label of its example, else the first label of the schema. The engine gives a label no meaning, and writes no words of its own for one.
-
-   To show the writer of an existing document the guidance of its parts, call `guide` with the states of the document, or with the states that it is moving to, and with the host that derives its scaffold, so that the guide holds the same words. The following example passes the null host. The guide lists the schema's guidance, each frontmatter key, the preamble, and each section with its blocks, in the order of the schema. Each part has its own guidance, the text of the guidance line that the scaffold writes for it, whether it is optional at those states, and its limits, each with its kind, its count, and its `when-at-limit`. The guide owns its data and serialises with serde:
+To show a writer the guide of a document, call `guide` with the states of the document, or with the states that it is moving to. The guide holds the text of the schema's guidance, which `check_guidance` keeps in the schema, and each complete example that `check_examples` keeps whose states those states admit, in the order of the combinations, each with the path and the text that you passed. States that name one state of each dimension admit one example, and states that leave a dimension out, or name several of its states, admit one for each state. Call both checks before you ask for the guide, or the guide holds no guidance and no example, and show the guide only where they report no error, because the guide gives back every example that you passed, a second example of one combination and one that fails its check among them. The guide gives nothing for each part: a writer learns a part's limits and the messages of its bans from the findings that quote them, and from the guidance where its author repeats them. The guide owns its data and serialises with serde as an object of `guidance` and `examples`.
 
 <!-- sokf:include /crates/lib/tramlines-md/tests/it/guide.rs#guide -->
 
 ```rust
-    // The guidance of each part of a document at its states, or at the
-    // states that it is moving to, as a host shows it to the writer.
-    let open = guide(&schema, &states(&[("state", "open")]), &NullHost);
-    let json = serde_json::to_value(&open).expect("the guide serialises");
+    // The guide of a document at its states, or at the states that it is
+    // moving to: the guidance of the schema and each complete example that
+    // those states admit, for a host to show the writer.
+    let at = states(&[("state", "open"), ("kind", "bug"), ("plan", "planned")]);
+    let json = serde_json::to_value(guide(&schema, &at)).expect("the guide serialises");
 ```
 
 <!-- /sokf:include -->
@@ -308,15 +294,14 @@ A host also supplies the facts that lie outside a document. Implement the `Host`
 ## See also
 
 - [How the grammar layers fit together][sokf:explanation-grammar-layers]
-- [How a schema derives its scaffold][sokf:explanation-scaffolds]
+- [Complete examples and the skeleton][sokf:explanation-scaffolds]
 - [The error reference][sokf:reference-errors]
 
 <!-- sokf:links -->
 
 [sokf:errors-formats-and-examples#tl_128]: /docs/reference/errors-formats-and-examples.md#tl_128
 [sokf:errors-schema-shapes#tlmd_264]: /docs/reference/errors-schema-shapes.md#tlmd_264
-[sokf:errors-units#tlmd_235]: /docs/reference/errors-units.md#tlmd_235
 [sokf:explanation-grammar-layers]: /docs/explanation/grammar-layers.md
-[sokf:explanation-scaffolds]: /docs/explanation/scaffolds.md
+[sokf:explanation-scaffolds]: /docs/explanation/examples.md
 [sokf:reference-errors]: /docs/reference/errors.md
 [sokf:tutorial-first-schema]: /docs/tutorials/first-schema.md

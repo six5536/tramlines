@@ -1,14 +1,14 @@
 ---
 type: ErrorReference
 id: errors-lines-and-pairings
-title: 'Errors: lines and pairings'
+title: "Errors: lines and pairings"
 description: The errors that tramlines reports for the lines of a code block and for rules that pair one unit with each key of another rule, and how to fix each one.
 order: 61
 ---
 
 # Errors: lines and pairings
 
-These errors come from two kinds of rule. The `lines` rules check each line of a code block. The pairing rules pair a unit with each key of another rule. Section 6 of the Markdown specification defines them, with the other rules for units and lines.
+These errors come from two kinds of rule. The `lines` rules check each line of a code block. The pairing rules pair a unit, or a section, with each key of another rule. Sections 4 and 6 of the Markdown specification define them, with the other rules for sections, units, and lines.
 
 ## TLMD_87
 
@@ -17,14 +17,14 @@ A line of a code block matches none of the `lines` rules of its block ([TLMD_87]
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_87]: `<line>` matches no rule of the fence; the nearest <failure>; a line of this kind reads `<example>`; declare it or set `lines-open` (schema <id>, <place of the rule>)
-<file>:<line>: error[TLMD_87]: `<line>` matches no rule of the fence; a line of this kind reads `<example>`, or reads `<example>`; declare it or set `lines-open` (schema <id>, <place of the rule>)
-<file>:<line>: error[TLMD_87]: `<line>` matches no rule of the fence; declare it or set `lines-open` (schema <id>, <place of the rule>)
+<file>:<line>: error[TLMD_87]: `<line>` matches no rule of the fence; the nearest <failure>[; a line of this kind reads `<example>`] (schema <id>, <place of the rule>)
+<file>:<line>: error[TLMD_87]: `<line>` matches no rule of the fence[; a line of this kind reads `<example>`, or reads `<example>`] (schema <id>, <place of the rule>)
+<file>:<line>: error[TLMD_87]: `<line>` matches no rule of the fence (schema <id>, <place of the rule>)
 ```
 
 ### Cause
 
-The unit rule of a code block declares `lines`, a grammar for the lines of the block. None of its rules with a shape matches this line, in whole or in part. The engine skips blank lines and ignores the indent of each line. When a line partly matches a rule, the engine reports `TLMD_57` instead. As for [TLMD_53][sokf:errors-units#tlmd_53], the message names the rule whose example begins as the line does for longest, or else gives the example of each rule whose example begins as it does for as long.
+The unit rule of a code block declares `lines`, a grammar for the lines of the block. None of its rules with a shape matches this line, in whole or in part. The engine skips blank lines and ignores the indent of each line. When a line partly matches a rule, the engine reports `TLMD_57` instead. As for [TLMD_53][sokf:errors-units#tlmd_53], the message names the rule one of whose lines in the complete examples begins as the line does for longest, or else quotes a line of each rule that begins as it does for as long.
 
 ### Fix
 
@@ -46,8 +46,18 @@ sections:
         lang: text
         each:
           lines:
-            - { template: '${:word}=${}', example: port=80 }
+            - { template: "${:word}=${}" }
 ```
+
+**`note.example.md`**
+
+````markdown
+# Config
+
+```text
+port=80
+```
+````
 
 **`note.md`**
 
@@ -62,7 +72,7 @@ port=80
 
 ```console
 $ tramlines validate --schema note.yaml note.md
-note.md:5: error[TLMD_87]: `# the default` matches no rule of the fence; a line of this kind reads `port=80`; declare it or set `lines-open` (schema note, section "Config" block 1)
+note.md:5: error[TLMD_87]: `# the default` matches no rule of the fence; a line of this kind reads `port=80` (schema note, section "Config" block 1)
 1 error, 0 warnings
 [exit 1]
 ```
@@ -92,7 +102,7 @@ A unit rule declares `lines` under a block that isn't a code block or an HTML bl
 
 ```text
 <file>:<line>: error[TLMD_90]: `lines` applies to a `code` or `html` block, not a `<kind>` block
-<file>:<line>: error[TLMD_90]: `lines` does not nest
+<file>:<line>: error[TLMD_90]: `lines` on a rule under `lines`
 ```
 
 ### Cause
@@ -118,7 +128,7 @@ sections:
       - kind: blockquote
         each:
           lines:
-            - { template: '${:word}=${}', example: port=80 }
+            - { template: "${:word}=${}" }
 ```
 
 **`note.md`**
@@ -147,7 +157,15 @@ sections:
     level: 1
     blocks:
       - kind: blockquote
-        each: { template: '${:word}=${}', example: port=80 }
+        each: { template: "${:word}=${}" }
+```
+
+**`note.example.md`**
+
+```markdown
+# Config
+
+> port=80
 ```
 
 ```console
@@ -188,13 +206,24 @@ sections:
     blocks:
       - kind: bullet-list
         rule-id: tools
-        each: { template: '${name:word}', key: name, example: hammer }
+        each: { template: "${name:word}", key: name }
       - kind: numbered-list
         each:
-          template: '${name:word}: ${}'
+          template: "${name:word}: ${}"
           key: name
           for-each-key-of: tools
-          example: 'hammer: drives nails'
+```
+
+**`note.example.md`**
+
+```markdown
+# Tools
+
+- <a id="hammer"></a>hammer
+- <a id="saw"></a>saw
+
+1. hammer: drives nails
+2. saw: cuts wood
 ```
 
 **`note.md`**
@@ -300,7 +329,7 @@ A section or a unit rule declares `for-each-key-of`, but it captures no key of i
 
 ```text
 <file>:<line>: error[TLMD_98]: `for-each-key-of` on a rule that captures no key: declare `key`, or bind a `format` that declares one
-<file>:<line>: error[TLMD_98]: `for-each-key-of` pairs headings by their key: the heading declares `key`
+<file>:<line>: error[TLMD_98]: `for-each-key-of` on a section whose heading declares no `key`
 ```
 
 ### Cause
@@ -325,12 +354,11 @@ sections:
     blocks:
       - kind: bullet-list
         rule-id: tools
-        each: { template: '${name:word}', key: name, example: hammer }
+        each: { template: "${name:word}", key: name }
       - kind: numbered-list
         each:
-          template: '${name:word}: ${}'
+          template: "${name:word}: ${}"
           for-each-key-of: tools
-          example: 'hammer: drives nails'
 ```
 
 The document is the fixed document from the `TLMD_96` example:
@@ -354,13 +382,12 @@ sections:
     blocks:
       - kind: bullet-list
         rule-id: tools
-        each: { template: '${name:word}', key: name, example: hammer }
+        each: { template: "${name:word}", key: name }
       - kind: numbered-list
         each:
-          template: '${name:word}: ${}'
+          template: "${name:word}: ${}"
           key: name
           for-each-key-of: tools
-          example: 'hammer: drives nails'
 ```
 
 ```console
@@ -402,13 +429,12 @@ sections:
     blocks:
       - kind: bullet-list
         rule-id: tools
-        each: { template: '${name:word}', key: name, example: hammer }
+        each: { template: "${name:word}", key: name }
       - kind: numbered-list
         each:
-          template: '${name:word}: ${}'
+          template: "${name:word}: ${}"
           key: name
           for-each-key-of: tool
-          example: 'hammer: drives nails'
 ```
 
 The document is the fixed document from the `TLMD_96` example:
@@ -432,13 +458,12 @@ sections:
     blocks:
       - kind: bullet-list
         rule-id: tools
-        each: { template: '${name:word}', key: name, example: hammer }
+        each: { template: "${name:word}", key: name }
       - kind: numbered-list
         each:
-          template: '${name:word}: ${}'
+          template: "${name:word}: ${}"
           key: name
           for-each-key-of: tools
-          example: 'hammer: drives nails'
 ```
 
 ```console
@@ -477,7 +502,7 @@ sections:
     level: 1
     blocks:
       - kind: bullet-list
-        each: { pattern: '^[a-z]+$', key-of: tools, example: hammer }
+        each: { pattern: "^[a-z]+$", key-of: tools }
 ```
 
 **`note.md`**
@@ -506,7 +531,15 @@ sections:
     level: 1
     blocks:
       - kind: bullet-list
-        each: { pattern: '^(?P<tool>[a-z]+)$', key: tool, key-of: tools, example: hammer }
+        each: { pattern: "^(?P<tool>[a-z]+)$", key: tool, key-of: tools }
+```
+
+**`note.example.md`**
+
+```markdown
+# Tools
+
+- <a id="hammer"></a>hammer
 ```
 
 **`note.md`**
@@ -522,12 +555,113 @@ $ tramlines validate --schema note.yaml note.md
 0 errors, 0 warnings
 ```
 
+## TLMD_29
+
+Two sections, or two units, paired with one rule share a key ([TLMD_29][sokf:tramlines:tramlines-md-spec#tlmd_29]).
+
+### Message
+
+```text
+<file>:<line>: error[TLMD_29]: key `<key>` is captured more than once; it was first captured at line <line> (schema <id>, <place of the rule>)
+```
+
+### Cause
+
+A section or a unit rule sets `for-each-key-of`, so the document must contain one section or unit for each key that the named rule captures. The document contains two with the same key, in one scope. A heading can repeat although its section doesn't declare `repeat`. If the body of the repeated heading captures a key that the first body captured, the command reports the key with the heading, as [TLMD_151][sokf:errors-sections#tlmd_151].
+
+### Fix
+
+Remove the second section from the document, or merge it into the first one.
+
+### Example
+
+In this schema, a notes section follows for each part in the list:
+
+**`bike.yaml`**
+
+```yaml
+line-limit: 0
+sections:
+  - heading: Parts
+    level: 1
+    blocks:
+      - kind: bullet-list
+        rule-id: parts
+        each:
+          template: "${name:slug}"
+          key: name
+  - heading: { template: "${name:slug} notes", key: name }
+    level: 2
+    repeat: true
+    for-each-key-of: parts
+    blocks: []
+```
+
+**`bike.example.md`**
+
+```markdown
+# Parts
+
+- wheel
+- brake
+
+## <a id="wheel"></a>wheel notes
+
+## <a id="brake"></a>brake notes
+```
+
+This document contains two sections for `wheel`:
+
+**`bike.md`**
+
+```markdown
+# Parts
+
+- wheel
+- brake
+
+## <a id="wheel"></a>wheel notes
+
+## <a id="brake"></a>brake notes
+
+## wheel notes
+```
+
+```console
+$ tramlines validate --schema bike.yaml bike.md
+bike.md:10: error[TLMD_29]: key `wheel` is captured more than once; it was first captured at line 6 (schema bike, section "${name:slug} notes")
+1 error, 0 warnings
+[exit 1]
+```
+
+Remove the second section:
+
+**`bike.md`**
+
+```markdown
+# Parts
+
+- wheel
+- brake
+
+## <a id="wheel"></a>wheel notes
+
+## <a id="brake"></a>brake notes
+```
+
+```console
+$ tramlines validate --schema bike.yaml bike.md
+0 errors, 0 warnings
+```
+
 <!-- sokf:links -->
 
+[sokf:errors-sections#tlmd_151]: /docs/reference/errors-sections.md#tlmd_151
 [sokf:errors-units#tlmd_53]: /docs/reference/errors-units.md#tlmd_53
 [sokf:tramlines:tramlines-md-spec#tlmd_167]: /knowledge/spec/tramlines-md-spec.md#tlmd_167
 [sokf:tramlines:tramlines-md-spec#tlmd_237]: /knowledge/spec/tramlines-md-spec.md#tlmd_237
 [sokf:tramlines:tramlines-md-spec#tlmd_287]: /knowledge/spec/tramlines-md-spec.md#tlmd_287
+[sokf:tramlines:tramlines-md-spec#tlmd_29]: /knowledge/spec/tramlines-md-spec.md#tlmd_29
 [sokf:tramlines:tramlines-md-spec#tlmd_87]: /knowledge/spec/tramlines-md-spec.md#tlmd_87
 [sokf:tramlines:tramlines-md-spec#tlmd_90]: /knowledge/spec/tramlines-md-spec.md#tlmd_90
 [sokf:tramlines:tramlines-md-spec#tlmd_95]: /knowledge/spec/tramlines-md-spec.md#tlmd_95

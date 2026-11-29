@@ -30,10 +30,8 @@ In this schema, the heading of a recipe is its `title`, and its first paragraph 
 ```yaml
 line-limit: 0
 frontmatter:
-  title:
-    example: Pancakes
-  description:
-    example: Thin pancakes for four people.
+  title: {}
+  description: {}
 sections:
   - heading: { from: title }
     level: 1
@@ -41,8 +39,21 @@ sections:
       - kind: prose
         max:
           hard: 1
-          when-at-limit: 'Put the rest of the recipe in the sections that follow.'
+          when-at-limit: "Put the rest of the recipe in the sections that follow."
         each: { text: { from: description } }
+```
+
+**`recipe.example.md`**
+
+```markdown
+---
+title: Pancakes
+description: Thin pancakes for four people.
+---
+
+# Pancakes
+
+Thin pancakes for four people.
 ```
 
 The body of this document doesn't match its frontmatter:
@@ -65,6 +76,7 @@ $ tramlines validate --schema recipe.yaml pancakes.md
 pancakes.md:6: error[TLMD_165]: heading `Crepes` must equal the frontmatter `title`: `Pancakes` (schema recipe, section "<title>")
 pancakes.md:8: error[TLMD_165]: `Thin pancakes for two people.` must equal the frontmatter `description`: `Thin pancakes for four people.` (schema recipe, section "<title>" block 1)
 2 errors, 0 warnings
+2 fixable with `--fix`
 [exit 1]
 ```
 
@@ -92,8 +104,7 @@ line-limit: 0
 lifecycle:
   - { key: state, states: [open, closed] }
 frontmatter:
-  title:
-    example: Release planning
+  title: {}
 sections:
   - heading: { from: title }
     level: 1
@@ -102,13 +113,45 @@ sections:
     level: 2
     blocks:
       - kind: bullet-list
-        example: Pick the release date.
   - heading: Outcome
     level: 2
     only: { state: closed }
     blocks:
       - kind: prose
-        example: The release ships on 3 March.
+```
+
+**`meeting.open.example.md`**
+
+```markdown
+---
+title: Release planning
+state: open
+---
+
+# Release planning
+
+## Agenda
+
+- Pick the release date.
+```
+
+**`meeting.closed.example.md`**
+
+```markdown
+---
+title: Release planning
+state: closed
+---
+
+# Release planning
+
+## Agenda
+
+- Pick the release date.
+
+## Outcome
+
+The release ships on 3 March.
 ```
 
 The same body passes while the note is open and fails when it's closed:

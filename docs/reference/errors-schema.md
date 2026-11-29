@@ -1,7 +1,7 @@
 ---
 type: ErrorReference
 id: errors-schema
-title: 'Errors: the schema'
+title: "Errors: the schema"
 description: The errors that tramlines reports for the YAML, the keys, the values and the regular expressions of a schema file, and how to fix each one.
 order: 10
 ---
@@ -23,11 +23,11 @@ The schema contains a key that the grammar doesn't define for the map that holds
 
 ### Cause
 
-The command checks the schema against the grammar before it uses the schema. Each map of a schema accepts only the keys that the grammar defines for it. A misspelled key is unknown, and so is a key that belongs to another kind of map. In the message, `<rule map>` names the kind of map that holds the key, such as `schema`, `section`, `block`, or `format`.
+The command checks the schema against the grammar before it uses the schema. Each map of a schema accepts only the keys that the grammar defines for it. A misspelled key is unknown, and so is a key that belongs to another kind of map, or a key that the grammar no longer defines, such as the `example` of a rule, a heading, or a frontmatter key, the `examples` of a section, or the `example-columns` of a table: a complete example beside the schema shows what each rule takes now. The `fence` of a code block is gone too, and its line can simply be deleted, because the key had no effect. In the message, `<rule map>` names the kind of map that holds the key, such as `schema`, `section`, `block`, or `format`.
 
 ### Fix
 
-Change the schema. Correct the spelling of the key, move it to the map where it belongs, or remove it. The schema keys reference lists each key and the maps that accept it.
+Change the schema. Correct the spelling of the key, move it to the map where it belongs, or remove it. Where you remove the `example` of a rule, make sure that a complete example holds a line of the kind. The schema keys reference lists each key and the maps that accept it.
 
 ### Example
 
@@ -74,6 +74,12 @@ sections:
     level: 2
     optional: true
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
 ```
 
 ```console
@@ -198,7 +204,6 @@ sections:
     level: 1
     blocks:
       - kind: paragraph
-        example: Buy milk.
 ```
 
 **`note.md`**
@@ -227,7 +232,14 @@ sections:
     level: 1
     blocks:
       - kind: prose
-        example: Buy milk.
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
+
+Buy milk.
 ```
 
 ```console
@@ -295,6 +307,12 @@ sections:
     blocks: []
 ```
 
+**`note.example.md`**
+
+```markdown
+# Note
+```
+
 ```console
 $ tramlines validate --schema note.yaml note.md
 0 errors, 0 warnings
@@ -327,20 +345,18 @@ This `key-derives-from` names both a rule and a frontmatter key:
 ```yaml
 line-limit: 0
 types:
-  code: '[A-Z]+-[0-9]+'
+  code: "[A-Z]+-[0-9]+"
 frontmatter:
-  code:
-    example: NOTE
+  code: {}
 sections:
   - heading: Note
     level: 1
     blocks:
       - kind: bullet-list
         each:
-          template: '${id:code} ${}'
+          template: "${id:code} ${}"
           key: id
-          key-derives-from: { rule: other, from: code, separator: '-' }
-          example: NOTE-1 Buy milk
+          key-derives-from: { rule: other, from: code, separator: "-" }
 ```
 
 **`note.md`**
@@ -357,7 +373,7 @@ code: NOTE
 
 ```console
 $ tramlines validate --schema note.yaml note.md
-note.yaml:15: error[TL_104]: `key-derivation` needs exactly one of `rule`, `from`
+note.yaml:14: error[TL_104]: `key-derivation` needs exactly one of `rule`, `from`
 1 error, 0 warnings
 [exit 1]
 ```
@@ -369,20 +385,30 @@ Keep `from`:
 ```yaml
 line-limit: 0
 types:
-  code: '[A-Z]+-[0-9]+'
+  code: "[A-Z]+-[0-9]+"
 frontmatter:
-  code:
-    example: NOTE
+  code: {}
 sections:
   - heading: Note
     level: 1
     blocks:
       - kind: bullet-list
         each:
-          template: '${id:code} ${}'
+          template: "${id:code} ${}"
           key: id
-          key-derives-from: { from: code, separator: '-' }
-          example: NOTE-1 Buy milk
+          key-derives-from: { from: code, separator: "-" }
+```
+
+**`note.example.md`**
+
+```markdown
+---
+code: NOTE
+---
+
+# Note
+
+- <a id="note-1"></a>NOTE-1 Buy milk
 ```
 
 ```console
@@ -445,6 +471,12 @@ sections:
   - heading: "Note"
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
 ```
 
 ```console
@@ -516,6 +548,14 @@ sections:
   - heading: Summary
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
+
+# Summary
 ```
 
 ```console
@@ -592,6 +632,12 @@ sections:
     blocks: []
 ```
 
+**`note.example.md`**
+
+```markdown
+# Note
+```
+
 ```console
 $ tramlines validate --schema note.yaml note.md
 0 errors, 0 warnings
@@ -635,7 +681,7 @@ This schema bans `TODO` with a lookaround:
 
 ```yaml
 line-limit: 0
-prohibited-patterns: [{pattern: '(?<![A-Za-z])TODO', message: 'A note contains no TODO.'}]
+prohibited-patterns: [{ pattern: "(?<![A-Za-z])TODO", message: "A note contains no TODO." }]
 sections:
   - heading: Note
     level: 1
@@ -661,7 +707,7 @@ Use a word boundary instead:
 
 ```yaml
 line-limit: 0
-prohibited-patterns: [{pattern: '\bTODO', message: 'A note contains no TODO.'}]
+prohibited-patterns: [{ pattern: '\bTODO', message: "A note contains no TODO." }]
 sections:
   - heading: Note
     level: 1

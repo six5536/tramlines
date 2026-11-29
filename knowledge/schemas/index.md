@@ -7,6 +7,7 @@
 - [Documentation standard schema][sokf:schema-documentation-standard] - A documentation standard sets the rules for one kind of writing in the project, such as its prose, its formatting, or its schemas, grouped by topic.
 - [Glossary schema][sokf:schema-glossary] - The canonical definitions of terms used throughout this project.
 - [Grammar schema][sokf:schema-grammar] - The sidecar of a grammar file, the usage guide to the grammar it describes.
+- [Idea schema][sokf:schema-idea] - An idea records something that the project might do and what it would be good for, before anyone has decided to do it, with whatever is known so far and (when closed) what became of it.
 - [Issue schema][sokf:schema-issue] - An issue is a feature, a bug, a chore, or an epic, containing the work description, the plan for doing it, and (when completed) its outcome.
 - [Non-goals schema][sokf:schema-non-goals] - A non-goals document lists what the project's system leaves out on purpose, each with its reason, for a developer or agent to check before adding a feature.
 - [Project rules schema][sokf:schema-project-rules] - A project rules document holds the rules for every change to the repository, such as its commits, branches, and checks, grouped by topic. Rules for code and for writing belong in the standards.
@@ -25,6 +26,7 @@
 [sokf:schema-documentation-standard]: /knowledge/schemas/documentation-standard.md
 [sokf:schema-glossary]: /knowledge/schemas/glossary.md
 [sokf:schema-grammar]: /knowledge/schemas/grammar.md
+[sokf:schema-idea]: /knowledge/schemas/idea.md
 [sokf:schema-issue]: /knowledge/schemas/issue.md
 [sokf:schema-non-goals]: /knowledge/schemas/non-goals.md
 [sokf:schema-project-rules]: /knowledge/schemas/project-rules.md

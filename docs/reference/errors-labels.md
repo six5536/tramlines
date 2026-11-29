@@ -1,7 +1,7 @@
 ---
 type: ErrorReference
 id: errors-labels
-title: 'Errors: labels'
+title: "Errors: labels"
 description: The errors that tramlines reports for the labels that a schema declares and that the units of a document carry.
 order: 73
 ---
@@ -42,7 +42,6 @@ sections:
     blocks:
       - kind: bullet-list
         label: required
-        example: '[human] The parser reads one line at a time.'
 ```
 
 **`decisions.md`**
@@ -73,7 +72,14 @@ sections:
     blocks:
       - kind: bullet-list
         label: required
-        example: '[human] The parser reads one line at a time.'
+```
+
+**`decisions.example.md`**
+
+```markdown
+# Decisions
+
+- [human] The parser reads one line at a time.
 ```
 
 ```console
@@ -109,17 +115,25 @@ This schema requires a label after the key of each decision, and the second deci
 line-limit: 0
 labels: [human, agent]
 types:
-  decision-id: 'D-[1-9][0-9]*'
+  decision-id: "D-[1-9][0-9]*"
 sections:
   - heading: Decisions
     level: 1
     blocks:
       - kind: bullet-list
         each:
-          template: '${id:decision-id} ${}, because ${}.'
+          template: "${id:decision-id} ${}, because ${}."
           key: id
           label: required
-          example: 'D-1 [human] The parser reads one line at a time, because a line is a unit.'
+```
+
+**`decisions.example.md`**
+
+```markdown
+# Decisions
+
+- <a id="d-1"></a>D-1 [human] The parser reads one line at a time, because a line is a unit.
+- <a id="d-2"></a>D-2 [agent] The report names the line, because a writer looks for it.
 ```
 
 **`decisions.md`**
@@ -187,9 +201,17 @@ sections:
     blocks:
       - kind: bullet-list
         label: required
-        example: '[human] The parser reads one line at a time.'
       - kind: prose
-        example: The notes say what the decisions leave open.
+```
+
+**`decisions.example.md`**
+
+```markdown
+# Decisions
+
+- [human] The parser reads one line at a time.
+
+The decisions leave the report open.
 ```
 
 **`decisions.md`**
@@ -260,7 +282,6 @@ sections:
     blocks:
       - kind: bullet-list
         label: required
-        example: '[Mensch] Der Parser liest eine Zeile nach der anderen.'
 ```
 
 **`texts.yaml`**
@@ -270,6 +291,15 @@ de:
   labels:
     human: Mensch
     agent: KI
+```
+
+**`decisions.example.md`**
+
+```markdown
+# Entscheidungen
+
+- [Mensch] Der Parser liest eine Zeile nach der anderen.
+- [KI] Der Bericht nennt die Zeile.
 ```
 
 The first decision carries the key of its label, and the second carries words of no label:
@@ -288,6 +318,7 @@ $ tramlines validate --schema decisions.yaml --texts texts.yaml decisions.md
 decisions.md:3: error[TLMD_251]: the label `[human]` is none of the labels of the schema: `[Mensch]` or `[KI]` (schema decisions, section "Entscheidungen" block 1)
 decisions.md:4: error[TLMD_251]: the label `[Person]` is none of the labels of the schema: `[Mensch]` or `[KI]` (schema decisions, section "Entscheidungen" block 1)
 2 errors, 0 warnings
+1 fixable with `--fix`
 [exit 1]
 ```
 
@@ -324,12 +355,12 @@ A unit rule requires a label, and its template is only the hole that captures it
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_269]: a unit of this rule is only its key, the hole `<hole>`, which leaves no place for a label, and the rule requires one: give the template text after the key, or declare `label: optional`
+<file>:<line>: error[TLMD_269]: a unit of this rule is only its key, the hole `<hole>`, and the rule requires a label: give the template text after the key, or declare `label: optional`
 ```
 
 ### Cause
 
-The error is on the schema. A label stands straight after the key of a unit that begins with its key, followed by one space and more text. A unit that is only its key has no text after the key, so no unit of the rule can carry a label, and no example of the rule can pass.
+The error is on the schema. A label stands straight after the key of a unit that begins with its key, followed by one space and more text. A unit that is only its key has no text after the key, so no unit of the rule can carry a label, and no document, a complete example among them, can pass the rule.
 
 ### Fix
 
@@ -345,22 +376,21 @@ This schema requires a label on each code, and each code is only its key:
 line-limit: 0
 labels: [human, agent]
 types:
-  code: '[A-Z]+-[0-9]+'
+  code: "[A-Z]+-[0-9]+"
 sections:
   - heading: Codes
     level: 1
     blocks:
       - kind: bullet-list
         each:
-          template: '${k:code}'
+          template: "${k:code}"
           key: k
           label: required
-          example: AB-1
 ```
 
 ```console
 $ tramlines validate --schema codes.yaml
-codes.yaml:11: error[TLMD_269]: a unit of this rule is only its key, the hole `k`, which leaves no place for a label, and the rule requires one: give the template text after the key, or declare `label: optional`
+codes.yaml:11: error[TLMD_269]: a unit of this rule is only its key, the hole `k`, and the rule requires a label: give the template text after the key, or declare `label: optional`
 1 error, 0 warnings
 [exit 1]
 ```
@@ -373,17 +403,24 @@ Give each code a text after it, which the label precedes:
 line-limit: 0
 labels: [human, agent]
 types:
-  code: '[A-Z]+-[0-9]+'
+  code: "[A-Z]+-[0-9]+"
 sections:
   - heading: Codes
     level: 1
     blocks:
       - kind: bullet-list
         each:
-          template: '${k:code} ${}'
+          template: "${k:code} ${}"
           key: k
           label: required
-          example: AB-1 [human] The kettle needs descaling.
+```
+
+**`codes.example.md`**
+
+```markdown
+# Codes
+
+- <a id="ab-1"></a>AB-1 [human] The kettle needs descaling.
 ```
 
 ```console
@@ -398,7 +435,7 @@ The host gives two labels of the schema the same words ([TLMD_270][sokf:tramline
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_270]: the labels `<key>` and `<key>` both read `[<words>]` in the words that the host gives, so a document can't write `<key>`: give each label words of its own
+<file>:<line>: error[TLMD_270]: the labels `<key>` and `<key>` both read `[<words>]` in the words that the host gives
 ```
 
 ### Cause
@@ -425,7 +462,6 @@ sections:
     blocks:
       - kind: bullet-list
         label: required
-        example: '[person] The parser reads one line at a time.'
 ```
 
 **`texts.yaml`**
@@ -437,9 +473,17 @@ en:
     agent: person
 ```
 
+**`decisions.example.md`**
+
+```markdown
+# Decisions
+
+- [person] The parser reads one line at a time.
+```
+
 ```console
 $ tramlines validate --schema decisions.yaml --texts texts.yaml
-decisions.yaml:3: error[TLMD_270]: the labels `human` and `agent` both read `[person]` in the words that the host gives, so a document can't write `agent`: give each label words of its own
+decisions.yaml:3: error[TLMD_270]: the labels `human` and `agent` both read `[person]` in the words that the host gives
 1 error, 0 warnings
 [exit 1]
 ```

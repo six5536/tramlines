@@ -37,8 +37,8 @@ When the body of a section must contain certain paragraphs, lists, tables, or co
 
 6. Add the keys of each kind:
 
-   - A `code` block needs `lang`: a tag, a list of tags, or `any`. A fence without a tag always fails. `fence` sets the least number of backticks of the fence that a scaffold writes. The default is three. The check accepts a fence of any length, of backticks or of tildes.
-   - A `table` needs `columns`, the cells of its header row in order. `columns-open: true` accepts more columns after them. A unit of a table is a row, and a template matches the row as its cells separated by ` | `.
+   - A `code` block needs `lang`: a tag, a list of tags, or `any`. A fence without a tag always fails. The check accepts a fence of any length, of backticks or of tildes.
+   - A `table` needs `columns`, the cells of its header row in order. `columns-open: true` accepts more columns after them. A unit of a table is a row, and a template matches the row as its cells separated by `|`.
    - An `image` block takes `source-pattern`, a regular expression that each image path must match.
    - Any block takes `inline-html: true`. Without it, HTML other than a comment fails.
 
@@ -49,10 +49,8 @@ When the body of a section must contain certain paragraphs, lists, tables, or co
 ```yaml
 line-limit: 80
 frontmatter:
-  title:
-    example: Weekly sync
-  description:
-    example: The team agreed the release date.
+  title: {}
+  description: {}
 types:
   date: '\d{4}-\d{2}-\d{2}'
 sections:
@@ -62,44 +60,79 @@ sections:
       - kind: prose
         max:
           hard: 1
-          when-at-limit: 'Put the notes of the meeting in the sections that follow.'
+          when-at-limit: "Put the notes of the meeting in the sections that follow."
         each: { text: { from: description } }
       - kind: bullet-list
         sequence:
-          - { template: "Date: ${:date}", example: "Date: 2026-09-30" }
-          - { template: "Chair: ${}", example: "Chair: Ana" }
+          - { template: "Date: ${:date}" }
+          - { template: "Chair: ${}" }
   - heading: Attendees
     level: 2
     blocks:
       - kind: table
         columns: [Name, Role]
-        each: { template: "${} | ${}", example: "Ana | Chair" }
+        each: { template: "${} | ${}" }
   - heading: Decisions
     level: 2
     blocks:
       - kind: numbered-list
         max:
           soft: 5
-          when-at-limit: 'Record the smaller decisions in the notes of the meeting.'
+          when-at-limit: "Record the smaller decisions in the notes of the meeting."
         each:
           template: "${}."
-          example: "Ship version 2 on Friday."
           blocks:
             - kind: blockquote
               optional: true
-              example: Ana asked for one more day of testing.
       - kind: code
         lang: [text, console]
         optional: true
-        example: npm run release
   - heading: Photos
     level: 2
     optional: true
     blocks:
       - kind: image
         source-pattern: '^images/.+\.png$'
-        example: "![Whiteboard](images/board.png)"
 ```
+
+**`meeting.example.md`**
+
+````markdown
+---
+title: Weekly sync
+description: The team agreed the release date.
+---
+
+# Weekly sync
+
+The team agreed the release date.
+
+- Date: 2026-09-30
+- Chair: Ana
+
+## Attendees
+
+| Name | Role  |
+| ---- | ----- |
+| Ana  | Chair |
+| Ben  | Notes |
+
+## Decisions
+
+1. Ship version 2 on Friday.
+
+   > Ana asked for one more day of testing.
+
+2. Move the retro to Monday.
+
+```text
+npm run release
+```
+
+## Photos
+
+![Whiteboard](images/board.png)
+````
 
 7. Check a document:
 
@@ -191,7 +224,7 @@ sync.md:14: error[TLMD_39]: unexpected prose block (schema meeting, section "Att
 sync.md:16: error[TLMD_44]: the table header is `Name | Team`; expected `Name | Role` (schema meeting, section "Attendees" block 1)
 sync.md:22: error[TLMD_45]: inline HTML is not accepted here (schema meeting, section "Decisions" block 1)
 sync.md:24: error[TLMD_43]: the code block is tagged `sh`; expected `text` or `console` (schema meeting, section "Decisions" block 2)
-sync.md:30: error[TLMD_163]: the image `board.png` does not match `^images/.+\.png$`; a target of this kind reads `![Whiteboard](images/board.png)` (schema meeting, section "Photos" block 1)
+sync.md:30: error[TLMD_163]: the image `board.png` does not match `^images/.+\.png$`; a target of this kind reads `images/board.png` (schema meeting, section "Photos" block 1)
 6 errors, 0 warnings
 [exit 1]
 ```
@@ -212,9 +245,23 @@ sections:
         min: 2
         blocks:
           - kind: prose
-            each: { template: "Q: ${}?", example: "Q: Can I bring a guest?" }
+            each: { template: "Q: ${}?" }
           - kind: prose
-            each: { template: "A: ${}", example: "A: Yes, tell the host a day before." }
+            each: { template: "A: ${}" }
+```
+
+**`faq.example.md`**
+
+```markdown
+# FAQ
+
+Q: Can I bring a guest?
+
+A: Yes, tell the host a day before.
+
+Q: Is there parking?
+
+A: No, take the bus.
 ```
 
 **`faq.md`**

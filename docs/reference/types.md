@@ -14,13 +14,13 @@ A type defines what a template hole matches: `${amount:int}` is a hole of the ty
 
 ## Types that tramlines defines
 
-| Type | Regular expression | Matches |
-| --- | --- | --- |
-| `text` | `.+` | Any text of one or more characters. A hole with no type, such as `${item}` or `${}`, has this type. |
-| `word` | `\w+` | One or more letters, digits, or underscores, including letters outside ASCII, such as `é`. |
-| `int` | `\d+` | One or more digits. No sign and no decimal point. |
-| `slug` | `[a-z0-9]+(?:-[a-z0-9]+)*` | Lowercase ASCII letters and digits, in words joined by single hyphens, such as `plain-flour`. |
-| `seq` | `\d+` | The sequence number of an `id` template. In the `id` template of the frontmatter, it matches exactly `seq-width` digits, or three digits when the schema doesn't set `seq-width`. |
+| Type   | Regular expression         | Matches                                                                                                                                                                           |
+| ------ | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text` | `.+`                       | Any text of one or more characters. A hole with no type, such as `${item}` or `${}`, has this type.                                                                               |
+| `word` | `\w+`                      | One or more letters, digits, or underscores, including letters outside ASCII, such as `é`.                                                                                        |
+| `int`  | `\d+`                      | One or more digits. No sign and no decimal point.                                                                                                                                 |
+| `slug` | `[a-z0-9]+(?:-[a-z0-9]+)*` | Lowercase ASCII letters and digits, in words joined by single hyphens, such as `plain-flour`.                                                                                     |
+| `seq`  | `\d+`                      | The sequence number of an `id` template. In the `id` template of the frontmatter, it matches exactly `seq-width` digits, or three digits when the schema doesn't set `seq-width`. |
 
 The regular expressions use the Rust dialect. A hole matches only its type, because tramlines matches the template against the whole text of the line.
 
@@ -32,12 +32,12 @@ expected a `slug` (`[a-z0-9]+(?:-[a-z0-9]+)*`), found `Bad-Slug 3`
 
 ## Holes
 
-| Hole | Type | Captured as |
-| --- | --- | --- |
-| `${name:type}` | `type` | `name` |
-| `${name}` | `text` | `name` |
-| `${:type}` | `type` | Nothing |
-| `${}` | `text` | Nothing |
+| Hole           | Type   | Captured as |
+| -------------- | ------ | ----------- |
+| `${name:type}` | `type` | `name`      |
+| `${name}`      | `text` | `name`      |
+| `${:type}`     | `type` | Nothing     |
+| `${}`          | `text` | Nothing     |
 
 A rule's `key` can name a captured hole. `$${` is a literal `${`, and any other `$` is a literal `$`.
 
@@ -67,8 +67,15 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          template: '${:amount} ${:unit} ${food}'
-          example: 1.5 tsp baking powder
+          template: "${:amount} ${:unit} ${food}"
+```
+
+**`recipe.example.md`**
+
+```markdown
+## Ingredients
+
+- 1.5 tsp baking powder
 ```
 
 **`scones.md`**
@@ -105,9 +112,9 @@ The check of a schema fails if the schema defines a reserved name, a type with a
 ```yaml
 line-limit: 100
 types:
-  int: '[0-9]+'
+  int: "[0-9]+"
   amount: '^\d+$'
-  unit: '(g|ml)'
+  unit: "(g|ml)"
   Unit: [g]
   size: []
 sections:
@@ -118,9 +125,9 @@ sections:
 
 ```console
 $ tramlines validate --schema broken.yaml scones.md
-broken.yaml:3: error[TL_29]: type `int` is built in and reserved; name the type otherwise
-broken.yaml:4: error[TL_109]: type `amount`: `^\d+$` holds an anchor; a template matches the whole line itself
-broken.yaml:5: error[TL_109]: type `unit`: `(g|ml)` holds a capture group; write `(?:…)`, since a template names its own groups
+broken.yaml:3: error[TL_29]: type `int` is built in and reserved
+broken.yaml:4: error[TL_109]: type `amount`: `^\d+$` holds an anchor
+broken.yaml:5: error[TL_109]: type `unit`: `(g|ml)` holds a capture group; write `(?:…)`
 broken.yaml:6: error[TL_102]: type `Unit` must be named by a slug
 broken.yaml:7: error[TL_101]: type `size`: a list of choices holds one or more non-empty strings
 5 errors, 0 warnings
@@ -146,7 +153,7 @@ In the following example, the formats file defines the format `ingredient` and t
 ```yaml
 registry:
   ingredient:
-    template: '${:amount} ${:unit} ${food}'
+    template: "${:amount} ${:unit} ${food}"
     example: 250 g flour
 types:
   unit: [g, ml]
@@ -165,6 +172,14 @@ sections:
     blocks:
       - kind: bullet-list
         each: { format: ingredient }
+```
+
+**`baking.example.md`**
+
+```markdown
+## Ingredients
+
+- 250 g flour
 ```
 
 ```console

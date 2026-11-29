@@ -1,14 +1,14 @@
 ---
 type: ErrorReference
 id: errors-schema-types-keys-lifecycle
-title: 'Errors: schema types and keys'
-description: The errors that tramlines reports for the types, the keys, the key derivations, and the counts of a schema, and how to fix each one.
+title: "Errors: schema types and keys"
+description: The errors that tramlines reports for the types, the keys, and the key derivations of a schema, and how to fix each one.
 order: 12
 ---
 
 # Errors: schema types and keys
 
-These errors come from the types, the keys, and the counts that a schema declares. Sections 3, 4, and 5 of the core specification define them. One error, [TL_33](#tl_33), reports a problem in a document: a key that breaks one of the schema's key derivations.
+These errors come from the types and the keys that a schema declares. Sections 3, 4, and 5 of the core specification define them. One error, [TL_33](#tl_33), reports a problem in a document: a key that breaks one of the schema's key derivations. [Errors: limits][sokf:errors-limits] lists the error for a `min` above the count of a `max`.
 
 ## TL_29
 
@@ -17,7 +17,7 @@ A type under `types` reuses the name of a built-in type ([TL_29][sokf:tramlines:
 ### Message
 
 ```text
-<file>:<line>: error[TL_29]: type `<name>` is built in and reserved; name the type otherwise
+<file>:<line>: error[TL_29]: type `<name>` is built in and reserved
 ```
 
 ### Cause
@@ -37,15 +37,14 @@ This schema defines a type `int`, which is built in:
 ```yaml
 line-limit: 0
 types:
-  int: '[0-9]+'
+  int: "[0-9]+"
 sections:
   - heading: Note
     level: 1
     blocks:
       - kind: bullet-list
         each:
-          template: '${:int} ${}'
-          example: 2 apples
+          template: "${:int} ${}"
 ```
 
 **`note.md`**
@@ -58,7 +57,7 @@ sections:
 
 ```console
 $ tramlines validate --schema note.yaml note.md
-note.yaml:3: error[TL_29]: type `int` is built in and reserved; name the type otherwise
+note.yaml:3: error[TL_29]: type `int` is built in and reserved
 1 error, 0 warnings
 [exit 1]
 ```
@@ -75,8 +74,15 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          template: '${:int} ${}'
-          example: 2 apples
+          template: "${:int} ${}"
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
+
+- 2 apples
 ```
 
 ```console
@@ -91,8 +97,8 @@ The regular expression of a type under `types` contains an anchor or a capture g
 ### Message
 
 ```text
-<file>:<line>: error[TL_109]: type `<name>`: `<regex>` holds an anchor; a template matches the whole line itself
-<file>:<line>: error[TL_109]: type `<name>`: `<regex>` holds a capture group; write `(?:…)`, since a template names its own groups
+<file>:<line>: error[TL_109]: type `<name>`: `<regex>` holds an anchor
+<file>:<line>: error[TL_109]: type `<name>`: `<regex>` holds a capture group; write `(?:…)`
 ```
 
 ### Cause
@@ -112,15 +118,14 @@ The type `code` of this schema starts with `^` and ends with `$`:
 ```yaml
 line-limit: 0
 types:
-  code: '^[A-Z]+$'
+  code: "^[A-Z]+$"
 sections:
   - heading: Note
     level: 1
     blocks:
       - kind: bullet-list
         each:
-          template: '${:code} ${}'
-          example: SHOP milk
+          template: "${:code} ${}"
 ```
 
 **`note.md`**
@@ -133,7 +138,7 @@ sections:
 
 ```console
 $ tramlines validate --schema note.yaml note.md
-note.yaml:3: error[TL_109]: type `code`: `^[A-Z]+$` holds an anchor; a template matches the whole line itself
+note.yaml:3: error[TL_109]: type `code`: `^[A-Z]+$` holds an anchor
 1 error, 0 warnings
 [exit 1]
 ```
@@ -145,15 +150,22 @@ Remove the anchors:
 ```yaml
 line-limit: 0
 types:
-  code: '[A-Z]+'
+  code: "[A-Z]+"
 sections:
   - heading: Note
     level: 1
     blocks:
       - kind: bullet-list
         each:
-          template: '${:code} ${}'
-          example: SHOP milk
+          template: "${:code} ${}"
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
+
+- SHOP milk
 ```
 
 ```console
@@ -196,9 +208,8 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          template: '${item:slug}: ${:int}'
+          template: "${item:slug}: ${:int}"
           key: name
-          example: 'milk: 2'
 ```
 
 **`note.md`**
@@ -228,9 +239,16 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          template: '${item:slug}: ${:int}'
+          template: "${item:slug}: ${:int}"
           key: item
-          example: 'milk: 2'
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
+
+- <a id="milk"></a>milk: 2
 ```
 
 ```console
@@ -266,9 +284,9 @@ The format `item` captures the key `id`, and the rule that binds it declares `ke
 line-limit: 0
 formats:
   item:
-    template: '${id:slug}: ${:int}'
+    template: "${id:slug}: ${:int}"
     key: id
-    example: 'milk: 2'
+    example: "milk: 2"
 sections:
   - heading: Note
     level: 1
@@ -302,9 +320,9 @@ Remove `key` from the rule:
 line-limit: 0
 formats:
   item:
-    template: '${id:slug}: ${:int}'
+    template: "${id:slug}: ${:int}"
     key: id
-    example: 'milk: 2'
+    example: "milk: 2"
 sections:
   - heading: Note
     level: 1
@@ -349,21 +367,32 @@ This schema requires the key of each item to start with the value of the frontma
 ```yaml
 line-limit: 0
 types:
-  item-id: '[A-Z]+-[0-9]+'
+  item-id: "[A-Z]+-[0-9]+"
 frontmatter:
   code:
-    pattern: '[A-Z]+'
-    example: SHOP
+    pattern: "[A-Z]+"
 sections:
   - heading: Note
     level: 1
     blocks:
       - kind: bullet-list
         each:
-          template: '${id:item-id}: ${}'
+          template: "${id:item-id}: ${}"
           key: id
           key-derives-from: { from: code, separator: "-" }
-          example: 'SHOP-1: milk'
+```
+
+**`note.example.md`**
+
+```markdown
+---
+code: SHOP
+---
+
+# Note
+
+- <a id="shop-1"></a>SHOP-1: milk
+- <a id="shop-2"></a>SHOP-2: soap
 ```
 
 The second item of this document starts with `HOME`:
@@ -435,20 +464,18 @@ This rule derives its keys from the frontmatter key `code`, but declares no `key
 ```yaml
 line-limit: 0
 types:
-  item-id: '[A-Z]+-[0-9]+'
+  item-id: "[A-Z]+-[0-9]+"
 frontmatter:
   code:
-    pattern: '[A-Z]+'
-    example: SHOP
+    pattern: "[A-Z]+"
 sections:
   - heading: Note
     level: 1
     blocks:
       - kind: bullet-list
         each:
-          template: '${id:item-id}: ${}'
+          template: "${id:item-id}: ${}"
           key-derives-from: { from: code, separator: "-" }
-          example: 'SHOP-1: milk'
 ```
 
 **`note.md`**
@@ -465,7 +492,7 @@ code: SHOP
 
 ```console
 $ tramlines validate --schema note.yaml note.md
-note.yaml:14: error[TL_96]: `key-derives-from` on a rule that captures no key
+note.yaml:13: error[TL_96]: `key-derives-from` on a rule that captures no key
 1 error, 0 warnings
 [exit 1]
 ```
@@ -477,21 +504,19 @@ Declare the key:
 ```yaml
 line-limit: 0
 types:
-  item-id: '[A-Z]+-[0-9]+'
+  item-id: "[A-Z]+-[0-9]+"
 frontmatter:
   code:
-    pattern: '[A-Z]+'
-    example: SHOP
+    pattern: "[A-Z]+"
 sections:
   - heading: Note
     level: 1
     blocks:
       - kind: bullet-list
         each:
-          template: '${id:item-id}: ${}'
+          template: "${id:item-id}: ${}"
           key: id
           key-derives-from: { from: code, separator: "-" }
-          example: 'SHOP-1: milk'
 ```
 
 ```console
@@ -529,17 +554,16 @@ This rule derives its keys from a frontmatter key `code`, which the schema doesn
 ```yaml
 line-limit: 0
 types:
-  item-id: '[A-Z]+-[0-9]+'
+  item-id: "[A-Z]+-[0-9]+"
 sections:
   - heading: Note
     level: 1
     blocks:
       - kind: bullet-list
         each:
-          template: '${id:item-id}: ${}'
+          template: "${id:item-id}: ${}"
           key: id
           key-derives-from: { from: code, separator: "-" }
-          example: 'SHOP-1: milk'
 ```
 
 **`note.md`**
@@ -568,21 +592,19 @@ Declare `code`:
 ```yaml
 line-limit: 0
 types:
-  item-id: '[A-Z]+-[0-9]+'
+  item-id: "[A-Z]+-[0-9]+"
 frontmatter:
   code:
-    pattern: '[A-Z]+'
-    example: SHOP
+    pattern: "[A-Z]+"
 sections:
   - heading: Note
     level: 1
     blocks:
       - kind: bullet-list
         each:
-          template: '${id:item-id}: ${}'
+          template: "${id:item-id}: ${}"
           key: id
           key-derives-from: { from: code, separator: "-" }
-          example: 'SHOP-1: milk'
 ```
 
 ```console
@@ -622,9 +644,8 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          template: '${:slug}'
+          template: "${:slug}"
           key-optional: true
-          example: milk
 ```
 
 **`note.md`**
@@ -654,57 +675,10 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          template: '${:slug}'
-          example: milk
+          template: "${:slug}"
 ```
 
-```console
-$ tramlines validate --schema note.yaml note.md
-0 errors, 0 warnings
-```
-
-## TL_98
-
-A rule or a frontmatter key declares a `min` greater than the count of its `max` ([TL_98][sokf:tramlines:tramlines-spec#tl_98]).
-
-### Message
-
-```text
-<file>:<line>: error[TL_98]: `min` <min> is above `max` <max>
-```
-
-### Cause
-
-`min` and `max` bound how many units a block or a rule takes or counts, or how many elements a frontmatter list contains. When `min` is larger than the count of a hard `max`, no count meets both bounds, and no document can then satisfy the rule. When `min` is larger than the count of a soft `max`, every writer is told to stop short of the minimum.
-
-### Fix
-
-Change the schema. Swap the two numbers, or correct the one that's wrong.
-
-### Example
-
-This rule requires at least two items and allows at most one:
-
-**`note.yaml`**
-
-```yaml
-line-limit: 0
-sections:
-  - heading: Note
-    level: 1
-    blocks:
-      - kind: bullet-list
-        rules:
-          - template: '${:slug}'
-            min: 2
-            rule-id: grocery
-            max:
-              hard: 1
-              when-at-limit: 'Put further items in a second note.'
-            example: milk
-```
-
-**`note.md`**
+**`note.example.md`**
 
 ```markdown
 # Note
@@ -714,39 +688,12 @@ sections:
 
 ```console
 $ tramlines validate --schema note.yaml note.md
-note.yaml:8: error[TL_98]: `min` 2 is above `max` 1
-1 error, 0 warnings
-[exit 1]
-```
-
-Set `min` to a value no higher than the count of `max`:
-
-**`note.yaml`**
-
-```yaml
-line-limit: 0
-sections:
-  - heading: Note
-    level: 1
-    blocks:
-      - kind: bullet-list
-        rules:
-          - template: '${:slug}'
-            min: 1
-            rule-id: grocery
-            max:
-              hard: 2
-              when-at-limit: 'Put further items in a second note.'
-            example: milk
-```
-
-```console
-$ tramlines validate --schema note.yaml note.md
 0 errors, 0 warnings
 ```
 
 <!-- sokf:links -->
 
+[sokf:errors-limits]: /docs/reference/errors-limits.md
 [sokf:errors-schema#tl_103]: /docs/reference/errors-schema.md#tl_103
 [sokf:errors-schema-shapes#tl_120]: /docs/reference/errors-schema-shapes.md#tl_120
 [sokf:tramlines:tramlines-md-spec#tlmd_287]: /knowledge/spec/tramlines-md-spec.md#tlmd_287
@@ -759,4 +706,3 @@ $ tramlines validate --schema note.yaml note.md
 [sokf:tramlines:tramlines-spec#tl_33]: /knowledge/spec/tramlines-spec.md#tl_33
 [sokf:tramlines:tramlines-spec#tl_47]: /knowledge/spec/tramlines-spec.md#tl_47
 [sokf:tramlines:tramlines-spec#tl_96]: /knowledge/spec/tramlines-spec.md#tl_96
-[sokf:tramlines:tramlines-spec#tl_98]: /knowledge/spec/tramlines-spec.md#tl_98

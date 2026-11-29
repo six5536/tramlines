@@ -1,7 +1,7 @@
 ---
 type: ErrorReference
 id: errors-command
-title: 'Errors: the command'
+title: "Errors: the command"
 description: The errors that stop `tramlines validate` before it checks a document, and how to fix each one.
 order: 80
 ---
@@ -59,7 +59,7 @@ This formats file defines `item`, but not under a `registry` key:
 
 ```yaml
 item:
-  template: '${:slug}'
+  template: "${:slug}"
   example: milk
 ```
 
@@ -76,8 +76,16 @@ Put the format under `registry`:
 ```yaml
 registry:
   item:
-    template: '${:slug}'
+    template: "${:slug}"
     example: milk
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
+
+- milk
 ```
 
 ```console
@@ -92,12 +100,12 @@ A fault inside the registry prints its own key. This format has no `example`, wh
 ```yaml
 registry:
   item:
-    template: '${:slug}'
+    template: "${:slug}"
 ```
 
 ```console
 $ tramlines validate --schema note.yaml --formats formats.yaml note.md
-error[TL_40]: formats.yaml:3: format `item`: a format with one shape carries an `example`
+error[TL_40]: formats.yaml:3: format `item`: a format with one shape has no `example`
 [exit 2]
 ```
 
@@ -108,7 +116,7 @@ Add the `example` back:
 ```yaml
 registry:
   item:
-    template: '${:slug}'
+    template: "${:slug}"
     example: milk
 ```
 
@@ -145,6 +153,12 @@ sections:
   - heading: Note
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
 ```
 
 This document is markdown, but its filename ends in `.txt`:

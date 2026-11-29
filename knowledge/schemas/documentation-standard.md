@@ -5,9 +5,8 @@ title: Documentation standard schema
 description: A documentation standard sets the rules for one kind of writing in the project, such as its prose, its formatting, or its schemas, grouped by topic.
 ---
 
-<!-- prettier-ignore -->
-````yaml
-line-limit: 200
+```yaml
+line-limit: 0
 labels: [human, agent]
 root: /knowledge/documentation-standards
 
@@ -33,19 +32,19 @@ sections:
       copies the guide's words. The frontmatter lists the guide in `sources`.
     blocks:
       - kind: prose
-        example: 'This standard sets the rules for the manual pages of the plumber, `plumber(4)`, `plumb(1)`, `plumb(2)`, and `plumb(6)`, and for the comments in the default rules file `/sys/lib/plumb/basic`.'
+        example: "This standard sets the rules for the manual pages of the plumber, `plumber(4)`, `plumb(1)`, `plumb(2)`, and `plumb(6)`, and for the comments in the default rules file `/sys/lib/plumb/basic`."
       - kind: bullet-list
         guidance: >
           The contents list has one item for each level-2 section, in
           order, because a reader, an agent most of all, reads the start of a document first.
           Each item links to the heading of its section.
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Precedence](#precedence)'
-            - '[Files, rules, and messages](#files-rules-and-messages)'
-            - '[Diagnostics](#diagnostics)'
-            - '[Bugs](#bugs)'
+            - "[Precedence](#precedence)"
+            - "[Files, rules, and messages](#files-rules-and-messages)"
+            - "[Diagnostics](#diagnostics)"
+            - "[Bugs](#bugs)"
   - heading: Precedence
     level: 2
     optional: true
@@ -57,14 +56,14 @@ sections:
       - kind: prose
         max: { soft: 1, when-at-limit: "Put the reason for a source's place in its item." }
         each:
-          pattern: '^[A-Z].*:$'
-          example: 'When two sources of style disagree, follow the one that comes first:'
+          pattern: "^[A-Z].*:$"
+          example: "When two sources of style disagree, follow the one that comes first:"
       - kind: numbered-list
         example:
           - This standard
           - The page `plumber(4)`
           - The other pages of the plumber, `plumb(1)`, `plumb(2)`, and `plumb(6)`
-  - heading: { template: '${}', example: 'Files, rules, and messages' }
+  - heading: { template: "${}", example: "Files, rules, and messages" }
     level: 2
     repeat: true
     guidance: >
@@ -72,35 +71,32 @@ sections:
       addresses the writer as _you_, in the imperative. A rule that chooses one form among
       several carries its reason, and each further reason is a sentence of its own. With the reason, a writer can apply the rule to new cases. A self-evident rule carries no reason. Where the rules share a scope or a
       principle that the heading doesn't name, a sentence that ends with a colon states it
-      and introduces the list. Each rule's label says whether the developer set the rule or an
-      agent proposed it.
+      and introduces the list.
     examples:
       - |
         ## Diagnostics
 
         Follow these rules for the errors that a page lists:
 
-        - [agent] Quote each error exactly as the program writes it, such as `no matching plumb rule`, because a reader searches the page for that text.
-        - [agent] Say which call fails with each error: a write to `/mnt/plumb/send` fails with `no matching plumb rule` when no rule set matches and the message names no port.
+        - Quote each error exactly as the program writes it, such as `no matching plumb rule`, because a reader searches the page for that text.
+        - Say which call fails with each error: a write to `/mnt/plumb/send` fails with `no matching plumb rule` when no rule set matches and the message names no port.
       - |
         ## Bugs
 
         Follow these rules for the BUGS section of a page:
 
-        - [agent] State each limit plainly, as a fact about the program: "The plumber gives a sender no way to know when a message has been read."
-        - [agent] Give the reason for a limit that the design chose, because a reader might otherwise report the limit as a fault, for example: "The design accepts the preceding limit, because in a user interface a write that never waits matters more than certain delivery."
+        - State each limit plainly, as a fact about the program: "The plumber gives a sender no way to know when a message has been read."
+        - Give the reason for a limit that the design chose, because a reader might otherwise report the limit as a fault, for example: "The design accepts the preceding limit, because in a user interface a write that never waits matters more than certain delivery."
     blocks:
       - kind: prose
         optional: true
         max: { soft: 1, when-at-limit: "Put the reason for a rule in its item." }
         each:
-          pattern: '^[A-Z].*:$'
-          example: 'Show each file, rule, and message in its full and exact form:'
+          pattern: "^[A-Z].*:$"
+          example: "Show each file, rule, and message in its full and exact form:"
       - kind: bullet-list
-        label: required
         example:
-          - '[agent] Name each file by its full path, such as `/mnt/plumb/rules`, because _rules_ alone could mean any rules file.'
-          - '[agent] Show each rule as its object, verb, and argument, such as `plumb to edit`, because a reader copies the rule into a rules file in that form.'
-          - '[agent] Show each message as its six header lines followed by its data, as a program writes it to `send`.'
-
-````
+          - "Name each file by its full path, such as `/mnt/plumb/rules`, because _rules_ alone could mean any rules file."
+          - "Show each rule as its object, verb, and argument, such as `plumb to edit`, because a reader copies the rule into a rules file in that form."
+          - "Show each message as its six header lines followed by its data, as a program writes it to `send`."
+```

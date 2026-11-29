@@ -5,9 +5,8 @@ title: Workflow schema
 description: "A workflow maps the order of work in a project, from an idea to a closed issue, in text diagrams: its stages, the path that each kind of work takes, the documents, and how the documents trace to the code."
 ---
 
-<!-- prettier-ignore -->
-````yaml
-line-limit: 80
+```yaml
+line-limit: 0
 
 guidance: >
   The workflow is a compact map of the order of work in a project, from an idea to a closed
@@ -35,12 +34,12 @@ sections:
           This map gives the order of work in the plumber's repository.
       - kind: bullet-list
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Flow](#flow)'
-            - '[Paths](#paths)'
-            - '[Documents](#documents)'
-            - '[Traceability](#traceability)'
+            - "[Flow](#flow)"
+            - "[Paths](#paths)"
+            - "[Documents](#documents)"
+            - "[Traceability](#traceability)"
   - heading: Flow
     level: 2
     guidance: This section shows the stages of a piece of work in order, from the idea to the closing of the issue.
@@ -80,5 +79,4 @@ sections:
         lang: text
         example: |
           contract ─▶ design ─▶ code (sokf-implements:) ─▶ tests (sokf-tests:)
-
-````
+```

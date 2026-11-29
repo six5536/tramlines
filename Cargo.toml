@@ -6,7 +6,7 @@ members = ["crates/*/*"]
 default-members = ["crates/app/tramlines", "crates/lib/tramlines-core", "crates/lib/tramlines-md"]
 
 [workspace.package]
-version = "0.6.0"
+version = "0.7.0"
 authors = ["six5536 <10079653+six5536@users.noreply.github.com>"]
 edition = "2024"
 rust-version = "1.96.0"
@@ -45,8 +45,8 @@ boon = "0.6"
 proptest = "1.11"
 
 # Internal crates
-tramlines-core = { path = "crates/lib/tramlines-core", version = "0.6.0" }
-tramlines-md = { path = "crates/lib/tramlines-md", version = "0.6.0" }
+tramlines-core = { path = "crates/lib/tramlines-core", version = "0.7.0" }
+tramlines-md = { path = "crates/lib/tramlines-md", version = "0.7.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
@@ -65,9 +65,9 @@ missing_panics_doc = "allow"
 must_use_candidate = "allow"
 similar_names = "allow"
 
-# Optimise release builds for size
+# Optimise release builds for speed
 [profile.release]
-opt-level = "z" # optimise for size rather than speed
+opt-level = 2 # optimise for speed; 3 gains little for a longer build, and "z" is for a WASM build alone
 strip = true # strip the debug information and symbols
 lto = true # optimise at link time across all the crates
 panic = "abort" # abort on a panic, without the cost of unwinding

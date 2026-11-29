@@ -70,10 +70,8 @@ pub(super) fn check_block(
             break;
         }
         let at = c.save();
-        // Each repetition is a part that the group's `only` gates, as the
-        // scaffold writes a marker before each, and the savepoint drops the
-        // gate of a repetition that the group gives up.
-        // sokf-implements: TLMD_272
+        // Each repetition is a part that the group's `only` gates, and the
+        // savepoint drops the gate of a repetition that the group gives up.
         // sokf-implements: MD-4_AC-20
         c.gate(&rule.common, docs[pos].line);
         let blocks = docs.clone();

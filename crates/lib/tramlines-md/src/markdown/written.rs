@@ -1,4 +1,4 @@
-//! The text that a repair or a scaffold writes, so that the parser reads it
+//! The text that a repair or a skeleton writes, so that the parser reads it
 //! back as what it means: the text of a heading, and the text of a unit
 //! bound to a value.
 
@@ -60,7 +60,7 @@ impl Unwritable {
         match self {
             Unwritable::Empty => format!("{subject} is empty, which no {noun} can hold"),
             Unwritable::Starts(block) => format!(
-                "{subject} holds {}, which no {noun} can hold: on a line of its own it starts {block}",
+                "{subject} holds {}, which no {noun} can hold: it starts {block}",
                 crate::text::code(text)
             ),
         }
@@ -68,7 +68,7 @@ impl Unwritable {
 }
 
 /// `text`, the text of a paragraph or of a list item's first line, as a
-/// repair or a scaffold writes it after `prefix`, the marker of the item,
+/// repair or a skeleton writes it after `prefix`, the marker of the item,
 /// the quote, or the indent that stands before it, so that the parser
 /// reads it back as a unit of its kind whose reading is the reading of
 /// `text`: a text that would start another block there, such as `# x`,
@@ -151,12 +151,14 @@ fn kinds(blocks: &[Kind]) -> Vec<std::mem::Discriminant<NodeValue>> {
 
 /// The blocks that `prefix` and `text` make, on a line of their own after
 /// a paragraph and a blank line, in the order of the parse; a task item
-/// counts as an item.
+/// counts as an item, and a paragraph of images alone as the image block
+/// that the parser makes of it.
 fn blocks(prefix: &str, text: &str) -> Vec<Kind> {
     let arena = Arena::new();
     let source = format!("x\n\n{prefix}{text}\n");
     let root = comrak::parse_document(&arena, &source, &parse::options());
     let item = std::mem::discriminant(&NodeValue::Item(comrak::nodes::NodeList::default()));
+    let image = std::mem::discriminant(&NodeValue::Image(Box::default()));
     root.descendants()
         .skip(2)
         .filter(|n| n.data().value.block())
@@ -174,6 +176,7 @@ fn blocks(prefix: &str, text: &str) -> Vec<Kind> {
             };
             match value {
                 NodeValue::TaskItem(_) => (item, name),
+                NodeValue::Paragraph if parse::images_only(n) => (image, "an image block"),
                 v => (std::mem::discriminant(v), name),
             }
         })
@@ -217,5 +220,25 @@ mod tests {
             unit_written("- ", "<div>"),
             Err(Unwritable::Starts("an HTML block"))
         );
+    }
+
+    #[test]
+    fn a_text_of_images_alone_is_unwritable() {
+        // The parser reads a paragraph of images alone as an image block, and
+        // no escape that makes a paragraph of it keeps the images.
+        for prefix in ["", "- ", "1. ", "> "] {
+            for text in ["![]", "![a](b)", "![a](b) ![c](d)"] {
+                assert_eq!(
+                    unit_written(prefix, text),
+                    Err(Unwritable::Starts("an image block")),
+                    "{prefix:?} {text:?}"
+                );
+            }
+        }
+        // Text beside an image makes the paragraph prose, and so does a box
+        // before the images, which reads as a link, as the parser reads it.
+        for (prefix, text) in [("", "See ![a](b)"), ("", "![a](b) x"), ("- ", "[ ] ![]")] {
+            assert_eq!(unit_written(prefix, text).unwrap(), text, "{text:?}");
+        }
     }
 }

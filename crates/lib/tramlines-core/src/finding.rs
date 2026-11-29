@@ -96,8 +96,8 @@ pub struct Finding {
     /// when a schema rule raised it.
     pub message: String,
     /// The line in the schema of the rule that raised it, where the check
-    /// knows one: what a finding on the schema itself sits on when the
-    /// schema's own scaffold fails the rule. The report does not print it.
+    /// knows one, which tells the rule of a finding apart from its message.
+    /// The report does not print it.
     #[serde(skip)]
     pub rule_line: Option<usize>,
 }

@@ -43,8 +43,17 @@ sections:
     blocks:
       - kind: code
         lang: text
-        example: Whisk the eggs into the flour.
 ```
+
+**`recipe.example.md`**
+
+````markdown
+# Method
+
+```text
+Whisk the eggs into the flour.
+```
+````
 
 The document contains a paragraph before its code block:
 
@@ -105,12 +114,18 @@ sections:
       - kind: blockquote
         optional: true
         each:
-          template: 'Tip: ${}'
-          example: 'Tip: rest the batter for an hour.'
+          template: "Tip: ${}"
       - kind: blockquote
         each:
-          template: 'Warning: ${}'
-          example: 'Warning: the pan is hot.'
+          template: "Warning: ${}"
+```
+
+**`recipe.example.md`**
+
+```markdown
+# Method
+
+> Warning: the pan is hot.
 ```
 
 The document contains only the warning. The optional tip position meets the quote first. The quote fails the tip rule, so the tip position releases it. The warning position then receives the quote that the schema wrote it for:
@@ -174,15 +189,23 @@ sections:
           - kind: prose
             max:
               hard: 1
-              when-at-limit: 'Start the next step with its own Step line.'
+              when-at-limit: "Start the next step with its own Step line."
             each:
-              template: 'Step ${:int}: ${}'
-              example: 'Step 1: whisk the eggs into the flour.'
+              template: "Step ${:int}: ${}"
           - kind: blockquote
             max:
               hard: 1
-              when-at-limit: 'Put further tips in a section of their own.'
-            example: Use a fork if you have no whisk.
+              when-at-limit: "Put further tips in a section of their own."
+```
+
+**`recipe.example.md`**
+
+```markdown
+# Method
+
+Step 1: whisk the eggs into the flour.
+
+> Use a fork if you have no whisk.
 ```
 
 The second step has no tip. Its paragraph matches the group's first inner block, so the group keeps it and reports the missing quote. In the error, `block 1.2` names the second inner block of the first position:
@@ -231,7 +254,7 @@ pancakes.md:7: error[TLMD_69]: expected a prose block; found a blockquote block 
 
 Some runs of units are one block even when the schema declares separate positions for them. Consecutive paragraphs are one prose block, and two consecutive lists with the same marker are one list. When a section declares two or more positions of that kind in a fixed order, the positions divide the run between them. A `group` that opens and closes with a position of that kind counts its next repetition as one more position, so its repetitions divide a run too. A `group` that opens with a position of that kind counts as one more position, whatever closes it. A position after a group counts inside the group too, so the group's opening position takes the longest start of a run that passes its rule, and leaves the rest to the position after the group. Sometimes the block after the run fits such a group only after the group's opening, such as a code block after the sentence that introduces it. The run then leaves to the group the units at its end that have the shape of the group's opening, such as a sentence that ends with a colon. Where the opening has no shape, the run leaves it nothing.
 
-The first position takes its extent. The extent is the longest run of units that passes the position's rule with no error, other than units that don't fit within a hard `max`. Only the text of the units decides where a position ends: no `min` or `max` does. The next position starts where the first one stops. When a unit is left over after the last position that takes the run, tramlines reports the unit at its own line. An optional block between the two positions doesn't change the division of the run. A position whose units have no shape takes the whole run. So tramlines can't derive a scaffold from a schema that puts another position of the same kind after it with only optional positions between, and reports [TLMD_149][sokf:errors-scaffolds#tlmd_149]. To keep paragraphs apart when their text has no shape, put each under a heading of its own.
+The first position takes its extent. The extent is the longest run of units that passes the position's rule with no error, other than units that don't fit within a hard `max`. Only the text of the units decides where a position ends: no `min` or `max` does. The next position starts where the first one stops. When a unit is left over after the last position that takes the run, tramlines reports the unit at its own line. An optional block between the two positions doesn't change the division of the run. A position whose units have no shape takes the whole run, so where a later position of the same kind follows it with only optional positions between, a document that leaves out the optional blocks reads its two blocks as one, and the later position finds nothing. To keep paragraphs apart when their text has no shape, put each under a heading of its own.
 
 This schema gives a recipe a paragraph that states how many people the recipe serves, then its method:
 
@@ -245,13 +268,23 @@ sections:
     blocks:
       - kind: prose
         each:
-          template: 'Serves ${:int}.'
-          example: Serves 4.
+          template: "Serves ${:int}."
       - kind: prose
         max:
           hard: 2
-          when-at-limit: 'Put a longer method in a section of its own.'
-        example: Whisk the eggs into the flour.
+          when-at-limit: "Put a longer method in a section of its own."
+```
+
+**`recipe.example.md`**
+
+```markdown
+# Pancakes
+
+Serves 4.
+
+Whisk the eggs into the flour.
+
+Fry each pancake for a minute a side.
 ```
 
 The second paragraph isn't a serving line, so the extent of the first position is one paragraph. The second position takes the other two:
@@ -328,7 +361,6 @@ When a block error surprises you, ask these questions in order:
 <!-- sokf:links -->
 
 [sokf:errors-blocks]: /docs/reference/errors-blocks.md
-[sokf:errors-scaffolds#tlmd_149]: /docs/reference/errors-scaffolds.md#tlmd_149
 [sokf:how-to-describe-blocks]: /docs/how-to/describe-blocks.md
 [sokf:how-to-read-a-finding]: /docs/how-to/read-a-finding.md
 [sokf:tramlines:tramlines-md-spec#tlmd_152]: /knowledge/spec/tramlines-md-spec.md#tlmd_152

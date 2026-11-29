@@ -45,7 +45,14 @@ sections:
     level: 1
     blocks:
       - kind: bullet-list
-        example: Milk
+```
+
+**`list.example.md`**
+
+```markdown
+# Groceries
+
+- Milk
 ```
 
 **`list.txt`**

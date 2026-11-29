@@ -1,5 +1,4 @@
-//! A section's heading as a unit rule: its shape, the key it names, and
-//! its example.
+//! A section's heading as a unit rule: its shape and the key it names.
 
 use tramlines_core::grammar::{Scope, derivation, str_of};
 
@@ -12,7 +11,7 @@ use crate::{
 
 impl MdLowerer<'_> {
     /// A section's heading: a string of exact text, `{ from: <key> }`, or
-    /// the rule a unit takes, with its shape, key and example.
+    /// the rule a unit takes, with its shape and key.
     // sokf-implements: TLMD_27
     pub(super) fn heading(&mut self, section: &Spanned) -> Heading {
         let plain = |shape: Shape| Heading {
@@ -21,20 +20,22 @@ impl MdLowerer<'_> {
             key: None,
             unique: Scope::Document,
             key_derives_from: None,
-            example: None,
         };
         let Some(node) = section.get("heading") else {
             return plain(Shape::Text(Text::Literal(String::new())));
         };
         if let Some(s) = node.as_str() {
-            // A heading that varies is a template, and a template speaks
-            // through its example, which a string has no room for.
+            // A heading that varies is a template, which a string is not:
+            // a hole in a string would match only itself.
+            // sokf-implements: TLMD_321
             if has_hole(s) {
                 self.fail(
                     node.line,
-                    "TL_66",
+                    "TLMD_321",
                     format!(
-                        "heading {s} holds a hole: write `heading: {{ template: …, example: … }}`, since a template carries an example", s = text::code(s)),
+                        "heading {s} holds a hole: write `heading: {{ template: … }}`",
+                        s = text::code(s)
+                    ),
                 );
             }
             return plain(Shape::Text(Text::Literal(s.to_string())));
@@ -46,7 +47,6 @@ impl MdLowerer<'_> {
         {
             return plain(Shape::Text(Text::From(key)));
         }
-        self.explained(node, &["template", "pattern"], true);
         let shape = self
             .shape(node)
             .unwrap_or_else(|| Shape::Text(Text::Literal(String::new())));
@@ -57,7 +57,7 @@ impl MdLowerer<'_> {
             self.fail(
                 r.line,
                 "TLMD_143",
-                "`renamed-from` beside a heading that varies: a former heading is rewritten to exact text",
+                "`renamed-from` beside a heading that varies",
             );
         }
         let key = str_of(node, "key");
@@ -70,7 +70,6 @@ impl MdLowerer<'_> {
             key,
             unique: Scope::parse(str_of(node, "unique").as_deref()),
             key_derives_from: node.get("key-derives-from").map(derivation),
-            example: str_of(node, "example"),
         }
     }
 }

@@ -17,7 +17,7 @@ use crate::{
         self, Block as Rule, FormatMatch, Lang, RuleCommon, Shape, Squashed, Unit as UnitRule,
         captured, refused_quoting,
     },
-    markdown::{self, Block, BlockDetail, BlockKind, Unit, host_ref},
+    markdown::{self, Block, BlockDetail, BlockKind, Body, Unit, host_ref},
     text,
 };
 
@@ -147,7 +147,7 @@ pub(super) fn check_plain(c: &mut Checker<'_>, block: &Block, rule: &Rule, secti
                     Some(h.line),
                     "TLMD_172",
                     format!(
-                        "heading {} is inside a blockquote; a heading of the document stands outside every quote",
+                        "heading {} is inside a blockquote",
                         text::code(&format!("{} {}", "#".repeat(usize::from(h.level)), h.text))
                     ),
                 );
@@ -230,8 +230,13 @@ pub(super) fn check_plain(c: &mut Checker<'_>, block: &Block, rule: &Rule, secti
                     &rule.common,
                     Some(block.line),
                     "TLMD_163",
-                    format!("{what}{}", reads("target", rule.example())),
+                    format!("{what}{}", reads("target", c.target_example(rule))),
                 );
+            } else if c.records_taken
+                && rule.source_pattern.is_some()
+                && matches!(c.host.region(target), Subject::Text(_))
+            {
+                c.took_target(rule, block.line, target);
             }
         }
         (_, BlockKind::Image) => {
@@ -264,17 +269,26 @@ pub(super) fn check_plain(c: &mut Checker<'_>, block: &Block, rule: &Rule, secti
                                 ),
                                 p.as_str(),
                             ),
-                            Subject::Text(path) if p.is_match(&path) => continue,
+                            // The target as the document writes it, in the
+                            // host's scheme.
+                            Subject::Text(path) if p.is_match(&path) => {
+                                let written = format!("{}:{r}", scheme.unwrap_or_default());
+                                c.took_target(rule, unit.line, &written);
+                                continue;
+                            }
                             Subject::Text(path) => mismatch(&path),
                         },
-                        None if p.is_match(&unit.text) => continue,
+                        None if p.is_match(&unit.text) => {
+                            c.took_target(rule, unit.line, &unit.text);
+                            continue;
+                        }
                         None => mismatch(&unit.text),
                     };
                     c.emit(
                         &rule.common,
                         Some(unit.line),
                         "TLMD_163",
-                        format!("{what}{}", reads("target", rule.example())),
+                        format!("{what}{}", reads("target", c.target_example(rule))),
                     );
                 }
             }
@@ -380,14 +394,14 @@ fn ban_text<'a>(
     if !rule.bans_in(c.schema.formats_of(rule)) {
         return Cow::Borrowed(&squashed.text);
     }
-    markdown::mask_code(&squashed.text, &code_of(c, unit, squashed))
+    markdown::mask_code(&squashed.text, &code_of(c.doc.body, unit, squashed))
 }
 
 /// What a ban leaves out of `squashed`, the squashed text of `unit`: the
 /// byte ranges that lie in a code span, in order.
 // sokf-implements: TLMD_111
-fn code_of(c: &Checker<'_>, unit: &Unit, squashed: &Squashed) -> Vec<Range<usize>> {
-    let code = c.doc.body.code_in(unit);
+pub(super) fn code_of(body: &Body, unit: &Unit, squashed: &Squashed) -> Vec<Range<usize>> {
+    let code = body.code_in(unit);
     let mut out: Vec<Range<usize>> = Vec::new();
     if code.is_empty() {
         return out;
@@ -575,10 +589,8 @@ fn check_own(
     let schema = c.schema;
     let format = rule.format_in(schema.formats_of(rule));
     let shown = read.shown.text.as_str();
-    let example = rule
-        .example()
-        .map(str::to_string)
-        .or_else(|| format.map(|f| f.first_example().to_string()));
+    // sokf-implements: TL_150
+    let example = c.example_of(rule);
     if let Some(shape @ (Shape::Template(_) | Shape::Pattern(_))) = rule.matcher()
         && !shape.matches(text, |_| None)
     {
@@ -595,7 +607,7 @@ fn check_own(
                 "{} {}{}",
                 quoted(shown),
                 shape_failure_of(rule, &read).unwrap_or_default(),
-                reads(unit_noun(c, block.kind), rule.example())
+                reads(unit_noun(c, block.kind), example)
             ),
         );
     }
@@ -679,7 +691,7 @@ fn check_own(
                     format!(
                         "{} carries no key: `{k}` captures nothing{}",
                         quoted(shown),
-                        reads(unit_noun(c, block.kind), rule.example())
+                        reads(unit_noun(c, block.kind), example)
                     ),
                 );
             }
@@ -699,7 +711,7 @@ fn check_own(
             &masked,
             &rule.prohibited_patterns,
             unit_noun(c, block.kind),
-            example.as_deref(),
+            example,
             q,
         )
     }) {
@@ -718,6 +730,8 @@ fn check_own(
     // checks record.
     if broke || by_label {
         c.broke(unit);
+    } else if c.out.findings.len() == reported {
+        c.took(rule, unit);
     }
 }
 

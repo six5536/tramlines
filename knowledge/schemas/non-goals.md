@@ -5,9 +5,8 @@ title: Non-goals schema
 description: A non-goals document lists what the project's system leaves out on purpose, each with its reason, for a developer or agent to check before adding a feature.
 ---
 
-<!-- prettier-ignore -->
-````yaml
-line-limit: 200
+```yaml
+line-limit: 0
 labels: [human, agent]
 
 guidance: >
@@ -49,15 +48,13 @@ sections:
           existing feature, or someone proposed it and the developers rejected the
           proposal. A rejected way to build one building block belongs in that block's
           design, as a decision, and stays in this list while the block has no design. The
-          change that makes the system do one of these things also removes that item. Its
-          label says whether the developer set the non-goal or an agent proposed it.
-        label: required
+          change that makes the system do one of these things also removes that item.
         rules:
-          - template: '**${}**: ${}. Why: ${}.'
+          - template: "**${}**: ${}. Why: ${}."
             rule-id: non-goal
             min: 1
             example:
-              - '[agent] **Delivery confirmation**: The plumber doesn''t tell a sender when the receiving program has read the message. A write to `send` returns when the plumber has queued the message. Why: in a user interface, a write to `send` that never waits matters more than certain delivery.'
-              - '[agent] **Data interpretation**: The plumber doesn''t interpret the data of a message beyond matching the rules'' patterns against it. Why: the rules alone decide where a message goes, and the receiving program decides what the data means.'
-              - '[agent] **Other users**: The plumber doesn''t pass a message to another user''s programs. Why: one plumber runs for each user on each terminal, and it applies only that user''s rules.'
-````
+              - "**Delivery confirmation**: The plumber doesn't tell a sender when the receiving program has read the message. A write to `send` returns when the plumber has queued the message. Why: in a user interface, a write to `send` that never waits matters more than certain delivery."
+              - "**Data interpretation**: The plumber doesn't interpret the data of a message beyond matching the rules' patterns against it. Why: the rules alone decide where a message goes, and the receiving program decides what the data means."
+              - "**Other users**: The plumber doesn't pass a message to another user's programs. Why: one plumber runs for each user on each terminal, and it applies only that user's rules."
+```

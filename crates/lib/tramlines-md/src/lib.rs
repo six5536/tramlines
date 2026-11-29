@@ -1,6 +1,6 @@
 //! tramlines-md: the markdown format of tramlines. It checks a markdown
-//! document against a schema, repairs it, and derives the scaffold a
-//! schema implies.
+//! document against a schema, repairs it, and derives the skeleton that a
+//! new document starts from.
 //!
 //! A schema is YAML in the vocabulary of the grammar: the core grammar of
 //! tramlines-core, with the markdown format grammar laid on it, which adds
@@ -24,7 +24,7 @@
 //!     yaml,
 //! };
 //!
-//! let schema = "line-limit: 0\nsections:\n  - heading: Groceries\n    level: 1\n    blocks:\n      - kind: bullet-list\n        each: { template: '${item:word} x${n:int}', example: Milk x2 }\n";
+//! let schema = "line-limit: 0\nsections:\n  - heading: Groceries\n    level: 1\n    blocks:\n      - kind: bullet-list\n        each: { template: '${item:word} x${n:int}' }\n";
 //! let schema = compile(
 //!     &yaml::parse(schema, 1)?,
 //!     &load_grammar()?,

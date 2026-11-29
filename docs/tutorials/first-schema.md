@@ -8,7 +8,7 @@ order: 10
 
 # Your first schema
 
-In this tutorial you write a schema for a recipe, one rule at a time, and check a recipe against it after each step. At the end you can write a schema for a document of your own, read the errors that tramlines prints, and make tramlines validate the examples in a schema.
+In this tutorial you write a schema for a recipe, one rule at a time, and check a recipe against it after each step. At the end you can write a schema for a document of your own, give it an example recipe that tramlines checks, and read the errors that tramlines prints.
 
 A recipe consists of a title, a short introduction, a list of ingredients, a numbered method, and sometimes a few notes. The schema describes each of these parts.
 
@@ -28,8 +28,7 @@ Create the schema. The frontmatter contains one key, `title`. The first section 
 ```yaml
 line-limit: 100
 frontmatter:
-  title:
-    example: Pancakes
+  title: {}
 sections:
   - heading: { from: title }
     level: 1
@@ -37,11 +36,22 @@ sections:
       - kind: prose
         max:
           soft: 1
-          when-at-limit: 'Put the ingredients and the method in their own sections.'
-        example: Thin pancakes for a weekend breakfast, ready in twenty minutes.
+          when-at-limit: "Put the ingredients and the method in their own sections."
 ```
 
-Each rule includes an `example`: a line that a real recipe would contain. tramlines validates each example against its rule, and shows the example in every error from that rule.
+A schema needs a whole document of its kind beside it, so that a writer can see what a finished recipe looks like. Write it beside the schema, in a file named after it, `recipe.example.md`. tramlines finds the file by its name and checks it as it checks any recipe. When a line of another recipe breaks a rule, the error quotes the line that the same rule accepted in this example:
+
+**`recipe.example.md`**
+
+```markdown
+---
+title: Pancakes
+---
+
+# Pancakes
+
+Thin pancakes for a weekend breakfast.
+```
 
 Create a recipe:
 
@@ -76,8 +86,7 @@ A recipe needs its ingredients and its method. Add a level-2 section `Ingredient
 ```yaml
 line-limit: 100
 frontmatter:
-  title:
-    example: Pancakes
+  title: {}
 sections:
   - heading: { from: title }
     level: 1
@@ -85,18 +94,40 @@ sections:
       - kind: prose
         max:
           soft: 1
-          when-at-limit: 'Put the ingredients and the method in their own sections.'
-        example: Thin pancakes for a weekend breakfast, ready in twenty minutes.
+          when-at-limit: "Put the ingredients and the method in their own sections."
   - heading: Ingredients
     level: 2
     blocks:
       - kind: bullet-list
-        example: 200 g flour
   - heading: Method
     level: 2
     blocks:
       - kind: numbered-list
-        example: Whisk the flour, eggs and milk into a smooth batter.
+```
+
+The example recipe needs the two sections too:
+
+**`recipe.example.md`**
+
+```markdown
+---
+title: Pancakes
+---
+
+# Pancakes
+
+Thin pancakes for a weekend breakfast.
+
+## Ingredients
+
+- 200 g flour
+- 2 medium eggs
+- 300 ml milk
+
+## Method
+
+1. Whisk the flour, eggs and milk into a smooth batter.
+2. Fry a ladle of batter for a minute on each side.
 ```
 
 Check the recipe from step 1 again. The recipe doesn't contain either section yet:
@@ -145,15 +176,14 @@ $ tramlines validate --schema recipe.yaml pancakes.md
 
 ## Step 3: give each ingredient a shape
 
-The schema accepts any bullet item as an ingredient. Make each item an amount, a unit, and the food. A `template` is a sample line with named holes where the text varies. In the following schema, `${amount:int}` is a whole number, `${unit:word}` is one word, and `${item}` is any text. The `each` key applies the rule to every item of the list. Its `example` must match the template:
+The schema accepts any bullet item as an ingredient. Make each item an amount, a unit, and the food. A `template` is a sample line with named holes where the text varies. In the following schema, `${amount:int}` is a whole number, `${unit:word}` is one word, and `${item}` is any text. The `each` key applies the rule to every item of the list:
 
 **`recipe.yaml`**
 
 ```yaml
 line-limit: 100
 frontmatter:
-  title:
-    example: Pancakes
+  title: {}
 sections:
   - heading: { from: title }
     level: 1
@@ -161,20 +191,17 @@ sections:
       - kind: prose
         max:
           soft: 1
-          when-at-limit: 'Put the ingredients and the method in their own sections.'
-        example: Thin pancakes for a weekend breakfast, ready in twenty minutes.
+          when-at-limit: "Put the ingredients and the method in their own sections."
   - heading: Ingredients
     level: 2
     blocks:
       - kind: bullet-list
         each:
-          template: '${amount:int} ${unit:word} ${item}'
-          example: 200 g flour
+          template: "${amount:int} ${unit:word} ${item}"
   - heading: Method
     level: 2
     blocks:
       - kind: numbered-list
-        example: Whisk the flour, eggs and milk into a smooth batter.
 ```
 
 ```console
@@ -194,8 +221,7 @@ Some recipes include notes. Add a section `Notes` with `optional: true`. A recip
 ```yaml
 line-limit: 100
 frontmatter:
-  title:
-    example: Pancakes
+  title: {}
 sections:
   - heading: { from: title }
     level: 1
@@ -203,26 +229,22 @@ sections:
       - kind: prose
         max:
           soft: 1
-          when-at-limit: 'Put the ingredients and the method in their own sections.'
-        example: Thin pancakes for a weekend breakfast, ready in twenty minutes.
+          when-at-limit: "Put the ingredients and the method in their own sections."
   - heading: Ingredients
     level: 2
     blocks:
       - kind: bullet-list
         each:
-          template: '${amount:int} ${unit:word} ${item}'
-          example: 200 g flour
+          template: "${amount:int} ${unit:word} ${item}"
   - heading: Method
     level: 2
     blocks:
       - kind: numbered-list
-        example: Whisk the flour, eggs and milk into a smooth batter.
   - heading: Notes
     level: 2
     optional: true
     blocks:
       - kind: prose
-        example: The batter keeps for a day in the fridge.
 ```
 
 The pancake recipe has no notes and still passes:
@@ -300,7 +322,7 @@ cake.md:14: error[TLMD_19]: heading `## Steps` is not declared (schema recipe)
 [exit 1]
 ```
 
-- `cake.md:12` points to the ingredient's line in the recipe. The error names three things: the column where the line stops matching the template, what the template expects there, and the example from the schema, `200 g flour`.
+- `cake.md:12` points to the ingredient's line in the recipe. The error names three things: the column where the line stops matching the template, what the template expects there, and a correct ingredient from the example recipe, `200 g flour`.
 - `TLMD_19` reports that the schema declares no heading `Steps`. A heading that no rule declares is an error.
 - The [error reference][sokf:reference-errors] explains each key, such as [TL_74][sokf:errors-lines#tl_74] and [TLMD_19][sokf:errors-sections#tlmd_19].
 
@@ -332,177 +354,66 @@ $ tramlines validate --schema recipe.yaml cake.md
 0 errors, 0 warnings
 ```
 
-## Step 6: check the examples in the schema
+## Step 6: check the example recipe
 
-tramlines validates the schema before it checks any recipe. It checks each `example` against its rule, so that every example shows a line that its rule accepts.
+tramlines checks the example recipe before it checks any other recipe, as it checks any recipe, so that every line that it shows a writer is one that its rule accepts. Give the example recipe an ingredient that breaks the template:
 
-Change the ingredient example to `flour`, which has no amount:
+**`recipe.example.md`**
 
-**`recipe.yaml`**
+```markdown
+---
+title: Pancakes
+---
 
-```yaml
-line-limit: 100
-frontmatter:
-  title:
-    example: Pancakes
-sections:
-  - heading: { from: title }
-    level: 1
-    blocks:
-      - kind: prose
-        max:
-          soft: 1
-          when-at-limit: 'Put the ingredients and the method in their own sections.'
-        example: Thin pancakes for a weekend breakfast, ready in twenty minutes.
-  - heading: Ingredients
-    level: 2
-    blocks:
-      - kind: bullet-list
-        each:
-          template: '${amount:int} ${unit:word} ${item}'
-          example: flour
-  - heading: Method
-    level: 2
-    blocks:
-      - kind: numbered-list
-        example: Whisk the flour, eggs and milk into a smooth batter.
-  - heading: Notes
-    level: 2
-    optional: true
-    blocks:
-      - kind: prose
-        example: The batter keeps for a day in the fridge.
+# Pancakes
+
+Thin pancakes for a weekend breakfast.
+
+## Ingredients
+
+- 200 g flour
+- 2 medium eggs
+- a pinch of salt
+
+## Method
+
+1. Whisk the flour, eggs and milk into a smooth batter.
+2. Fry a ladle of batter for a minute on each side.
 ```
 
 ```console
 $ tramlines validate --schema recipe.yaml pancakes.md
-recipe.yaml:19: error[TL_64]: the example `flour` fails at column 1: expected an `int` (`\d+`), found `flour` (schema recipe, section "Ingredients" block 1)
+recipe.example.md:13: error[TL_74]: `a pinch of salt` fails at column 1: expected an `int` (`\d+`), found `a pinch of salt` (schema recipe, section "Ingredients" block 1)
 1 error, 0 warnings
 [exit 1]
 ```
 
-- `TL_64` points to the line of the example in the schema and explains why the example fails its rule.
-- The command reports the errors in the schema and stops. It checks `pancakes.md` only after the schema is right.
+- The error is on the example's own file, at the line of the ingredient, as an error in a recipe would be.
+- The error quotes no correct ingredient: the only example is the one that fails, and an example that fails shows a writer nothing.
 
-A schema can also contain whole documents of its type, under `examples`. tramlines validates each one as a document. Restore the ingredient example, and add the porridge recipe as an example, with one ingredient that breaks the template:
+Fix the example, as you fixed the cake:
 
-**`recipe.yaml`**
+**`recipe.example.md`**
 
-```yaml
-line-limit: 100
-frontmatter:
-  title:
-    example: Pancakes
-sections:
-  - heading: { from: title }
-    level: 1
-    blocks:
-      - kind: prose
-        max:
-          soft: 1
-          when-at-limit: 'Put the ingredients and the method in their own sections.'
-        example: Thin pancakes for a weekend breakfast, ready in twenty minutes.
-  - heading: Ingredients
-    level: 2
-    blocks:
-      - kind: bullet-list
-        each:
-          template: '${amount:int} ${unit:word} ${item}'
-          example: 200 g flour
-  - heading: Method
-    level: 2
-    blocks:
-      - kind: numbered-list
-        example: Whisk the flour, eggs and milk into a smooth batter.
-  - heading: Notes
-    level: 2
-    optional: true
-    blocks:
-      - kind: prose
-        example: The batter keeps for a day in the fridge.
-examples:
-  - document: |
-      ---
-      title: Porridge
-      ---
+```markdown
+---
+title: Pancakes
+---
 
-      # Porridge
+# Pancakes
 
-      Oats cooked slowly in milk.
+Thin pancakes for a weekend breakfast.
 
-      ## Ingredients
+## Ingredients
 
-      - 50 g oats
-      - a pinch of salt
+- 200 g flour
+- 2 medium eggs
+- 1 pinch salt
 
-      ## Method
+## Method
 
-      1. Simmer the oats in the milk for five minutes, stirring often.
-```
-
-```console
-$ tramlines validate --schema recipe.yaml pancakes.md
-recipe.yaml:33: error[TL_69]: example 1 fails: line 12: [TL_74] `a pinch of salt` fails at column 1: expected an `int` (`\d+`), found `a pinch of salt`; an item of this kind reads `200 g flour` (schema recipe, section "Ingredients" block 1)
-1 error, 0 warnings
-[exit 1]
-```
-
-- `example 1` is the first entry of `examples`, and `line 12` is the line inside that example document.
-
-Fix the example document in the schema, as you fixed the cake:
-
-**`recipe.yaml`**
-
-```yaml
-line-limit: 100
-frontmatter:
-  title:
-    example: Pancakes
-sections:
-  - heading: { from: title }
-    level: 1
-    blocks:
-      - kind: prose
-        max:
-          soft: 1
-          when-at-limit: 'Put the ingredients and the method in their own sections.'
-        example: Thin pancakes for a weekend breakfast, ready in twenty minutes.
-  - heading: Ingredients
-    level: 2
-    blocks:
-      - kind: bullet-list
-        each:
-          template: '${amount:int} ${unit:word} ${item}'
-          example: 200 g flour
-  - heading: Method
-    level: 2
-    blocks:
-      - kind: numbered-list
-        example: Whisk the flour, eggs and milk into a smooth batter.
-  - heading: Notes
-    level: 2
-    optional: true
-    blocks:
-      - kind: prose
-        example: The batter keeps for a day in the fridge.
-examples:
-  - document: |
-      ---
-      title: Porridge
-      ---
-
-      # Porridge
-
-      Oats cooked slowly in milk.
-
-      ## Ingredients
-
-      - 50 g oats
-      - 1 pinch salt
-
-      ## Method
-
-      1. Simmer the oats in the milk for five minutes, stirring often.
+1. Whisk the flour, eggs and milk into a smooth batter.
+2. Fry a ladle of batter for a minute on each side.
 ```
 
 ```console
@@ -510,7 +421,7 @@ $ tramlines validate --schema recipe.yaml pancakes.md porridge.md cake.md
 0 errors, 0 warnings
 ```
 
-- The schema, its example document, and all three recipes pass.
+- The schema, its example, and all three recipes pass.
 
 ## What's next
 

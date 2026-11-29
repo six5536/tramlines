@@ -284,22 +284,18 @@ fn default_prose() -> Rule {
         rules: None,
         units_open: false,
         lang: None,
-        fence: 3,
         columns: None,
         columns_read: None,
         columns_open: false,
-        example_columns: None,
         source_pattern: None,
         inline_html: false,
         label: None,
         blocks: None,
         rule_id: None,
-        examples: Vec::new(),
-        example_list: false,
-        guidance: None,
         // The block that a section declares by declaring none has no
         // place among blocks, so a finding names the section alone.
         pos: 0,
+        index: usize::MAX,
     }
 }
 
@@ -604,7 +600,7 @@ impl Checker<'_> {
 // sokf-implements: TLMD_169
 fn misplaced(c: &Checker<'_>, block: &Block) -> String {
     format!(
-        "the {} block is out of place; the blocks are in the order the schema lists them",
+        "the {} block is out of place",
         block.kind.name_in(&c.host.dialect())
     )
 }

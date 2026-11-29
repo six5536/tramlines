@@ -294,8 +294,7 @@ fn untaken(
         } else {
             // No production reaches into the text, as none does whose
             // shape is a pattern, so the finding names the form that
-            // the writer meant, by the examples, before the advice to
-            // the schema's author.
+            // the writer meant, by the examples.
             let meant = meant(c, unit, rules, block, unit_is);
             c.emit(
                 common,
@@ -305,10 +304,7 @@ fn untaken(
                 } else {
                     "TLMD_53"
                 },
-                format!(
-                    "{} matches no rule of {whose}{meant}; declare it or set `{open}`",
-                    quoted(&text)
-                ),
+                format!("{} matches no rule of {whose}{meant}", quoted(&text)),
             );
         }
         c.broke(unit);
@@ -316,21 +312,23 @@ fn untaken(
 }
 
 /// The form that a unit which no production reaches into was meant to
-/// have, as the finding words it after the unit: the production whose
-/// example shares the longest beginning with the unit, both read without
-/// their labels, with why the unit fails it and its example; else, where
-/// several share the longest, or none shares a beginning, the example of
-/// each of them; and nothing where no production has an example.
+/// have, as the finding words it after the unit: the production one of
+/// whose texts shares the longest beginning with the unit, both read
+/// without their labels, with why the unit fails it and its example; else,
+/// where several share the longest, or none shares a beginning, the example
+/// of each of them; and nothing where no production has an example. The
+/// texts of a production are those that it took in the complete examples,
+/// else the examples of its format.
 // sokf-implements: TLMD_273
 fn meant(c: &Checker<'_>, unit: &Unit, rules: &[UnitRule], block: &Rule, unit_is: &str) -> String {
     let examples = |r: &UnitRule| -> Vec<String> {
-        let own: Vec<&str> = r.examples.iter().map(String::as_str).collect();
-        let list = if own.is_empty() {
+        let taken: Vec<&str> = c.schema.taken.units.all(&r.index).collect();
+        let list = if taken.is_empty() {
             r.format_in(c.schema.formats_of(r))
                 .map(|f| f.examples())
                 .unwrap_or_default()
         } else {
-            own
+            taken
         };
         list.iter()
             .map(|e| {
@@ -367,13 +365,7 @@ fn meant(c: &Checker<'_>, unit: &Unit, rules: &[UnitRule], block: &Rule, unit_is
     } else {
         let shown: Vec<String> = nearest
             .iter()
-            .filter_map(|(r, _, _)| {
-                r.example().or_else(|| {
-                    r.format_in(c.schema.formats_of(r))
-                        .and_then(|f| f.examples().first().copied())
-                })
-            })
-            .filter(|e| !e.is_empty())
+            .filter_map(|(r, _, _)| c.example_of(r))
             .map(text::code)
             .collect();
         if shown.is_empty() {
@@ -388,8 +380,10 @@ fn meant(c: &Checker<'_>, unit: &Unit, rules: &[UnitRule], block: &Rule, unit_is
     }
 }
 
-/// The example a shape failure shows: the failure is built from the rule,
-/// and the example is the rule's one voice.
+/// The words that show `example` after a failure, where there is one: the
+/// failure is built from the rule, and the example is a text of a complete
+/// example that the rule took, or the example of its format
+/// (`Checker::example_of`).
 // sokf-implements: CLI-7_AC-2
 // sokf-implements: TL_74
 pub(super) fn reads(what: &str, example: Option<&str>) -> String {
@@ -426,7 +420,7 @@ fn shape_failure(c: &Checker<'_>, rule: &UnitRule, read: &Read, unit_is: &str) -
         (Some(_), _) => format!(
             "{}{}",
             shape_failure_of(rule, read).unwrap_or_default(),
-            reads(unit_is, rule.example())
+            reads(unit_is, c.example_of(rule))
         ),
         (None, Some(name)) => match rule
             .format_in(c.schema.formats_of(rule))

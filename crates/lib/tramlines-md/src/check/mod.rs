@@ -5,15 +5,17 @@
 mod anchors;
 mod blocks;
 pub(crate) use blocks::unit_of;
+pub(crate) use bound::refused_value;
 mod bound;
 mod checker;
 mod claim;
-mod derived;
 mod divide;
 pub mod example;
+mod examples;
 mod free;
 mod frontmatter;
 mod group;
+mod guidance;
 mod headings;
 mod host;
 mod keys;
@@ -29,14 +31,12 @@ mod sure;
 mod trial;
 
 pub use anchors::{heading_col, placements};
-pub(crate) use checker::{At, Broken, Checker, Occurrence, quoted};
+pub(crate) use checker::{At, Broken, Checker, Occurrence, Took, TookBy, check_taking, quoted};
 pub use checker::{CheckOptions, check_against};
-pub(crate) use claim::is_run;
+pub use examples::{ExampleText, check_examples};
+pub use guidance::{GuidanceText, check_guidance};
 pub use headings::{HeadingMatch, MatchedBy, match_headings};
-pub use host::{
-    Counts, DocView, Host, LabelFacts, LimitFacts, LimitSubject, NullHost, RuleName, ScaffoldFront,
-    Subject,
-};
+pub use host::{DocView, Host, LabelFacts, NullHost, SkeletonFront, Subject};
 pub(crate) use label::words_of;
 pub(crate) use output::rules_named;
 pub use output::{

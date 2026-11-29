@@ -20,17 +20,17 @@ The layers keep each concern in one place. A second format can reuse the core gr
 
 The engine reads the layers in order and merges each one onto the result so far.
 
-| Layer          | Names itself with                           | Defines                                                                                                    |
-| -------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| core grammar   | `grammar: tramlines`                        | The vocabulary that every grammar file is written in, and the schema keys that every format shares.        |
-| format grammar | `grammar: tramlines-md`, `base: tramlines`  | What the body of a document of its format contains.                                                        |
-| host extension | `extension: <name>`, `extends: tramlines-md` | The keys and rule maps that the host reads and checks itself.                                              |
+| Layer          | Names itself with                            | Defines                                                                                             |
+| -------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| core grammar   | `grammar: tramlines`                         | The vocabulary that every grammar file is written in, and the schema keys that every format shares. |
+| format grammar | `grammar: tramlines-md`, `base: tramlines`   | What the body of a document of its format contains.                                                 |
+| host extension | `extension: <name>`, `extends: tramlines-md` | The keys and rule maps that the host reads and checks itself.                                       |
 
 A grammar file can contain two sections: `meta`, the vocabulary that grammar files are written in, and `schema`, the vocabulary that a schema uses. Only the core grammar contains a `meta` section, so every layer is written in one vocabulary.
 
 ### The core grammar
 
-The core grammar contains the schema keys that apply to every format: `line-limit`, `guidance`, `lifecycle`, `frontmatter`, `frontmatter-open`, `prohibited-patterns`, `formats`, `types`, and `examples`. It also defines the rule maps behind them: a frontmatter constraint, a lifecycle dimension, an example, a format and its variants, and a key derivation. [The schema-keys reference][sokf:reference-schema-keys#schema] lists them.
+The core grammar contains the schema keys that apply to every format: `line-limit`, `language`, `lifecycle`, `frontmatter`, `frontmatter-open`, `prohibited-patterns`, `formats`, `types`, and `examples`. It also defines the rule maps behind them: a frontmatter constraint, a lifecycle dimension, an example, a format and its variants, and a key derivation. [The schema-keys reference][sokf:reference-schema-keys#schema] lists them.
 
 In the vocabulary that the `meta` section defines, each key takes one of these types: `string`, `integer`, `boolean`, `list`, `map`, `object`, `string-or-list`, `string-or-map`, `text`, or `text-or-rule`. The definition of a key can also specify the type of its elements, whether the key is required, its allowed values, a format, the keys that it requires, and its documentation. A rule map can require that exactly one, or at least one, of a group of keys is present.
 
@@ -66,7 +66,6 @@ sections:
     level: 1
     blocks:
       - kind: bullet-list
-        example: Milk
 ```
 
 **`list.md`**

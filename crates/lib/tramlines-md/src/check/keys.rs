@@ -238,7 +238,7 @@ fn slugs(c: &mut Checker<'_>, captures: &[Capture], firsts: &[usize]) {
                     Some(cap.line),
                     "TLMD_101",
                     format!(
-                        "key {} has the slug `{s}` of the heading at line {line}; keys and headings share one namespace",
+                        "key {} has the slug `{s}` of the heading at line {line}",
                         text::code(&cap.key)
                     ),
                 );
@@ -252,7 +252,7 @@ fn slugs(c: &mut Checker<'_>, captures: &[Capture], firsts: &[usize]) {
                         Some(cap.line),
                         "TLMD_101",
                         format!(
-                            "key {} has the slug `{s}` of key {} at line {}; each key needs a slug of its own",
+                            "key {} has the slug `{s}` of key {} at line {}",
                             text::code(&cap.key),
                             text::code(&other.key),
                             other.line

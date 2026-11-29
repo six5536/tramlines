@@ -19,6 +19,7 @@ pub(super) struct Savepoint {
     label_repairs: usize,
     gates: usize,
     accepted: usize,
+    taken: usize,
     broken: usize,
     settled: usize,
     bound: usize,
@@ -35,6 +36,7 @@ impl Checker<'_> {
             label_repairs: self.out.label_repairs.len(),
             gates: self.out.gates.len(),
             accepted: self.out.accepted.len(),
+            taken: self.taken.len(),
             broken: self.broken.len(),
             settled: self.settled.len(),
             bound: self.bound.len(),
@@ -75,6 +77,10 @@ impl Checker<'_> {
         self.out.gates.truncate(at.gates);
         self.settled.truncate(at.settled);
         self.deferred.truncate(at.deferred);
+        // A position keeps what it refused only with the errors of its
+        // refusal, and an example with an error shows a writer nothing, so
+        // no text that a rollback drops is taken back.
+        self.taken.truncate(at.taken);
         // sokf-implements: TLMD_213
         // sokf-implements: MD-4_AC-15
         let accepted = self.out.accepted.split_off(at.accepted);

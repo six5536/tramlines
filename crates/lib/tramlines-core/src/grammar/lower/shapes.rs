@@ -46,12 +46,6 @@ impl Lowerer<'_> {
 
     /// Grammar `frontmatter-constraint`, for the key `key`.
     pub fn frontmatter_constraint(&mut self, node: &Spanned, key: &str) -> FrontmatterConstraint {
-        // The scaffold writes the id the template generates, so the `id`
-        // template needs no example to speak for it.
-        if key != "id" {
-            self.explained(node, &["pattern", "template"], false);
-        }
-        self.one_voice(node);
         let shape = self.shape(node);
         // `id` is a key with a template like any other; its template is
         // also the one a new document is filled with, so it holds only the holes the
@@ -129,8 +123,6 @@ impl Lowerer<'_> {
             min: usize_of(node, "min"),
             max,
             optional: bool_of(node, "optional"),
-            example: str_of(node, "example"),
-            guidance: str_of(node, "guidance"),
         }
     }
 }

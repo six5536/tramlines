@@ -52,6 +52,23 @@ pub(crate) struct Read {
 }
 
 impl Read {
+    /// `unit` as every rule reads it where it carries no label: its
+    /// reading, mapped to its text, and its text as written.
+    pub(crate) fn unlabelled(unit: &Unit) -> Read {
+        let written = Squashed::new(&unit.text);
+        let reading = unit.reading.or_written(&unit.text);
+        let squashed = if reading.text == unit.text {
+            written.clone()
+        } else {
+            Squashed::mapped(&reading.text, &reading.map)
+        };
+        Read {
+            squashed,
+            label: None,
+            shown: written,
+        }
+    }
+
     /// The offset in `shown` of offset `i` of `squashed`: the first byte
     /// of the text as written at or after the byte that `i` stands for.
     pub(crate) fn shown_at(&self, i: usize) -> usize {
@@ -86,20 +103,15 @@ impl Checker<'_> {
     // sokf-implements: TLMD_258
     pub(crate) fn read(&self, unit: &Unit, block: &Rule, rule: Option<&UnitRule>) -> Read {
         // Every rule reads the reading of the unit, mapped to its text.
-        let written = Squashed::new(&unit.text);
-        let reading = unit.reading.or_written(&unit.text);
-        let squashed = if reading.text == unit.text {
-            written.clone()
-        } else {
-            Squashed::mapped(&reading.text, &reading.map)
-        };
+        let plain = Read::unlabelled(unit);
         if !self.reads_labels(block) {
-            return Read {
-                squashed,
-                label: None,
-                shown: written,
-            };
+            return plain;
         }
+        let Read {
+            squashed,
+            shown: written,
+            ..
+        } = plain;
         // Words in brackets that a link reference definition of the
         // document names are a link, and no label.
         let link = |words: &str| self.links.contains(&squash(words).to_lowercase());

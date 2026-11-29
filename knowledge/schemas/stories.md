@@ -5,8 +5,7 @@ title: Stories schema
 description: A Stories document holds the stories for one user goal, each saying what a kind of user needs and why, and each linking the contracts that deliver it.
 ---
 
-<!-- prettier-ignore -->
-````yaml
+```yaml
 line-limit: 0
 labels: [human, agent]
 root: /knowledge/stories
@@ -20,8 +19,7 @@ guidance: >
   part of a need extends to cover the rest, rather than leaving it to a second story. Each
   story names the narrowest kind of user in the glossary that has the need. A new kind of
   user and a changed wording of a story need the developer's agreement, and every other
-  choice needs none. The label at the start of each story's line says whether the developer
-  said the need or an agent proposed it.
+  choice needs none.
 
 frontmatter:
   type:
@@ -35,16 +33,16 @@ frontmatter:
     example: Users click the name of a file or an image in any window, and the editor or the image viewer shows it.
 
 types:
-  story-id: 'ST-[1-9][0-9]*'
+  story-id: "ST-[1-9][0-9]*"
   article: [A, An]
-  user: '[a-z]+(?: [a-z]+)*'
+  user: "[a-z]+(?: [a-z]+)*"
 
 formats:
   user-story:
     patch: true
     key: null # the heading of the story holds its key
-    template: 'AS ${:indefinite-article} [${}][sokf:${:ref}], I WANT ${}, SO THAT ${}.'
-    example: 'AS A [user][sokf:glossary-workflow#user], I WANT to click a file name and line number and see that line in the editor, SO THAT I reach the code in one click.'
+    template: "AS ${:indefinite-article} [${}][sokf:${:ref}], I WANT ${}, SO THAT ${}."
+    example: "AS A [user][sokf:glossary-workflow#user], I WANT to click a file name and line number and see that line in the editor, SO THAT I reach the code in one click."
 
 sections:
   - heading: { from: title }
@@ -54,20 +52,20 @@ sections:
         guidance: >
           The prose says which user goal the stories serve and what users with that goal
           want to do. Each story holds the detail of its need.
-        example: 'This document holds the stories of a user who follows references. The user clicks the name of a file or an image in any window, and the editor or the image viewer shows it.'
+        example: "This document holds the stories of a user who follows references. The user clicks the name of a file or an image in any window, and the editor or the image viewer shows it."
       - kind: bullet-list
         guidance: >
           The contents list has one item for each story, in order. Each
           item repeats the story's heading and links to the story by the story's key.
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[ST-1 A user can open a file from its name in any window](#st-1)'
-            - '[ST-2 A user can see an image from its file name](#st-2)'
-            - '[ST-3 A user can change what a click opens while working](#st-3)'
+            - "[ST-1 A user can open a file from its name in any window](#st-1)"
+            - "[ST-2 A user can see an image from its file name](#st-2)"
+            - "[ST-3 A user can change what a click opens while working](#st-3)"
 
   - heading:
-      template: '${id:story-id} ${:article} ${:user} can ${}'
+      template: "${id:story-id} ${:article} ${:user} can ${}"
       key: id
       unique: knowledge
       example: ST-1 A user can open a file from its name in any window
@@ -87,7 +85,7 @@ sections:
       - |
         ## ST-2 A user can see an image from its file name
 
-        [agent] AS A [user][sokf:glossary-workflow#user], I WANT to click the name of an image file and see the image, SO THAT I look at a picture in one click.
+        AS A [user][sokf:glossary-workflow#user], I WANT to click the name of an image file and see the image, SO THAT I look at a picture in one click.
 
         > An image named in a mail message or a directory listing is only text in the window that shows it.
 
@@ -95,13 +93,12 @@ sections:
       - |
         ## ST-3 A user can change what a click opens while working
 
-        [agent] AS A [user][sokf:glossary-workflow#user], I WANT to change the rules and have the new rules apply to my next click, SO THAT I fix a rule and keep my windows open.
+        AS A [user][sokf:glossary-workflow#user], I WANT to change the rules and have the new rules apply to my next click, SO THAT I fix a rule and keep my windows open.
 
         Contracts: [PLUMB][sokf:contract-plumbing].
     blocks:
       - kind: prose
         max: { hard: 1, when-at-limit: "Write a second need as a story of its own." }
-        label: required
         guidance: >
           The story states what the user wants and why, in the user's terms, never the
           solution, and with no SHALL, SHOULD, or MUST, because the contracts say how the
@@ -118,7 +115,7 @@ sections:
           `Contracts:` or a `Delivered by:` line until the issue closes.
         each:
           pattern: '^Planned: .*\[[^\]]+\]\[sokf:(?:[a-z0-9/-]+:)?issue-[a-z0-9-]+\].*\.$'
-          example: 'Planned: When a click matches no rule set, the user sees which pattern failed, as [the issue on failed patterns][sokf:issue-001-feature-report-failed-pattern] describes.'
+          example: "Planned: When a click matches no rule set, the user sees which pattern failed, as [the issue on failed patterns][sokf:issue-001-feature-report-failed-pattern] describes."
       - kind: blockquote
         optional: true
         guidance: >
@@ -139,7 +136,7 @@ sections:
         each:
           pattern: '^Contracts: \[[A-Z]+\]\[sokf:[^\]]+\](?:, \[[A-Z]+\]\[sokf:[^\]]+\])*\.$'
           to-type: Contract
-          example: 'Contracts: [PLUMB][sokf:contract-plumbing].'
+          example: "Contracts: [PLUMB][sokf:contract-plumbing]."
       - kind: prose
         optional: true
         max: { hard: 1, when-at-limit: "Link every document in the one `Delivered by:` line." }
@@ -148,7 +145,7 @@ sections:
           such as a recipe or a project rule, in place of a `Contracts:` line.
         each:
           pattern: '^Delivered by: \[[^\]]+\]\[sokf:[^\]]+\](?:, \[[^\]]+\]\[sokf:[^\]]+\])*\.$'
-          example: 'Delivered by: [the rules for the plumbing files][sokf:project-rules-project].'
+          example: "Delivered by: [the rules for the plumbing files][sokf:project-rules-project]."
       - kind: prose
         optional: true
         max: { hard: 1, when-at-limit: "Link every flow in the one `Flows:` line." }
@@ -159,10 +156,14 @@ sections:
           held the flow.
         each:
           pattern: '^Flows: (?:\[[^\]]+\]\[sokf:(?:[a-z0-9/-]+:)?architecture#[a-z0-9-]+\]|\[[^\]]+\]\(https://[^)\s]+\))(?:, (?:\[[^\]]+\]\[sokf:(?:[a-z0-9/-]+:)?architecture#[a-z0-9-]+\]|\[[^\]]+\]\(https://[^)\s]+\)))*\.$'
-          example: 'Flows: [Show an image][sokf:architecture#show-an-image].'
+          example: "Flows: [Show an image][sokf:architecture#show-an-image]."
       - kind: prose
         optional: true
-        max: { hard: 1, when-at-limit: "Put each further reason in the issue that deprecated the story." }
+        max:
+          {
+            hard: 1,
+            when-at-limit: "Put each further reason in the issue that deprecated the story.",
+          }
         guidance: >
           A `Deprecated:` line marks a story whose need the system no longer meets. It is the
           story's last line, and it links the issue that deprecated the story, which holds the
@@ -172,5 +173,5 @@ sections:
           text stays as it was.
         each:
           pattern: '^Deprecated: \[[^\]]+\]\[sokf:(?:[a-z0-9/-]+:)?issue-[a-z0-9-]+\]\.$'
-          example: 'Deprecated: [the issue on other users][sokf:issue-003-chore-other-users].'
-````
+          example: "Deprecated: [the issue on other users][sokf:issue-003-chore-other-users]."
+```

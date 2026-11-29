@@ -1,7 +1,7 @@
 ---
 type: ErrorReference
 id: errors-lines
-title: 'Errors: lines and length'
+title: "Errors: lines and length"
 description: The errors that tramlines reports for a line that fails its shape or a ban, and for a document that is too long.
 order: 31
 ---
@@ -17,12 +17,12 @@ The document contains more lines than the `line-limit` of its schema allows ([TL
 ### Message
 
 ```text
-<file>: error[TL_21]: the document has <lines> lines; the limit is <limit>; split it (schema <id>)
+<file>: error[TL_21]: the document has <lines> lines; the limit is <limit> (schema <id>)
 ```
 
 ### Cause
 
-The schema sets `line-limit` to a number greater than zero, and the document is longer. The command doesn't count the marker lines of a scaffold, such as a guidance line or the ends of an `optional` region. It doesn't count the blank line that sets each marker apart either. A `line-limit` of `0` sets no limit.
+The schema sets `line-limit` to a number greater than zero, and the document is longer. The command doesn't count a marker line that the scaffold of an earlier version of tramlines left, such as an `only` marker, the ends of an `optional` region, or a guidance line, nor the blank line that sets each marker apart. A `line-limit` of `0` sets no limit.
 
 ### Fix
 
@@ -41,7 +41,14 @@ sections:
     level: 1
     blocks:
       - kind: prose
-        example: Buy milk.
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
+
+Buy milk and bread.
 ```
 
 This document contains five:
@@ -58,7 +65,7 @@ Buy bread.
 
 ```console
 $ tramlines validate --schema note.yaml note.md
-note.md: error[TL_21]: the document has 5 lines; the limit is 3; split it (schema note)
+note.md: error[TL_21]: the document has 5 lines; the limit is 3 (schema note)
 1 error, 0 warnings
 [exit 1]
 ```
@@ -85,8 +92,8 @@ A line of the document doesn't match the shape that its rule or its format requi
 ### Message
 
 ```text
-<file>:<line>: error[TL_74]: `<text>` fails at column <n>: expected <expected>, found <found>; a <unit> of this kind reads `<example>` (schema <id>, <place of the rule>)
-<file>:<line>: error[TL_74]: `<text>` does not match `<pattern>`; a <unit> of this kind reads `<example>` (schema <id>, <place of the rule>)
+<file>:<line>: error[TL_74]: `<text>` fails at column <n>: expected <expected>, found <found>[; a <unit> of this kind reads `<example>`] (schema <id>, <place of the rule>)
+<file>:<line>: error[TL_74]: `<text>` does not match `<pattern>`[; a <unit> of this kind reads `<example>`] (schema <id>, <place of the rule>)
 <file>:<line>: error[TL_74]: `<text>` must read `<expected>` (schema <id>, <place of the rule>)
 <file>:<line>: error[TL_74]: `<text>` does not match the `<variant>` form: it <failure>; a <unit> of this kind reads `<example>` (schema <id>, <place of the rule>)
 <file>:<line>: error[TL_74]: `<text>` matches none of the forms <variants>[: each fails at column <n>]; a <unit> of this kind reads `<example>` (schema <id>, <place of the rule>)
@@ -94,7 +101,7 @@ A line of the document doesn't match the shape that its rule or its format requi
 
 ### Cause
 
-The rule declares a `template`, a `pattern`, or a `text`, or binds a format, and the line doesn't match it. For a template, the message gives the column where the line stops matching and what the template expects there. A line that lacks only the end of the template stops matching at its own end. When a hole doesn't take the value that the line gives it, the message names the column where the value starts. For a format with `variants`, the message names the variant that matches the line furthest, or every such variant when several stop matching at the same column. The message ends with the example of the shape, when the rule declares one, or of each variant that it names. `<unit>` is what the line is: an item, a paragraph, a row, or a line of a fence. Brackets mark a part that appears only sometimes.
+The rule declares a `template`, a `pattern`, or a `text`, or binds a format, and the line doesn't match it. For a template, the message gives the column where the line stops matching and what the template expects there. A line that lacks only the end of the template stops matching at its own end. When a hole doesn't take the value that the line gives it, the message names the column where the value starts. For a format with `variants`, the message names the variant that matches the line furthest, or every such variant when several stop matching at the same column. The message ends with a line that the rule accepted in a complete example beside the schema, or else with the example of the format that the rule binds. A line that fails the shape of its format ends with the example of the format, or of each variant that it names. Where neither exists, the message ends after the fault. `<unit>` is what the line is: an item, a paragraph, a row, or a line of a fence. Brackets mark a part that appears only sometimes.
 
 ### Fix
 
@@ -114,8 +121,15 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          template: 'TODO ${}'
-          example: TODO buy milk
+          template: "TODO ${}"
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
+
+- TODO buy milk
 ```
 
 This item doesn't:
@@ -163,7 +177,7 @@ A line of the document matches one of the `prohibited-patterns` of the schema or
 
 ### Cause
 
-The schema, or the rule that applies to the line, declares `prohibited-patterns`, and the line matches one of them. The finding quotes the part of the line that matched. It also gives the message of the ban, which states the ban's rule. The first message reports a schema-wide pattern, which applies to every line of the body outside code. The second message reports a pattern on a rule or a format. It ends with the example of the rule when the rule has one, and the brackets in the message mark that part.
+The schema, or the rule that applies to the line, declares `prohibited-patterns`, and the line matches one of them. The finding quotes the part of the line that matched. It also gives the message of the ban, which states the ban's rule. The first message reports a schema-wide pattern, which applies to every line of the body outside code. The second message reports a pattern on a rule or a format. It ends with a line that the rule accepted in a complete example, or else with the example of the format that the rule binds, and the brackets in the message mark that part. A pattern on a format ends with the example of the format.
 
 ### Fix
 
@@ -177,13 +191,20 @@ This schema refuses `TBD` anywhere in the body:
 
 ```yaml
 line-limit: 0
-prohibited-patterns: [{pattern: '\bTBD\b', message: 'A note decides everything that it states.'}]
+prohibited-patterns: [{ pattern: '\bTBD\b', message: "A note decides everything that it states." }]
 sections:
   - heading: Note
     level: 1
     blocks:
       - kind: prose
-        example: Buy milk.
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
+
+Buy milk.
 ```
 
 This document leaves a gap:

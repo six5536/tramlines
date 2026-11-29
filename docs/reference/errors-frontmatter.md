@@ -1,7 +1,7 @@
 ---
 type: ErrorReference
 id: errors-frontmatter
-title: 'Errors: frontmatter'
+title: "Errors: frontmatter"
 description: The errors that tramlines reports for the frontmatter of a document, and how to fix each one.
 order: 30
 ---
@@ -37,12 +37,21 @@ This schema requires a `title`:
 ```yaml
 line-limit: 0
 frontmatter:
-  title:
-    example: Groceries
+  title: {}
 sections:
   - heading: Note
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+---
+title: "Groceries: weekly"
+---
+
+# Note
 ```
 
 The `title` of this document contains `: `:
@@ -70,7 +79,7 @@ Quote the value:
 
 ```markdown
 ---
-title: 'Groceries: weekly'
+title: "Groceries: weekly"
 ---
 
 # Note
@@ -108,14 +117,23 @@ This schema requires a `title` and a `subtitle`:
 ```yaml
 line-limit: 0
 frontmatter:
-  title:
-    example: Groceries
-  subtitle:
-    example: Groceries
+  title: {}
+  subtitle: {}
 sections:
   - heading: Note
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+---
+title: Groceries
+subtitle: Groceries
+---
+
+# Note
 ```
 
 The `subtitle` of this document repeats the `title` through an alias:
@@ -183,12 +201,21 @@ This schema requires a `title`:
 ```yaml
 line-limit: 0
 frontmatter:
-  title:
-    example: Groceries
+  title: {}
 sections:
   - heading: Note
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+---
+title: Groceries
+---
+
+# Note
 ```
 
 This document leaves out `title`:
@@ -253,8 +280,7 @@ This schema requires a `title`:
 ```yaml
 line-limit: 0
 frontmatter:
-  title:
-    example: Groceries
+  title: {}
 sections:
   - heading: Note
     level: 1
@@ -324,8 +350,7 @@ This schema declares only `title`:
 ```yaml
 line-limit: 0
 frontmatter:
-  title:
-    example: Groceries
+  title: {}
 sections:
   - heading: Note
     level: 1
@@ -377,7 +402,7 @@ A frontmatter value, or an element of a list, doesn't meet the `const`, the shap
 
 ```text
 <file>:<line>: error[TL_56]: `<key>` must be `<const>`; it is `<value>` (schema <id>, key `<key>`)
-<file>:<line>: error[TL_56]: `<key>` `<value>` <failure>; a value of this kind reads `<example>` (schema <id>, key `<key>`)
+<file>:<line>: error[TL_56]: `<key>` `<value>` <failure>[; a value of this kind reads `<example>`] (schema <id>, key `<key>`)
 <file>:<line>: error[TL_56]: `<key>` must be one of <values>; `<value>` is not (schema <id>, key `<key>`)
 <file>:<line>: error[TL_56]: `<key>` must be an absolute URL; `<value>` is not (schema <id>, key `<key>`)
 <file>:<line>: error[TL_56]: `<key>` must be a slug; `<value>` is not (schema <id>, key `<key>`)
@@ -386,7 +411,7 @@ A frontmatter value, or an element of a list, doesn't meet the `const`, the shap
 
 ### Cause
 
-The key declares a `const`, a `template`, a `pattern`, an `enum`, or a `format` (`url` or `slug`), and the value doesn't meet it. For a key that declares `list`, the command checks each element. For an `id` key with a `template`, the command reports a message of its own. A program that uses tramlines as a library can add formats of its own. Such a program reports a value that fails one of them under this key too, in its own words.
+The key declares a `const`, a `template`, a `pattern`, an `enum`, or a `format` (`url` or `slug`), and the value doesn't meet it. For a key that declares `list`, the command checks each element. For an `id` key with a `template`, the command reports a message of its own. A value that fails the shape of its key is followed by the value that a complete example beside the schema gives the key, from the example at the document's own states where it has one. A program that uses tramlines as a library can add formats of its own. Such a program reports a value that fails one of them under this key too, in its own words.
 
 ### Fix
 
@@ -403,11 +428,20 @@ line-limit: 0
 frontmatter:
   status:
     enum: [draft, done]
-    example: draft
 sections:
   - heading: Note
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+---
+status: done
+---
+
+# Note
 ```
 
 This document uses another:
@@ -476,11 +510,20 @@ frontmatter:
   tags:
     list: true
     min: 1
-    example: shopping
 sections:
   - heading: Note
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+---
+tags: [shopping]
+---
+
+# Note
 ```
 
 This document has none:
@@ -550,8 +593,7 @@ frontmatter:
     list: true
     max:
       hard: 2
-      when-at-limit: 'Name further topics in the note.'
-    example: shopping
+      when-at-limit: "Name further topics in the note."
 sections:
   - heading: Note
     level: 1
@@ -623,12 +665,21 @@ This schema expects one `title`:
 ```yaml
 line-limit: 0
 frontmatter:
-  title:
-    example: Groceries
+  title: {}
 sections:
   - heading: Note
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+---
+title: Groceries
+---
+
+# Note
 ```
 
 The `title` of this document is a list:

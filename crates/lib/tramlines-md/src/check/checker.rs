@@ -20,13 +20,11 @@ use crate::{
 };
 
 // sokf:begin check-against
-/// How a check runs.
+/// How a check runs. It holds no option today, and a later release can add
+/// one without breaking a caller, who writes `CheckOptions::default()`.
 #[derive(Debug, Clone, Copy, Default)]
-pub struct CheckOptions {
-    /// Whether a scaffold is checked: it has no anchors until they are
-    /// written, so no anchor finding is reported.
-    pub scaffold: bool,
-}
+#[non_exhaustive]
+pub struct CheckOptions {}
 // sokf:end check-against
 
 /// A heading matched to a declared section.
@@ -67,6 +65,33 @@ pub(crate) enum Broken {
     /// a quote, which no unit holds. No repair rewrites such a block, so no
     /// repair sets the record aside.
     Block(RangeInclusive<usize>),
+}
+
+/// A text that a rule took with no finding on it, which the check of a
+/// complete example records for the findings that show the example of the
+/// rule (`TL_151`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Took {
+    /// The line that the text starts on, which puts the records in the
+    /// order of the document.
+    pub line: usize,
+    /// The line that the text ends on: the last line of a wrapped
+    /// paragraph.
+    pub end_line: usize,
+    /// The rule that took the text.
+    pub by: TookBy,
+    /// The text as the example writes it, each run of whitespace one space.
+    pub text: String,
+}
+
+/// The rule that took a text that a `Took` records.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TookBy {
+    /// A unit rule or a line rule, by its `Unit::index`.
+    Unit(usize),
+    /// The block whose `source-pattern` the target of an image or a region
+    /// matched, by its `Block::index`.
+    Target(usize),
 }
 
 /// Where in a schema the rule being checked sits. The reader a finding
@@ -177,6 +202,12 @@ pub(crate) struct Checker<'a> {
     pub lines_block: Option<usize>,
     /// Whether the host asks for each unit a unit rule accepts.
     pub records_accepted: bool,
+    /// Whether the check records each text that a rule takes with no
+    /// finding on it, as the check of a complete example does.
+    pub records_taken: bool,
+    /// Each text that a rule took with no finding on it, where
+    /// `records_taken` asks for them.
+    pub taken: Vec<Took>,
     /// Each unit that breaks its rule, whose anchors the anchor check
     /// leaves alone.
     pub broken: Vec<Broken>,
@@ -203,6 +234,39 @@ pub(crate) struct Checker<'a> {
     /// How many groups the walk is inside: the repairs that a repetition
     /// holds back wait for the outermost group to end.
     pub group_depth: usize,
+}
+
+impl<'a> Checker<'a> {
+    /// The example that a finding on a text that fails `rule` shows: the
+    /// text that the rule took in the complete example at the document's
+    /// states, else in the first example that has one, else the first
+    /// example of the format that the rule binds, and none where none of
+    /// them has one.
+    // sokf-implements: TL_150
+    // sokf-implements: MD-4_AC-23
+    pub fn example_of(&self, rule: &UnitRule) -> Option<&'a str> {
+        let schema = self.schema;
+        schema
+            .taken
+            .units
+            .at(&rule.index, self.states)
+            .filter(|e| !e.is_empty())
+            .or_else(|| {
+                rule.format_in(schema.formats_of(rule))
+                    .map(tramlines_core::grammar::Format::first_example)
+            })
+            .filter(|e| !e.is_empty())
+    }
+
+    /// The example that a finding on a target that fails the
+    /// `source-pattern` of `block` shows: the target that the block took in
+    /// the complete example at the document's states, else in the first
+    /// example that has one.
+    // sokf-implements: TL_150
+    // sokf-implements: MD-4_AC-23
+    pub fn target_example(&self, block: &Rule) -> Option<&'a str> {
+        self.schema.taken.targets.at(&block.index, self.states)
+    }
 }
 
 impl Checker<'_> {
@@ -369,6 +433,36 @@ impl Checker<'_> {
         });
     }
 
+    /// Record that `rule` took `unit` with no finding on it, where the check
+    /// records the texts of a complete example: the unit as written, with
+    /// its label, each run of whitespace one space.
+    // sokf-implements: TL_151
+    pub fn took(&mut self, rule: &UnitRule, unit: &Unit) {
+        // An empty text shows a writer nothing, and would hide a later one.
+        if self.records_taken && !unit.text.trim().is_empty() {
+            self.taken.push(Took {
+                line: unit.line,
+                end_line: unit.end_line.max(unit.line),
+                by: TookBy::Unit(rule.index),
+                text: squash(&unit.text),
+            });
+        }
+    }
+
+    /// Record that the target `text` on `line` matched the `source-pattern`
+    /// of `block`, where the check records the texts of a complete example.
+    // sokf-implements: TL_151
+    pub fn took_target(&mut self, block: &Rule, line: usize, text: &str) {
+        if self.records_taken && !text.trim().is_empty() {
+            self.taken.push(Took {
+                line,
+                end_line: line,
+                by: TookBy::Target(block.index),
+                text: squash(text),
+            });
+        }
+    }
+
     /// Record that `unit` breaks its rule: the check of its rule reported
     /// it, or the check reported that no rule or position took it. The
     /// anchor check sets the record aside where a repair rewrites the unit.
@@ -468,6 +562,21 @@ pub fn check_against(
     locator: Locator,
 ) -> CheckOutput {
     // sokf:end check-against
+    check_taking(doc, schema, states, host, options, locator, false).0
+}
+
+/// As `check_against`, with each text that a rule took with no finding on
+/// it, in the order of the document, where `record` asks for them, as the
+/// check of a complete example does.
+pub(crate) fn check_taking(
+    doc: DocView<'_>,
+    schema: &Schema,
+    states: &States,
+    host: &dyn Host,
+    options: CheckOptions,
+    locator: Locator,
+    record: bool,
+) -> (CheckOutput, Vec<Took>) {
     let possible = possible(states, &schema.core.lifecycle);
     // sokf-implements: MD-4_AC-12
     let sections: Vec<&Section> = schema
@@ -495,6 +604,8 @@ pub fn check_against(
         trying: false,
         lines_block: None,
         records_accepted: host.records_accepted(),
+        records_taken: record,
+        taken: Vec::new(),
         broken: Vec::new(),
         labels: label::words_of(schema, host),
         links: doc
@@ -517,6 +628,7 @@ pub fn check_against(
     // which capture of a key comes first.
     c.out.captures.sort_by_key(|cap| cap.line);
     c.out.accepted.sort_by_key(|a| a.line);
+    c.taken.sort_by_key(|t| t.line);
     keys::check(&mut c);
     anchors::check(&mut c);
     limits::check(&mut c);
@@ -527,7 +639,17 @@ pub fn check_against(
     // sokf-implements: MD-5_AC-12
     c.host
         .check(&c.doc, c.states, c.options, &c.locator, &mut c.out);
-    c.out
+    // A check after the rule's own, such as of a pairing or of the host,
+    // can still report on a text that the rule took, which is then no
+    // model either.
+    // sokf-implements: TL_151
+    let findings = &c.out.findings;
+    c.taken.retain(|t| {
+        !findings
+            .iter()
+            .any(|f| f.line.is_some_and(|l| (t.line..=t.end_line).contains(&l)))
+    });
+    (c.out, c.taken)
 }
 
 /// The states that a document in `states` could be in: its own, with every

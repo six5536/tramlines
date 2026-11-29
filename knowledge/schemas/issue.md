@@ -5,8 +5,7 @@ title: Issue schema
 description: "An issue is a feature, a bug, a chore, or an epic, containing the work description, the plan for doing it, and (when completed) its outcome."
 ---
 
-<!-- prettier-ignore -->
-````yaml
+```yaml
 line-limit: 0
 labels: [human, agent]
 
@@ -19,9 +18,8 @@ guidance: >
   issue is history, not the authority. The stories, the contracts, the designs, and the code
   are the authority, and none of them cites an issue. A closed issue that predates a section
   that the schema now requires holds `Not recorded:` and the reasons in that section, as an
-  item where the section is a list. Each part that states intent, such as the need, a
-  criterion, a question, or a decision, carries a label that says whether the developer
-  said it or an agent proposed it.
+  item where the section is a list. Each decision, and the `Planned:` line that approves the
+  plan, carries a label that says whether the developer or an agent took it.
 
 root: /knowledge/issues
 
@@ -67,7 +65,7 @@ frontmatter:
   id:
     template: "issue-${:seq}-${kind}-${:slug}"
   title:
-    template: '${:action} ${}'
+    template: "${:action} ${}"
     guidance: >
       The title describes the work in a few words. It begins with a verb from the type
       `action` of the issue schema, followed by what the verb acts on. When no verb fits the
@@ -88,7 +86,7 @@ frontmatter:
       list. A closed issue can keep the priority that it had.
     example: medium
   description:
-    example: 'When a message with the attribute `explain=yes` matches no rule set, the error names the pattern that failed.'
+    example: "When a message with the attribute `explain=yes` matches no rule set, the error names the pattern that failed."
 
 links:
   - rel: depends-on
@@ -109,32 +107,32 @@ links:
     guidance: A part-of link points to the epic whose need this issue helps to meet. An epic is part of no other issue.
 
 types:
-  decision-id: 'D-[1-9][0-9]*'
-  question-id: 'Q-[1-9][0-9]*'
+  decision-id: "D-[1-9][0-9]*"
+  question-id: "Q-[1-9][0-9]*"
   action: [Add, Allow, Change, Fix, Make, Move, Remove, Rename, Replace, Report, Split, Tighten]
 
 formats:
   criterion-link:
     pattern: '^\[[ x]\] \[[A-Z]+(?:_[A-Z]+)*(?:-[0-9]+)?(?:_AC-[0-9]+|_P-[0-9]+|_[0-9]+)?\]\[sokf:[^\]]+\](?:(?:, and |, | and | to )\[[A-Z]+(?:_[A-Z]+)*(?:-[0-9]+)?(?:_AC-[0-9]+|_P-[0-9]+|_[0-9]+)?\]\[sokf:[^\]]+\])*$'
-    example: '[x] [PLUMB-1_AC-5][sokf:contract-plumbing#plumb-1_ac-5]'
+    example: "[x] [PLUMB-1_AC-5][sokf:contract-plumbing#plumb-1_ac-5]"
   criterion-link-or-permalink:
     pattern: '^\[[ x]\] \[[A-Z]+(?:_[A-Z]+)*(?:-[0-9]+)?(?:_AC-[0-9]+|_P-[0-9]+|_[0-9]+)?\](?:\[sokf:[^\]]+\]|\(https://[^/)\s]+(?:/[^/)\s]+)*/[0-9a-f]{40}/[^)\s]+\))(?:(?:, and |, | and | to )\[[A-Z]+(?:_[A-Z]+)*(?:-[0-9]+)?(?:_AC-[0-9]+|_P-[0-9]+|_[0-9]+)?\](?:\[sokf:[^\]]+\]|\(https://[^/)\s]+(?:/[^/)\s]+)*/[0-9a-f]{40}/[^)\s]+\)))*$'
-    example: '[x] [PLUMB-1_AC-5][sokf:contract-plumbing#plumb-1_ac-5]'
+    example: "[x] [PLUMB-1_AC-5][sokf:contract-plumbing#plumb-1_ac-5]"
   ears-criterion:
     pattern: '^\[[ x]\] (?:(?:WHEN|WHILE|WHERE) [^,]+, |IF .+, THEN )?[Tt]he .+ SHALL .+\.$'
-    example: '[ ] WHEN a message matches no rule set, the file server SHALL fail the write to `send` with an error that begins with `no matching plumb rule`.'
+    example: "[ ] WHEN a message matches no rule set, the file server SHALL fail the write to `send` with an error that begins with `no matching plumb rule`."
   finding-fixed:
-    template: '${} (fixed)'
-    example: 'The matcher read each rule set twice. (fixed)'
+    template: "${} (fixed)"
+    example: "The matcher read each rule set twice. (fixed)"
   finding-left:
-    template: '${} (left: ${})'
-    example: 'The loop in `matchruleset` could return early. (left: the function is 12 lines long)'
+    template: "${} (left: ${})"
+    example: "The loop in `matchruleset` could return early. (left: the function is 12 lines long)"
   finding-moved:
-    template: '${} (moved: [${}][sokf:${:ref}])'
-    example: 'The file server copies the error for each message. (moved: [issue-013][sokf:issue-013-chore-error-copies])'
+    template: "${} (moved: [${}][sokf:${:ref}])"
+    example: "The file server copies the error for each message. (moved: [issue-013][sokf:issue-013-chore-error-copies])"
   review-rounds:
-    template: 'Rounds: ${:int}'
-    example: 'Rounds: 2'
+    template: "Rounds: ${:int}"
+    example: "Rounds: 2"
 
 sections:
   - heading: { from: title }
@@ -152,106 +150,105 @@ sections:
           needs the work, such as named groups or projects. Those sections, such as Problem,
           Impact, or Motivation, hold the detail of the need, and the Plan's decisions hold
           each constraint.
-        label: required
-        example: '[agent] A user who writes plumbing rules needs to know which pattern stopped a message from matching, so that the user can correct the rule set rather than guess.'
+        example: "A user who writes plumbing rules needs to know which pattern stopped a message from matching, so that the user can correct the rule set rather than guess."
       - kind: bullet-list
         only: { state: [open], kind: [feature] }
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Problem](#problem)'
-            - '[Proposed solution](#proposed-solution)'
-            - '[Alternatives considered](#alternatives-considered)'
-            - '[Acceptance criteria](#acceptance-criteria)'
-            - '[Out of scope](#out-of-scope)'
-            - '[Plan](#plan)'
+            - "[Problem](#problem)"
+            - "[Proposed solution](#proposed-solution)"
+            - "[Alternatives considered](#alternatives-considered)"
+            - "[Acceptance criteria](#acceptance-criteria)"
+            - "[Out of scope](#out-of-scope)"
+            - "[Plan](#plan)"
       - kind: bullet-list
         only: { state: [open], kind: [bug] }
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Steps to reproduce](#steps-to-reproduce)'
-            - '[Expected behaviour](#expected-behaviour)'
-            - '[Actual behaviour](#actual-behaviour)'
-            - '[Impact](#impact)'
-            - '[Family](#family)'
-            - '[Acceptance criteria](#acceptance-criteria)'
-            - '[Out of scope](#out-of-scope)'
-            - '[Plan](#plan)'
+            - "[Steps to reproduce](#steps-to-reproduce)"
+            - "[Expected behaviour](#expected-behaviour)"
+            - "[Actual behaviour](#actual-behaviour)"
+            - "[Impact](#impact)"
+            - "[Family](#family)"
+            - "[Acceptance criteria](#acceptance-criteria)"
+            - "[Out of scope](#out-of-scope)"
+            - "[Plan](#plan)"
       - kind: bullet-list
         only: { state: [open], kind: [chore] }
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Motivation](#motivation)'
-            - '[Drawbacks](#drawbacks)'
-            - '[Acceptance criteria](#acceptance-criteria)'
-            - '[Out of scope](#out-of-scope)'
-            - '[Plan](#plan)'
+            - "[Motivation](#motivation)"
+            - "[Drawbacks](#drawbacks)"
+            - "[Acceptance criteria](#acceptance-criteria)"
+            - "[Out of scope](#out-of-scope)"
+            - "[Plan](#plan)"
       - kind: bullet-list
         only: { state: [open], kind: [epic] }
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Problem](#problem)'
-            - '[Proposed solution](#proposed-solution)'
-            - '[Issues](#issues)'
-            - '[Out of scope](#out-of-scope)'
-            - '[Plan](#plan)'
+            - "[Problem](#problem)"
+            - "[Proposed solution](#proposed-solution)"
+            - "[Issues](#issues)"
+            - "[Out of scope](#out-of-scope)"
+            - "[Plan](#plan)"
       - kind: bullet-list
         only: { state: [closed], kind: [feature] }
         optional: true
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Problem](#problem)'
-            - '[Proposed solution](#proposed-solution)'
-            - '[Acceptance criteria](#acceptance-criteria)'
-            - '[Out of scope](#out-of-scope)'
-            - '[Plan](#plan)'
-            - '[Review](#review)'
-            - '[Outcome](#outcome)'
+            - "[Problem](#problem)"
+            - "[Proposed solution](#proposed-solution)"
+            - "[Acceptance criteria](#acceptance-criteria)"
+            - "[Out of scope](#out-of-scope)"
+            - "[Plan](#plan)"
+            - "[Review](#review)"
+            - "[Outcome](#outcome)"
       - kind: bullet-list
         only: { state: [closed], kind: [bug] }
         optional: true
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Steps to reproduce](#steps-to-reproduce)'
-            - '[Expected behaviour](#expected-behaviour)'
-            - '[Actual behaviour](#actual-behaviour)'
-            - '[Impact](#impact)'
-            - '[Family](#family)'
-            - '[Acceptance criteria](#acceptance-criteria)'
-            - '[Out of scope](#out-of-scope)'
-            - '[Plan](#plan)'
-            - '[Review](#review)'
-            - '[Outcome](#outcome)'
+            - "[Steps to reproduce](#steps-to-reproduce)"
+            - "[Expected behaviour](#expected-behaviour)"
+            - "[Actual behaviour](#actual-behaviour)"
+            - "[Impact](#impact)"
+            - "[Family](#family)"
+            - "[Acceptance criteria](#acceptance-criteria)"
+            - "[Out of scope](#out-of-scope)"
+            - "[Plan](#plan)"
+            - "[Review](#review)"
+            - "[Outcome](#outcome)"
       - kind: bullet-list
         only: { state: [closed], kind: [chore] }
         optional: true
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Motivation](#motivation)'
-            - '[Drawbacks](#drawbacks)'
-            - '[Acceptance criteria](#acceptance-criteria)'
-            - '[Out of scope](#out-of-scope)'
-            - '[Plan](#plan)'
-            - '[Review](#review)'
-            - '[Outcome](#outcome)'
+            - "[Motivation](#motivation)"
+            - "[Drawbacks](#drawbacks)"
+            - "[Acceptance criteria](#acceptance-criteria)"
+            - "[Out of scope](#out-of-scope)"
+            - "[Plan](#plan)"
+            - "[Review](#review)"
+            - "[Outcome](#outcome)"
       - kind: bullet-list
         only: { state: [closed], kind: [epic] }
         optional: true
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Problem](#problem)'
-            - '[Proposed solution](#proposed-solution)'
-            - '[Issues](#issues)'
-            - '[Out of scope](#out-of-scope)'
-            - '[Plan](#plan)'
-            - '[Outcome](#outcome)'
+            - "[Problem](#problem)"
+            - "[Proposed solution](#proposed-solution)"
+            - "[Issues](#issues)"
+            - "[Out of scope](#out-of-scope)"
+            - "[Plan](#plan)"
+            - "[Outcome](#outcome)"
 
   # The issue: a feature or an epic.
   - heading: Problem
@@ -269,25 +266,22 @@ sections:
     blocks:
       - kind: prose
         only: { state: [open], plan: [unplanned] }
-        label: required
-        example: '[agent] A user who writes a rule set can''t tell why a message doesn''t match it. When a message matches no rule set, the write to `send` fails with the same error, `no matching plumb rule`, whichever pattern failed. The code of [`matchruleset`][sokf:design-plumber#plmb-1] and of the file server causes this:'
+        example: "A user who writes a rule set can't tell why a message doesn't match it. When a message matches no rule set, the write to `send` fails with the same error, `no matching plumb rule`, whichever pattern failed. The code of [`matchruleset`][sokf:design-plumber#plmb-1] and of the file server causes this:"
       - kind: prose
         only: [{ plan: [planned] }, { state: [closed] }]
-        label: required
         rules:
           - pattern: '\[ST-[1-9][0-9]*\]\[sokf:[^\]]*#st-[1-9][0-9]*\]'
             min: 1
-            example: '[agent] A user who writes a rule set can''t tell why a message doesn''t match it, which [ST-4][sokf:stories-plumbing#st-4] needs. When a message matches no rule set, the write to `send` fails with the same error, `no matching plumb rule`, whichever pattern failed. The code of [`matchruleset`][sokf:design-plumber#plmb-1] and of the file server causes this:'
-          - pattern: '.'
+            example: "A user who writes a rule set can't tell why a message doesn't match it, which [ST-4][sokf:stories-plumbing#st-4] needs. When a message matches no rule set, the write to `send` fails with the same error, `no matching plumb rule`, whichever pattern failed. The code of [`matchruleset`][sokf:design-plumber#plmb-1] and of the file server causes this:"
+          - pattern: "."
             min: 0
-            example: '[agent] The file server reads the result of `matchruleset` only for its port.'
+            example: "The file server reads the result of `matchruleset` only for its port."
       - kind: bullet-list
         optional: true
         guidance: Each item states one finding, where the section has more than one.
-        label: required
         example:
-          - '[agent] `matchruleset` stops at the first pattern that fails, returns nil, and discards the pattern.'
-          - '[agent] The file server turns every nil result into the same error.'
+          - "`matchruleset` stops at the first pattern that fails, returns nil, and discards the pattern."
+          - "The file server turns every nil result into the same error."
   - heading: Proposed solution
     level: 2
     optional: { plan: [unplanned] }
@@ -295,8 +289,7 @@ sections:
     guidance: This section describes the change as the user sees it. The plan describes how the change is built.
     blocks:
       - kind: prose
-        label: required
-        example: '[agent] When a message with the attribute `explain=yes` matches no rule set, the `plumb` command prints an error. The error names the failed pattern of the last rule set, such as `arg isfile $0`.'
+        example: "When a message with the attribute `explain=yes` matches no rule set, the `plumb` command prints an error. The error names the failed pattern of the last rule set, such as `arg isfile $0`."
 
   # The issue: a bug.
   - heading: Steps to reproduce
@@ -309,11 +302,11 @@ sections:
     blocks:
       - kind: prose
         optional: true
-        example: 'Every step runs on a terminal where the plumber and the editor `acme` are running.'
+        example: "Every step runs on a terminal where the plumber and the editor `acme` are running."
       - kind: numbered-list
         example:
           - 'Use a rule set that matches a file name with the pattern `data matches ''[a-zA-Z0-9_\-./]+''` and sends it to the editor with `plumb to edit`.'
-          - 'Run `plumb -a click=5 mem.c`, which sends the text `mem.c` with the click position at its end.'
+          - "Run `plumb -a click=5 mem.c`, which sends the text `mem.c` with the click position at its end."
   - heading: Expected behaviour
     level: 2
     only: { kind: [bug] }
@@ -323,8 +316,7 @@ sections:
       and this section links it.
     blocks:
       - kind: prose
-        label: required
-        example: '[agent] The editor receives `mem.c`, because the click position lies at the end of the matched text, as [PLUMB-1_AC-4][sokf:contract-plumbing#plumb-1_ac-4] says.'
+        example: "The editor receives `mem.c`, because the click position lies at the end of the matched text, as [PLUMB-1_AC-4][sokf:contract-plumbing#plumb-1_ac-4] says."
   - heading: Actual behaviour
     level: 2
     only: { kind: [bug] }
@@ -335,7 +327,7 @@ sections:
       cause.
     blocks:
       - kind: prose
-        example: 'The write to `send` fails with `no matching plumb rule`. The editor receives nothing.'
+        example: "The write to `send` fails with `no matching plumb rule`. The editor receives nothing."
       - kind: code
         optional: true
         lang: any
@@ -350,8 +342,8 @@ sections:
     blocks:
       - kind: bullet-list
         example:
-          - 'Plan 9 from Bell Labs, fourth edition'
-          - 'A 386 terminal'
+          - "Plan 9 from Bell Labs, fourth edition"
+          - "A 386 terminal"
   - heading: Impact
     level: 2
     optional: { plan: [unplanned] }
@@ -364,13 +356,13 @@ sections:
       sentence or an item of its own, and no sentence lists several consequences.
     blocks:
       - kind: prose
-        example: 'Every click after the last character of the data meets the bug. The user then has to click inside the name instead. A review of `match.c` found the bug before any user reported it.'
+        example: "Every click after the last character of the data meets the bug. The user then has to click inside the name instead. A review of `match.c` found the bug before any user reported it."
       - kind: bullet-list
         optional: true
         guidance: Each item states one consequence of the bug.
         example:
-          - 'A click after `mem.c:27` in a compiler''s error message opens nothing in the editor.'
-          - 'A click after the name of an image file in a mail message shows no image.'
+          - "A click after `mem.c:27` in a compiler's error message opens nothing in the editor."
+          - "A click after the name of an image file in a mail message shows no image."
   - heading: Family
     level: 2
     optional: { plan: [unplanned] }
@@ -383,12 +375,12 @@ sections:
       as a line ending of Windows is a family from its first instance.
     blocks:
       - kind: prose
-        example: 'The cause can recur wherever the plumber looks for text past the end of the data, because each such place needs a case of its own for the end:'
+        example: "The cause can recur wherever the plumber looks for text past the end of the data, because each such place needs a case of its own for the end:"
       - kind: bullet-list
         optional: true
         guidance: Each item names one place or bug that shares the cause, with what happens there.
         example:
-          - 'The rules reader parses the last rule set of a write only when the text ends with a blank line, so the write reports no error in that rule set.'
+          - "The rules reader parses the last rule set of a write only when the text ends with a blank line, so the write reports no error in that rule set."
 
   # The issue: a chore.
   - heading: Motivation
@@ -402,15 +394,13 @@ sections:
       costs. The section links the story or the issue that the work serves.
     blocks:
       - kind: prose
-        label: required
-        example: '[agent] A new verb needs an entry in the list of verbs in `plumber.h`, a name in the parser in `rules.c`, and a case in `match.c`. Nothing checks that the three agree, so a verb that one of them lacks fails only when a message uses it.'
+        example: "A new verb needs an entry in the list of verbs in `plumber.h`, a name in the parser in `rules.c`, and a case in `match.c`. Nothing checks that the three agree, so a verb that one of them lacks fails only when a message uses it."
       - kind: bullet-list
         optional: true
         guidance: Each item states one finding, when there is more than one.
-        label: required
         example:
-          - '[agent] The parser in `rules.c` turns the name of a verb into its number.'
-          - '[agent] The matcher in `match.c` handles each verb in a case of its own.'
+          - "The parser in `rules.c` turns the name of a verb into its number."
+          - "The matcher in `match.c` handles each verb in a case of its own."
 
   # Every kind of issue; a chore must have it.
   - heading: Drawbacks
@@ -425,30 +415,31 @@ sections:
       - kind: bullet-list
         only: { state: [open] }
         guidance: >
-          Each item states one cost, and its reasons, each reason a sentence of its own. Its
-          label says whether the developer named the cost or an agent found it.
-        label: required
+          Each item states one cost, and its reasons, each reason a sentence of its own.
         example:
-          - '[agent] A check of the verbs costs one table and a test of 40 lines.'
-          - '[agent] A verb added later needs a row in the table as well, so a developer who forgets the row gets a failing test, not a wrong match.'
+          - "A check of the verbs costs one table and a test of 40 lines."
+          - "A verb added later needs a row in the table as well, so a developer who forgets the row gets a failing test, not a wrong match."
       - kind: bullet-list
         only: { state: [closed] }
         guidance: >
           In a closed issue, the costs are as in an open one. An issue that closed before its
           costs were recorded in a section of their own holds the one item `Not recorded:` and
           the reasons instead. Each reason is one sentence, and the item can give several.
-        label: required
         rules:
           - pattern: '^Not recorded: .+\.$'
             rule-id: not-recorded
             min: 0
-            max: { hard: 1, when-at-limit: "Give each further reason as a sentence of its own in the one `Not recorded:` item. Never join several reasons into one sentence to stay within the count." }
-            example: '[agent] Not recorded: the issue closed before its costs were recorded in a section of their own.'
-          - pattern: '.'
+            max:
+              {
+                hard: 1,
+                when-at-limit: "Give each further reason as a sentence of its own in the one `Not recorded:` item. Never join several reasons into one sentence to stay within the count.",
+              }
+            example: "Not recorded: the issue closed before its costs were recorded in a section of their own."
+          - pattern: "."
             min: 0
             example:
-              - '[agent] A check of the verbs costs one table and a test of 40 lines.'
-              - '[agent] A verb added later needs a row in the table as well, so a developer who forgets the row gets a failing test, not a wrong match.'
+              - "A check of the verbs costs one table and a test of 40 lines."
+              - "A verb added later needs a row in the table as well, so a developer who forgets the row gets a failing test, not a wrong match."
 
   # Every kind of issue.
   - heading: Alternatives considered
@@ -463,8 +454,8 @@ sections:
     blocks:
       - kind: bullet-list
         example:
-          - 'A log of every match in a file: the user has to find the log and read it after each failure.'
-          - 'A command that tests one message against one rule set: it reports nothing about the other rule sets.'
+          - "A log of every match in a file: the user has to find the log and read it after each failure."
+          - "A command that tests one message against one rule set: it reports nothing about the other rule sets."
 
   # An epic.
   - heading: Issues
@@ -481,22 +472,20 @@ sections:
     blocks:
       - kind: numbered-list
         optional: true
-        label: required
         each:
-          template: '[${}][sokf:${:ref}]: ${}.'
+          template: "[${}][sokf:${:ref}]: ${}."
           to-type: Issue
           example:
-            - '[agent] [Report the failed pattern][sokf:issue-041-feature-report-failed-pattern]: the matcher records the pattern that stops a match, and `plumb` prints it.'
-            - '[agent] [Report the failed pattern in acme][sokf:issue-042-feature-acme-failed-pattern]: the editor shows the error in its window.'
+            - "[Report the failed pattern][sokf:issue-041-feature-report-failed-pattern]: the matcher records the pattern that stops a match, and `plumb` prints it."
+            - "[Report the failed pattern in acme][sokf:issue-042-feature-acme-failed-pattern]: the editor shows the error in its window."
       - kind: prose
         optional: true
         guidance: >
           The prose says why the order matters, where the reason isn't obvious. Each reason
           has a sentence of its own, and the reasons for a phase are in the subsection of that
           phase.
-        label: required
-        example: '[agent] The editor shows only what the file server reports, so the report in `plumb` comes first.'
-  - heading: { template: '${}', example: The first release of the plumber }
+        example: "The editor shows only what the file server reports, so the report in `plumb` comes first."
+  - heading: { template: "${}", example: The first release of the plumber }
     level: 3
     optional: true
     repeat: true
@@ -507,19 +496,17 @@ sections:
       comes where it does, where the reason isn't obvious.
     blocks:
       - kind: numbered-list
-        label: required
         each:
-          template: '[${}][sokf:${:ref}]: ${}.'
+          template: "[${}][sokf:${:ref}]: ${}."
           to-type: Issue
           example:
-            - '[agent] [Report the failed pattern][sokf:issue-041-feature-report-failed-pattern]: the matcher records the pattern that stops a match, and `plumb` prints it.'
+            - "[Report the failed pattern][sokf:issue-041-feature-report-failed-pattern]: the matcher records the pattern that stops a match, and `plumb` prints it."
       - kind: prose
         optional: true
         guidance: >
           The prose says why the phase comes where it does, where the reason isn't obvious.
           Each reason has a sentence of its own.
-        label: required
-        example: '[agent] The editor shows only what the file server reports, so the report in `plumb` comes first.'
+        example: "The editor shows only what the file server reports, so the report in `plumb` comes first."
 
   - heading: Acceptance criteria
     level: 2
@@ -540,37 +527,35 @@ sections:
           lasting rule moves into the document that holds the rule, and its item keeps its EARS
           sentence and adds a link to that document. A criterion that only describes the result
           of the work stays as it is. An item is ticked when it's true.
-        label: required
         rules:
           - format: criterion-link
             min: 0
             example:
-              - '[x] [agent] [PLUMB-1_AC-5][sokf:contract-plumbing#plumb-1_ac-5]'
-              - '[ ] [agent] [PLUMB-1_AC-6][sokf:contract-plumbing#plumb-1_ac-6] and [PLUMB-1_AC-7][sokf:contract-plumbing#plumb-1_ac-7]'
+              - "[x] [PLUMB-1_AC-5][sokf:contract-plumbing#plumb-1_ac-5]"
+              - "[ ] [PLUMB-1_AC-6][sokf:contract-plumbing#plumb-1_ac-6] and [PLUMB-1_AC-7][sokf:contract-plumbing#plumb-1_ac-7]"
           - format: ears-criterion
             min: 0
             example:
-              - '[ ] [agent] WHEN a message with the attribute `explain=yes` matches no rule set, the `plumb` command SHALL print the failed pattern of the last rule set.'
-              - '[ ] [agent] WHEN a message matches no rule set, the file server SHALL fail the write to `send` with an error that begins with `no matching plumb rule`.'
-              - '[ ] [agent] The file server SHALL keep each message that no rule set matches out of every port.'
+              - "[ ] WHEN a message with the attribute `explain=yes` matches no rule set, the `plumb` command SHALL print the failed pattern of the last rule set."
+              - "[ ] WHEN a message matches no rule set, the file server SHALL fail the write to `send` with an error that begins with `no matching plumb rule`."
+              - "[ ] The file server SHALL keep each message that no rule set matches out of every port."
       - kind: bullet-list
         only: { state: [closed] }
         guidance: >
           In a closed issue, an item that isn't ticked ends with `(not done:` and the reason.
           A criterion can leave the contract after the issue closes. The item then links the
           criterion by a permalink to the last commit that holds it.
-        label: required
         rules:
           - select-pattern: '^\[ \]'
             pattern: '\(not done: .+\)$'
             min: 0
-            example: '[ ] [agent] [PLUMB-1_AC-6][sokf:contract-plumbing#plumb-1_ac-6] (not done: an error string of 9P, the Plan 9 file protocol, holds at most 128 bytes)'
+            example: "[ ] [PLUMB-1_AC-6][sokf:contract-plumbing#plumb-1_ac-6] (not done: an error string of 9P, the Plan 9 file protocol, holds at most 128 bytes)"
           - format: criterion-link-or-permalink
             min: 0
-            example: '[x] [agent] [PLUMB-1_AC-5][sokf:contract-plumbing#plumb-1_ac-5]'
+            example: "[x] [PLUMB-1_AC-5][sokf:contract-plumbing#plumb-1_ac-5]"
           - format: ears-criterion
             min: 0
-            example: '[x] [agent] WHEN a message matches no rule set, the file server SHALL fail the write to `send` with an error that begins with `no matching plumb rule`.'
+            example: "[x] WHEN a message matches no rule set, the file server SHALL fail the write to `send` with an error that begins with `no matching plumb rule`."
 
   - heading: Out of scope
     level: 2
@@ -580,10 +565,9 @@ sections:
       the issue that covers it, where there is one.
     blocks:
       - kind: bullet-list
-        label: required
         example:
-          - '[agent] A report on a message that matches the wrong rule set, because no pattern fails in that case.'
-          - '[agent] A change to the editor `acme`, because the error string reaches it unchanged through `libplumb`.'
+          - "A report on a message that matches the wrong rule set, because no pattern fails in that case."
+          - "A change to the editor `acme`, because the error string reaches it unchanged through `libplumb`."
 
   # The plan.
   - heading: Plan
@@ -612,8 +596,7 @@ sections:
         guidance: >
           The prose states the plan in outline. The Approach subsection holds the detail,
           and in a planned issue the Steps subsection holds the order of the work.
-        label: required
-        example: '[agent] The plan changes the matcher and the file server and adds the test `nomatch.rc`. The matcher records the failed pattern, and the file server puts it in the error of a message with the attribute `explain=yes`.'
+        example: "The plan changes the matcher and the file server and adds the test `nomatch.rc`. The matcher records the failed pattern, and the file server puts it in the error of a message with the attribute `explain=yes`."
   - heading: Open questions
     level: 3
     optional: true
@@ -632,12 +615,11 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          template: '${id:question-id} ${}? Recommended: ${}.'
+          template: "${id:question-id} ${}? Recommended: ${}."
           key: id
-          label: required
           example:
-            - 'Q-1 [agent] Does the error name a pattern from every rule set, or only from the last one? Recommended: only the last one, because an error string of 9P, the Plan 9 file protocol, holds at most 128 bytes. The developer most wants to discuss this question.'
-            - 'Q-2 [agent] Does a message ask for the report with an attribute, or does every error carry it? Recommended: an attribute, `explain=yes`, because a program that reads the error expects `no matching plumb rule` alone.'
+            - "Q-1 Does the error name a pattern from every rule set, or only from the last one? Recommended: only the last one, because an error string of 9P, the Plan 9 file protocol, holds at most 128 bytes. The developer most wants to discuss this question."
+            - "Q-2 Does a message ask for the report with an attribute, or does every error carry it? Recommended: an attribute, `explain=yes`, because a program that reads the error expects `no matching plumb rule` alone."
   - heading: Approach
     level: 3
     optional: { plan: [unplanned] }
@@ -650,8 +632,7 @@ sections:
         guidance: >
           The prose states the root cause of a bug, where it's known, then the approach. It
           links the design that records the decisions.
-        label: required
-        example: '[agent] The file server appends the failed pattern and the port of its rule set to the error, as in `no matching plumb rule: arg isfile $0 failed in the rule set for edit`. The [plumber''s design][sokf:design-plumber] records the decisions:'
+        example: "The file server appends the failed pattern and the port of its rule set to the error, as in `no matching plumb rule: arg isfile $0 failed in the rule set for edit`. The [plumber's design][sokf:design-plumber] records the decisions:"
       - kind: bullet-list
         guidance: >
           Each decision has a key (D-1, D-2, and so on), because a later issue cites a decision
@@ -672,7 +653,7 @@ sections:
           under it.
         only: { state: [open] }
         each:
-          template: '${id:decision-id} ${}, because ${}.'
+          template: "${id:decision-id} ${}, because ${}."
           key: id
           label: required
           blocks:
@@ -683,23 +664,22 @@ sections:
                 finding that supports it, in a sentence of its own. A consequence that makes
                 something worse is a cost, and Drawbacks states it instead, citing the
                 decision.
-              label: required
               example:
-                - '[agent] Every caller of `matchruleset` other than the file server passes nil and is unchanged.'
-                - '[agent] The error of a message that matches no rule set names the last rule set''s port, which the user can open.'
+                - "Every caller of `matchruleset` other than the file server passes nil and is unchanged."
+                - "The error of a message that matches no rule set names the last rule set's port, which the user can open."
           example:
-            - 'D-1 [human] `matchruleset` returns the number of the failed pattern through a new argument, because a nil result then means the same as before to every other caller.'
-            - 'D-2 [human] The error fits in one error string of 9P, because the plumber reports every error as the error string of a 9P request.'
-            - 'D-3 [agent] The error names the failed pattern of the last rule set only, because D-2 limits the error to the 128 bytes of a 9P error string.'
+            - "D-1 [human] `matchruleset` returns the number of the failed pattern through a new argument, because a nil result then means the same as before to every other caller."
+            - "D-2 [human] The error fits in one error string of 9P, because the plumber reports every error as the error string of a 9P request."
+            - "D-3 [agent] The error names the failed pattern of the last rule set only, because D-2 limits the error to the 128 bytes of a 9P error string."
       - kind: bullet-list
         only: { state: [closed] }
         guidance: >
           In a closed issue, the decisions are as in an open one. A closed issue whose plan
           recorded no decision holds the one item `Not recorded:` and the reasons instead.
           Each reason is one sentence, and the item can give several.
-        label: required
         rules:
-          - template: '${id:decision-id} ${}, because ${}.'
+          - template: "${id:decision-id} ${}, because ${}."
+            label: required
             key: id
             min: 0
             blocks:
@@ -710,16 +690,19 @@ sections:
                   finding that supports it, in a sentence of its own. A consequence that makes
                   something worse is a cost, and Drawbacks states it instead, citing the
                   decision.
-                label: required
                 example:
-                  - '[agent] Every caller of `matchruleset` other than the file server passes nil and is unchanged.'
-                  - '[agent] The error of a message that matches no rule set names the last rule set''s port, which the user can open.'
-            example: 'D-1 [human] `matchruleset` returns the number of the failed pattern through a new argument, because a nil result then means the same as before to every other caller.'
+                  - "Every caller of `matchruleset` other than the file server passes nil and is unchanged."
+                  - "The error of a message that matches no rule set names the last rule set's port, which the user can open."
+            example: "D-1 [human] `matchruleset` returns the number of the failed pattern through a new argument, because a nil result then means the same as before to every other caller."
           - pattern: '^Not recorded: .+\.$'
             rule-id: not-recorded
             min: 0
-            max: { hard: 1, when-at-limit: "Give each further reason as a sentence of its own in the one `Not recorded:` item. Never join several reasons into one sentence to stay within the count." }
-            example: '[agent] Not recorded: the feature closed before its decisions were recorded.'
+            max:
+              {
+                hard: 1,
+                when-at-limit: "Give each further reason as a sentence of its own in the one `Not recorded:` item. Never join several reasons into one sentence to stay within the count.",
+              }
+            example: "Not recorded: the feature closed before its decisions were recorded."
   - heading: Files
     level: 3
     only: { kind: [feature, bug, chore], plan: [planned] }
@@ -733,9 +716,9 @@ sections:
     blocks:
       - kind: bullet-list
         example:
-          - '[`/sys/src/cmd/plumb/match.c`](/sys/src/cmd/plumb/match.c): `matchruleset` records the number of the pattern that failed.'
-          - '[`/sys/src/cmd/plumb/fsys.c`](/sys/src/cmd/plumb/fsys.c): the file server adds the failed patterns to the error of a message with the attribute `explain=yes`.'
-          - '[`/sys/src/cmd/plumb/test/nomatch.rc`](/sys/src/cmd/plumb/test/nomatch.rc): a test that sends a message with no matching rule set and reads the error.'
+          - "[`/sys/src/cmd/plumb/match.c`](/sys/src/cmd/plumb/match.c): `matchruleset` records the number of the pattern that failed."
+          - "[`/sys/src/cmd/plumb/fsys.c`](/sys/src/cmd/plumb/fsys.c): the file server adds the failed patterns to the error of a message with the attribute `explain=yes`."
+          - "[`/sys/src/cmd/plumb/test/nomatch.rc`](/sys/src/cmd/plumb/test/nomatch.rc): a test that sends a message with no matching rule set and reads the error."
   - heading: Steps
     level: 3
     only: { kind: [feature, bug, chore], plan: [planned] }
@@ -747,9 +730,9 @@ sections:
     blocks:
       - kind: numbered-list
         example:
-          - 'Add the new argument to `matchruleset`, and pass nil from every caller, so that the plumber still builds and behaves as before.'
-          - 'Record the failed pattern in `matchruleset`.'
-          - 'In the file server, add the failed patterns to the error of a message with the attribute `explain=yes`.'
+          - "Add the new argument to `matchruleset`, and pass nil from every caller, so that the plumber still builds and behaves as before."
+          - "Record the failed pattern in `matchruleset`."
+          - "In the file server, add the failed patterns to the error of a message with the attribute `explain=yes`."
   - heading: Verification
     level: 3
     only: { kind: [feature, bug, chore], plan: [planned] }
@@ -761,7 +744,7 @@ sections:
     blocks:
       - kind: bullet-list
         example:
-          - 'Plumb the name of a file that doesn''t exist, such as `nosuch.c`, with the attribute `explain=yes`, and check that the error names the pattern `arg isfile $0`. The test `nomatch.rc` checks the same thing.'
+          - "Plumb the name of a file that doesn't exist, such as `nosuch.c`, with the attribute `explain=yes`, and check that the error names the pattern `arg isfile $0`. The test `nomatch.rc` checks the same thing."
   - heading: Certification
     level: 3
     only: { plan: [planned] }
@@ -779,35 +762,35 @@ sections:
     blocks:
       - kind: prose
         each:
-          text: 'I have read the following code and documents:'
+          text: "I have read the following code and documents:"
       - kind: bullet-list
         guidance: Each item links a file or a document that was read, a colon, and what it showed.
         each:
           pattern: '\]\(|\]\[sokf:'
           example:
-            - '[`/sys/src/cmd/plumb/match.c`](/sys/src/cmd/plumb/match.c): `matchruleset` returns nil at the first pattern that fails, and no caller sees which.'
-            - '[The plumber''s design][sokf:design-plumber#plmb-1]: a rule set''s patterns are tried in order, and the first failure ends the match.'
+            - "[`/sys/src/cmd/plumb/match.c`](/sys/src/cmd/plumb/match.c): `matchruleset` returns nil at the first pattern that fails, and no caller sees which."
+            - "[The plumber's design][sokf:design-plumber#plmb-1]: a rule set's patterns are tried in order, and the first failure ends the match."
       - kind: prose
         each:
-          text: 'I certify that the issue is relevant, because:'
+          text: "I certify that the issue is relevant, because:"
       - kind: bullet-list
         guidance: Each item gives one reason, with a link where it rests on one.
         example:
-          - 'Every failed match reports the same error, so a user who writes a rule set can only guess which pattern failed, as [ST-4][sokf:stories-plumbing#st-4] says.'
+          - "Every failed match reports the same error, so a user who writes a rule set can only guess which pattern failed, as [ST-4][sokf:stories-plumbing#st-4] says."
       - kind: prose
         each:
-          text: 'I certify that the solution follows widely adopted conventions and patterns rather than inventing new ones, because:'
+          text: "I certify that the solution follows widely adopted conventions and patterns rather than inventing new ones, because:"
       - kind: bullet-list
         guidance: Each item links where a convention or a pattern that the solution follows is widely adopted, a colon, and how the solution follows it.
         each:
           pattern: '\]\(|\]\[sokf:'
           example:
-            - '[`errstr(2)`](/sys/man/2/errstr): the error adds the failed pattern after a colon, which is how a Plan 9 program adds a detail to an error string.'
+            - "[`errstr(2)`](/sys/man/2/errstr): the error adds the failed pattern after a colon, which is how a Plan 9 program adds a detail to an error string."
       - kind: prose
         label: required
         each:
-          template: 'Planned: ${}.'
-          example: '[human] Planned: the developer approved the plan.'
+          template: "Planned: ${}."
+          example: "[human] Planned: the developer approved the plan."
 
   # The reviews.
   - heading: Review
@@ -820,10 +803,14 @@ sections:
     blocks:
       - kind: prose
         optional: true
-        max: { hard: 1, when-at-limit: "Give each further reason as a sentence of its own in the one `Not reviewed:` line. Never join several reasons into one sentence to stay within the count." }
+        max:
+          {
+            hard: 1,
+            when-at-limit: "Give each further reason as a sentence of its own in the one `Not reviewed:` line. Never join several reasons into one sentence to stay within the count.",
+          }
         each:
-          template: 'Not reviewed: ${}.'
-          example: 'Not reviewed: dropped, because the plumber''s next release removes the rule sets.'
+          template: "Not reviewed: ${}."
+          example: "Not reviewed: dropped, because the plumber's next release removes the rule sets."
   - heading: Double-check
     level: 3
     optional: true
@@ -839,20 +826,20 @@ sections:
         max: { hard: 1, when-at-limit: "Put each finding in the list that follows it." }
         each:
           format: review-rounds
-          example: 'Rounds: 3'
+          example: "Rounds: 3"
       - kind: bullet-list
         optional: true
         rules:
           - format: finding-fixed
             min: 0
-            example: 'The file server dropped the failed pattern of a rule set with one rule. (fixed)'
+            example: "The file server dropped the failed pattern of a rule set with one rule. (fixed)"
           - format: finding-left
             min: 0
-            example: 'The name `failpat` could be `failedpattern`. (left: both names say what the variable holds)'
+            example: "The name `failpat` could be `failedpattern`. (left: both names say what the variable holds)"
           - format: finding-moved
             min: 0
             to-type: Issue
-            example: 'The error names no pattern of an earlier rule set. (moved: [issue-012][sokf:issue-012-feature-earlier-rule-sets])'
+            example: "The error names no pattern of an earlier rule set. (moved: [issue-012][sokf:issue-012-feature-earlier-rule-sets])"
   - heading: Code review
     level: 3
     optional: true
@@ -865,20 +852,20 @@ sections:
         max: { hard: 1, when-at-limit: "Put each finding in the list that follows it." }
         each:
           format: review-rounds
-          example: 'Rounds: 2'
+          example: "Rounds: 2"
       - kind: bullet-list
         optional: true
         rules:
           - format: finding-fixed
             min: 0
-            example: 'The matcher read each rule set twice. (fixed)'
+            example: "The matcher read each rule set twice. (fixed)"
           - format: finding-left
             min: 0
-            example: 'The loop in `matchruleset` could return early. (left: the function is 12 lines long)'
+            example: "The loop in `matchruleset` could return early. (left: the function is 12 lines long)"
           - format: finding-moved
             min: 0
             to-type: Issue
-            example: 'The file server copies the error for each message. (moved: [issue-013][sokf:issue-013-chore-error-copies])'
+            example: "The file server copies the error for each message. (moved: [issue-013][sokf:issue-013-chore-error-copies])"
 
   - heading: Outcome
     level: 2
@@ -895,8 +882,18 @@ sections:
     blocks:
       - kind: prose
         each:
-          prohibited-patterns: [{pattern: '\b20[0-9]{2}-[0-9]{2}-[0-9]{2}\b', message: 'The text contains no date, because git records when the work happened.'}, {pattern: '^Step [0-9]+:', message: 'An item begins with no step number, because the outcome describes the result, not the steps.'}]
-        example: 'With the attribute `explain=yes`, the `plumb` command prints the pattern that failed in the last rule set, as [PLUMB-1_AC-5][sokf:contract-plumbing#plumb-1_ac-5] says. The [plumber''s design][sokf:design-plumber#plmb-1] describes the new argument of `matchruleset`.'
+          prohibited-patterns:
+            [
+              {
+                pattern: '\b20[0-9]{2}-[0-9]{2}-[0-9]{2}\b',
+                message: "The text contains no date, because git records when the work happened.",
+              },
+              {
+                pattern: "^Step [0-9]+:",
+                message: "An item begins with no step number, because the outcome describes the result, not the steps.",
+              },
+            ]
+        example: "With the attribute `explain=yes`, the `plumb` command prints the pattern that failed in the last rule set, as [PLUMB-1_AC-5][sokf:contract-plumbing#plumb-1_ac-5] says. The [plumber's design][sokf:design-plumber#plmb-1] describes the new argument of `matchruleset`."
 
   - heading: Differs from the plan
     level: 3
@@ -908,6 +905,16 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          prohibited-patterns: [{pattern: '\b20[0-9]{2}-[0-9]{2}-[0-9]{2}\b', message: 'The text contains no date, because git records when the work happened.'}, {pattern: '^Step [0-9]+:', message: 'An item begins with no step number, because the outcome describes the result, not the steps.'}]
-        example: 'The error names the failed pattern of the last rule set only, because an error string of 9P, the Plan 9 file protocol, holds at most 128 bytes.'
-````
+          prohibited-patterns:
+            [
+              {
+                pattern: '\b20[0-9]{2}-[0-9]{2}-[0-9]{2}\b',
+                message: "The text contains no date, because git records when the work happened.",
+              },
+              {
+                pattern: "^Step [0-9]+:",
+                message: "An item begins with no step number, because the outcome describes the result, not the steps.",
+              },
+            ]
+        example: "The error names the failed pattern of the last rule set only, because an error string of 9P, the Plan 9 file protocol, holds at most 128 bytes."
+```

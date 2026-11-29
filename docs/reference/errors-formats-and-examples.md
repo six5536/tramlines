@@ -1,7 +1,7 @@
 ---
 type: ErrorReference
 id: errors-formats-and-examples
-title: 'Errors: formats'
+title: "Errors: formats"
 description: The errors that tramlines reports for the line formats of a schema, and how to fix each one.
 order: 20
 ---
@@ -38,7 +38,7 @@ Define the format or the type in full, without `patch`, in the program's own for
 ```yaml
 registry:
   task:
-    template: 'TODO ${}'
+    template: "TODO ${}"
     example: TODO buy milk
 ```
 
@@ -47,7 +47,7 @@ registry:
 ```yaml
 registry:
   task:
-    template: 'TODO ${}'
+    template: "TODO ${}"
     example: TODO buy milk
 ```
 
@@ -64,7 +64,7 @@ Define the format in the program's own formats file, and the program reports no 
 ```yaml
 registry:
   task:
-    template: 'TODO ${}'
+    template: "TODO ${}"
     example: TODO buy milk
 ```
 
@@ -75,7 +75,7 @@ A format with one shape declares no `example` ([TL_40][sokf:tramlines:tramlines-
 ### Message
 
 ```text
-<file>:<line>: error[TL_40]: format `<name>`: a format with one shape carries an `example`
+<file>:<line>: error[TL_40]: format `<name>`: a format with one shape has no `example`
 ```
 
 ### Cause
@@ -96,7 +96,7 @@ This schema defines a format `task` with no example:
 line-limit: 0
 formats:
   task:
-    template: 'TODO ${}'
+    template: "TODO ${}"
 sections:
   - heading: Tasks
     level: 1
@@ -111,7 +111,7 @@ sections:
 
 ```console
 $ tramlines validate --schema tasks.yaml tasks.md
-tasks.yaml:4: error[TL_40]: format `task`: a format with one shape carries an `example`
+tasks.yaml:4: error[TL_40]: format `task`: a format with one shape has no `example`
 1 error, 0 warnings
 [exit 1]
 ```
@@ -124,12 +124,18 @@ Add an example of the format:
 line-limit: 0
 formats:
   task:
-    template: 'TODO ${}'
+    template: "TODO ${}"
     example: TODO buy milk
 sections:
   - heading: Tasks
     level: 1
     blocks: []
+```
+
+**`tasks.example.md`**
+
+```markdown
+# Tasks
 ```
 
 ```console
@@ -144,7 +150,7 @@ A format with `variants` declares an `example` of its own ([TL_110][sokf:tramlin
 ### Message
 
 ```text
-<file>:<line>: error[TL_110]: format `<name>`: a format with `variants` has no `example` of its own: each variant's example speaks for its shape
+<file>:<line>: error[TL_110]: format `<name>`: `example` on a format with `variants`
 ```
 
 ### Cause
@@ -168,10 +174,10 @@ formats:
     example: TODO buy milk
     variants:
       open:
-        template: 'TODO ${}'
+        template: "TODO ${}"
         example: TODO buy milk
       done:
-        template: 'DONE ${}'
+        template: "DONE ${}"
         example: DONE buy bread
 sections:
   - heading: Tasks
@@ -187,7 +193,7 @@ sections:
 
 ```console
 $ tramlines validate --schema tasks.yaml tasks.md
-tasks.yaml:4: error[TL_110]: format `task`: a format with `variants` has no `example` of its own: each variant's example speaks for its shape
+tasks.yaml:4: error[TL_110]: format `task`: `example` on a format with `variants`
 1 error, 0 warnings
 [exit 1]
 ```
@@ -202,10 +208,10 @@ formats:
   task:
     variants:
       open:
-        template: 'TODO ${}'
+        template: "TODO ${}"
         example: TODO buy milk
       done:
-        template: 'DONE ${}'
+        template: "DONE ${}"
         example: DONE buy bread
 sections:
   - heading: Tasks
@@ -275,7 +281,7 @@ Write the whole format:
 line-limit: 0
 formats:
   task:
-    template: 'TODO ${}'
+    template: "TODO ${}"
     example: TODO buy bread
 sections:
   - heading: Tasks
@@ -346,7 +352,7 @@ Define the format:
 line-limit: 0
 formats:
   task:
-    template: 'TODO ${}'
+    template: "TODO ${}"
     example: TODO buy milk
 sections:
   - heading: Tasks
@@ -355,6 +361,14 @@ sections:
       - kind: bullet-list
         each:
           format: task
+```
+
+**`tasks.example.md`**
+
+```markdown
+# Tasks
+
+- TODO buy milk
 ```
 
 ```console
@@ -369,8 +383,8 @@ The example of one variant of a format also matches another variant of the same 
 ### Message
 
 ```text
-<file>:<line>: error[TL_43]: the example of variant `<variant>` of format `<name>` also matches variant `<other>`: each variant's example matches its own variant only
-<file>:<line>: error[TL_43]: the example of variant `<variant>` of format `<name>` (<layer>) also matches variant `<other>`: each variant's example matches its own variant only
+<file>:<line>: error[TL_43]: the example of variant `<variant>` of format `<name>` also matches variant `<other>`
+<file>:<line>: error[TL_43]: the example of variant `<variant>` of format `<name>` (<layer>) also matches variant `<other>`
 ```
 
 ### Cause
@@ -393,10 +407,10 @@ formats:
   task:
     variants:
       open:
-        template: 'TODO ${}'
+        template: "TODO ${}"
         example: TODO buy milk
       any:
-        template: '${}'
+        template: "${}"
         example: buy bread
 sections:
   - heading: Tasks
@@ -417,7 +431,7 @@ sections:
 
 ```console
 $ tramlines validate --schema tasks.yaml tasks.md
-tasks.yaml:6: error[TL_43]: the example of variant `open` of format `task` also matches variant `any`: each variant's example matches its own variant only
+tasks.yaml:6: error[TL_43]: the example of variant `open` of format `task` also matches variant `any`
 1 error, 0 warnings
 [exit 1]
 ```
@@ -432,10 +446,10 @@ formats:
   task:
     variants:
       open:
-        template: 'TODO ${}'
+        template: "TODO ${}"
         example: TODO buy milk
       done:
-        template: 'DONE ${}'
+        template: "DONE ${}"
         example: DONE buy bread
 sections:
   - heading: Tasks
@@ -458,7 +472,7 @@ A line matches the shape of its rule but lacks the key that the rule or its form
 ### Message
 
 ```text
-<file>:<line>: error[TL_44]: `<text>` carries no key: `<key>` captures nothing; a <unit> of this kind reads `<example>` (schema <id>, <place of the rule>)
+<file>:<line>: error[TL_44]: `<text>` carries no key: `<key>` captures nothing[; a <unit> of this kind reads `<example>`] (schema <id>, <place of the rule>)
 <file>:<line>: error[TL_44]: `<text>` carries no key: the format `<name>` captures `<key>` (schema <id>, <place of the rule>)
 ```
 
@@ -486,7 +500,14 @@ sections:
         each:
           pattern: '^(?:(?<id>T-\d+): )?.+$'
           key: id
-          example: 'T-1: buy milk'
+```
+
+**`tasks.example.md`**
+
+```markdown
+# Tasks
+
+- <a id="t-1"></a>T-1: buy milk
 ```
 
 This item has no key:

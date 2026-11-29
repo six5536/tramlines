@@ -11,7 +11,7 @@ pub(super) fn check(c: &mut Checker<'_>) {
     let schema = c.schema;
     let dialect = c.host.dialect();
     // A marker line is one the author deletes, with a blank line that sets
-    // it apart, so neither counts: a scaffold is held to the length of what
+    // it apart, so neither counts: a document is held to the length of what
     // it leaves behind. The blank line is the one after the marker, or the
     // one before it where the marker ends the file. An `only` marker sits
     // directly before the part it gates, which keeps the blank line above.
@@ -49,7 +49,7 @@ pub(super) fn check(c: &mut Checker<'_>) {
                 None,
                 "TL_21",
                 format!(
-                    "the document has {lines} lines; the limit is {}; split it",
+                    "the document has {lines} lines; the limit is {}",
                     schema.core.line_limit
                 ),
             );
@@ -58,9 +58,9 @@ pub(super) fn check(c: &mut Checker<'_>) {
     let body_line = c.doc.body_line;
     for (i, line) in all.iter().enumerate() {
         let file_line = i + 1;
-        // A guidance line is the scaffold's note to its writer, not text of
-        // the document, and it can quote the text that a ban refuses.
-        // sokf-implements: TLMD_196
+        // A guidance line left from the scaffold of an earlier version is a
+        // marker, which the check of the markers reports, and no text of the
+        // document that a ban reads.
         if file_line < body_line
             || c.doc.body.in_code(file_line)
             || c.doc.segments.is_generated(file_line)

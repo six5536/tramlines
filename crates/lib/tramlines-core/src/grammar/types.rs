@@ -140,10 +140,7 @@ impl TypeRegistry {
                     name.line,
                     Problem::new(
                         "TL_29",
-                        format!(
-                            "type `{}` is built in and reserved; name the type otherwise",
-                            name.value
-                        ),
+                        format!("type `{}` is built in and reserved", name.value),
                     ),
                 ));
                 continue;
@@ -230,7 +227,7 @@ fn check_type_regex(re: &str) -> Result<(), (&'static str, String)> {
         return Err((
             "TL_109",
             format!(
-                "{re} holds a capture group; write `(?:…)`, since a template names its own groups",
+                "{re} holds a capture group; write `(?:…)`",
                 re = text::code(re)
             ),
         ));
@@ -238,10 +235,7 @@ fn check_type_regex(re: &str) -> Result<(), (&'static str, String)> {
     if has_anchor(re) {
         return Err((
             "TL_109",
-            format!(
-                "{re} holds an anchor; a template matches the whole line itself",
-                re = text::code(re)
-            ),
+            format!("{re} holds an anchor", re = text::code(re)),
         ));
     }
     Ok(())

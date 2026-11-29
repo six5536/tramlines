@@ -5,9 +5,8 @@ title: Recipe schema
 description: A recipe explains how to do one task on the project and when to do it, with one section for each step, in order.
 ---
 
-<!-- prettier-ignore -->
 ````yaml
-line-limit: 800
+line-limit: 0
 root: /knowledge/recipes
 
 guidance: >
@@ -28,19 +27,19 @@ sections:
       This section says which task the recipe is for, and when a reader uses the recipe.
     blocks:
       - kind: prose
-        example: 'This recipe explains how to add a rule set that sends a PostScript file to the image viewer, and how to test the rule set while the plumber runs. A developer uses it when the plumber has to route a new kind of message.'
+        example: "This recipe explains how to add a rule set that sends a PostScript file to the image viewer, and how to test the rule set while the plumber runs. A developer uses it when the plumber has to route a new kind of message."
       - kind: bullet-list
         guidance: >
           The contents list has one item for each level-2 section, in order. Each item links
           to the heading of its section.
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Write the rule set](#write-the-rule-set)'
-            - '[Load the rules](#load-the-rules)'
-            - '[Test the rule set](#test-the-rule-set)'
-            - '[Restore the old rules](#restore-the-old-rules)'
-  - heading: { template: '${}', example: Write the rule set }
+            - "[Write the rule set](#write-the-rule-set)"
+            - "[Load the rules](#load-the-rules)"
+            - "[Test the rule set](#test-the-rule-set)"
+            - "[Restore the old rules](#restore-the-old-rules)"
+  - heading: { template: "${}", example: Write the rule set }
     level: 2
     rule-id: step
     repeat: true
@@ -86,7 +85,7 @@ sections:
     blocks:
       - kind: prose
         repeat: true
-        example: 'The rule set goes in `lib/plumbing` in the home directory, before the rule set that sends text files to the editor. The plumber uses the first rule set whose patterns all succeed, so a later rule set never receives a PostScript file:'
+        example: "The rule set goes in `lib/plumbing` in the home directory, before the rule set that sends text files to the editor. The plumber uses the first rule set whose patterns all succeed, so a later rule set never receives a PostScript file:"
       - kind: code
         lang: any
         optional: true
@@ -102,15 +101,15 @@ sections:
         optional: true
         repeat: true
         example:
-          - '**`type is text`**: the rule set accepts only a message whose data is text.'
-          - '**`arg isfile $0`**: the rule set accepts the name only when the file exists.'
-          - '**`plumb client page -wi`**: the plumber starts the image viewer when no program has opened the `image` port.'
+          - "**`type is text`**: the rule set accepts only a message whose data is text."
+          - "**`arg isfile $0`**: the rule set accepts the name only when the file exists."
+          - "**`plumb client page -wi`**: the plumber starts the image viewer when no program has opened the `image` port."
       - kind: numbered-list
         optional: true
         repeat: true
         example:
-          - 'The developer adds the rule set to `lib/plumbing` and loads the rules:'
-          - 'After the test, the developer removes the rule set from `lib/plumbing` and loads the rules again:'
+          - "The developer adds the rule set to `lib/plumbing` and loads the rules:"
+          - "After the test, the developer removes the rule set from `lib/plumbing` and loads the rules again:"
         each:
           blocks:
             - kind: code
@@ -126,14 +125,14 @@ sections:
         example-columns: [Data, Port, Program]
         each:
           example:
-            - '`plumb.ps` | `image` | `page`'
-            - '`mem.c` | `edit` | `acme`'
+            - "`plumb.ps` | `image` | `page`"
+            - "`mem.c` | `edit` | `acme`"
       - kind: blockquote
         optional: true
         repeat: true
-        example: 'Add a rule set to `lib/plumbing` that sends a PostScript file to the image viewer, before the rule set that sends text files to the editor.'
+        example: "Add a rule set to `lib/plumbing` that sends a PostScript file to the image viewer, before the rule set that sends text files to the editor."
 
-  - heading: { template: '${}', example: Write the rule for PostScript files }
+  - heading: { template: "${}", example: Write the rule for PostScript files }
     level: 3
     parent: step
     optional: true
@@ -145,7 +144,7 @@ sections:
     blocks:
       - kind: prose
         repeat: true
-        example: 'The rule for PostScript files matches a file name that ends in `.ps` or `.eps`:'
+        example: "The rule for PostScript files matches a file name that ends in `.ps` or `.eps`:"
       - kind: code
         lang: any
         optional: true
@@ -156,15 +155,15 @@ sections:
         optional: true
         repeat: true
         example:
-          - '**`$0`**: the whole text that the pattern matched, such as `plumb.ps`.'
-          - '**`$1`**: the text of the first group, such as `plumb`.'
-          - '**`$2`**: the text of the second group, such as `ps`.'
+          - "**`$0`**: the whole text that the pattern matched, such as `plumb.ps`."
+          - "**`$1`**: the text of the first group, such as `plumb`."
+          - "**`$2`**: the text of the second group, such as `ps`."
       - kind: numbered-list
         optional: true
         repeat: true
         example:
-          - 'Before the change, the developer reads the rules in use:'
-          - 'After the rules load, the developer reads them again, and sees the new rule before the rule set for text files:'
+          - "Before the change, the developer reads the rules in use:"
+          - "After the rules load, the developer reads them again, and sees the new rule before the rule set for text files:"
         each:
           blocks:
             - kind: code
@@ -180,12 +179,11 @@ sections:
         example-columns: [Data, Matches]
         each:
           example:
-            - '`plumb.ps` | Yes'
-            - '`plumb.eps` | Yes'
-            - '`plumb.pdf` | No'
+            - "`plumb.ps` | Yes"
+            - "`plumb.eps` | Yes"
+            - "`plumb.pdf` | No"
       - kind: blockquote
         optional: true
         repeat: true
-        example: 'Write a rule that matches a file name that ends in `.ps` or `.eps`.'
-
+        example: "Write a rule that matches a file name that ends in `.ps` or `.eps`."
 ````

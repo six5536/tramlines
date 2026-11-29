@@ -1,10 +1,1 @@
-[
-  ".claude/skills/",
-  "/archive/",
-  "/plans/",
-  "/crates/",
-  "/docs/",
-  "/knowledge/",
-  "/schemas/",
-  "/scripts/ci-times.mjs"
-]
+["/crates/app/tramlines/tests/fixtures/", "/schemas/", "/scripts/ci-times.mjs"]

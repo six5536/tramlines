@@ -8,7 +8,7 @@ order: 50
 
 # Ban text in a document
 
-When some text must never appear, list a regular expression for it under `prohibited-patterns`, with a message that states the rule. Such text might be a `TODO` left in a finished document, or a vague word in a changelog. Each line that matches the expression then fails, and its error quotes the matched text and gives the message. The scaffold of a new document shows the message too, so that its writer reads the rule before writing.
+When some text must never appear, list a regular expression for it under `prohibited-patterns`, with a message that states the rule. Such text might be a `TODO` left in a finished document, or a vague word in a changelog. Each line that matches the expression then fails, and its error quotes the matched text and gives the message. The error is the only place that shows the message, so where a writer needs the rule before writing, say so in the schema's guidance too.
 
 You can set the key at three levels. A ban on the schema applies to every line of the body. A ban on a rule applies to the text of each unit that the rule checks. A ban on a format applies to every line bound to the format.
 
@@ -33,14 +33,15 @@ You can set the key at three levels. A ban on the schema applies to every line o
 line-limit: 0
 prohibited-patterns:
   - pattern: '\bTODO\b'
-    message: 'A finished changelog contains no TODO.'
+    message: "A finished changelog contains no TODO."
 types:
   change: [Added, Changed, Fixed, Removed]
 formats:
   change:
-    template: '${:change}: ${}'
-    example: 'Fixed: the parser reads a tab as four spaces.'
-    prohibited-patterns: [{pattern: '\.\.\.', message: 'A change ends with a full stop, not with an ellipsis.'}]
+    template: "${:change}: ${}"
+    example: "Fixed: the parser reads a tab as four spaces."
+    prohibited-patterns:
+      [{ pattern: '\.\.\.', message: "A change ends with a full stop, not with an ellipsis." }]
 sections:
   - heading: Changelog
     level: 1
@@ -48,12 +49,29 @@ sections:
       - kind: bullet-list
         each:
           format: change
-          prohibited-patterns: [{pattern: '(?i)\bvarious\b', message: 'An item names its change rather than calling it various.'}]
+          prohibited-patterns:
+            [
+              {
+                pattern: '(?i)\bvarious\b',
+                message: "An item names its change rather than calling it various.",
+              },
+            ]
       - kind: code
         lang: text
         optional: true
-        example: tramlines validate --schema list.yaml groceries.md
 ```
+
+**`changelog.example.md`**
+
+````markdown
+# Changelog
+
+- Fixed: the parser reads a tab as four spaces.
+
+```text
+tramlines validate --schema list.yaml groceries.md
+```
+````
 
 4. Check a document. No ban matches a word inside a code span, and no ban on the schema applies inside a fenced block, so text that you quote as code passes:
 
@@ -80,7 +98,7 @@ changelog.md:5: error[TL_75]: `...` is refused: A change ends with a full stop, 
 [exit 1]
 ```
 
-Each finding quotes the span that the pattern matched, and gives the message of the ban, not its pattern. When the ban is on a rule or a format, the finding also shows the example of that rule or format, so that you see a line that passes. The scaffold of the schema writes the message of each ban after the guidance of the part that the ban governs. It writes the message of a ban on the schema in its opening line.
+Each finding quotes the span that the pattern matched, and gives the message of the ban, not its pattern. When the ban is on a rule, the finding also quotes a line that the rule accepted in a complete example beside the schema, and when it is on a format, the example of the format, so that you see a line that passes. The guide of a new document gives the message of each ban with the part that the ban governs, so that a writer reads every rule before writing.
 
 A ban reads each code span as a run of backticks of the same length, so it matches no word inside the code, but a ban on code itself still works. For example, the pattern `` ^` `` on the rule of a paragraph refuses a paragraph that begins with code.
 

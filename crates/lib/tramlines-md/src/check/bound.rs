@@ -10,7 +10,7 @@ use std::{
 use super::{At, Checker, Repair, blocks, label::Read, quoted};
 use crate::{
     Finding, Severity,
-    grammar::{Block as Rule, Shape, Text, Unit as UnitRule, squash, task_box},
+    grammar::{self, Block as Rule, Shape, Text, Unit as UnitRule, squash, task_box},
     markdown::{self, Block, BlockKind, Unit},
     text,
 };
@@ -505,6 +505,70 @@ pub(super) fn report_values(c: &mut Checker<'_>) {
             f.severity = Severity::Warning;
         }
     }
+}
+
+/// Why a paragraph or an item of `block` that `rule` binds to a frontmatter
+/// value refuses the value, where `line` writes the unit with the value as
+/// its text, in `dialect`: the reason of a ban of the rule that matches the
+/// text, and the reason of inline HTML that the block doesn't accept, each
+/// with whether it is an error, read as the check of a document reads the
+/// unit, which reports them on the value (`TLMD_312`). `example` is the text
+/// that a failure of the ban shows.
+// sokf-implements: TLMD_324
+pub(crate) fn refused_value(
+    block: &Rule,
+    rule: &UnitRule,
+    line: &str,
+    dialect: &markdown::Dialect,
+    example: Option<&str>,
+) -> Refused {
+    let segments = markdown::segments(line, 1, dialect);
+    let body = markdown::parse(line, 1, &segments, dialect);
+    let mut refused = Refused::default();
+    let Some(parsed) = body.blocks.first() else {
+        return refused;
+    };
+    let Some(unit) = parsed.units.first() else {
+        return refused;
+    };
+    if !rule.prohibited_patterns.is_empty() {
+        let read = Read::unlabelled(unit);
+        let masked = markdown::mask_code(
+            &read.squashed.text,
+            &blocks::code_of(&body, unit, &read.squashed),
+        );
+        refused.ban = read
+            .quoting(|q| {
+                grammar::refused_quoting(
+                    &read.squashed.text,
+                    &masked,
+                    &rule.prohibited_patterns,
+                    blocks::unit_of(block.kind),
+                    example,
+                    q,
+                )
+            })
+            .map(|why| (why, rule.common.severity == Severity::Error));
+    }
+    if !block.inline_html && !parsed.html_lines.is_empty() {
+        refused.html = Some((
+            "inline HTML is not accepted here".to_string(),
+            block.common.severity == Severity::Error,
+        ));
+    }
+    refused
+}
+
+/// The reasons for which a unit refuses the value that it is bound to, each
+/// with whether it is an error: a ban of the unit's rule, which the check
+/// reports as it reads the unit, and inline HTML that the unit's block
+/// doesn't accept, which it reports after the block's units.
+#[derive(Debug, Default)]
+pub(crate) struct Refused {
+    /// The reason of the ban that the text matches.
+    pub ban: Option<(String, bool)>,
+    /// The reason of the inline HTML.
+    pub html: Option<(String, bool)>,
 }
 
 /// Add `b`'s fault `why` to `faults`, one for each key, an error where any

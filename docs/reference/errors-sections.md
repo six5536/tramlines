@@ -1,14 +1,14 @@
 ---
 type: ErrorReference
 id: errors-sections
-title: 'Errors: headings and sections'
+title: "Errors: headings and sections"
 description: The errors that tramlines reports for the headings of a document and the sections they open, and how to fix each one.
 order: 40
 ---
 
 # Errors: headings and sections
 
-These errors concern the headings of a document and the sections that the schema declares for those headings. Section 4 of the Markdown specification defines these errors. [Errors: sections inside sections][sokf:errors-nested-sections] lists the errors for a section inside a parent section. [Errors: keys and repairs][sokf:errors-keys-and-repairs] lists the headings that a repair rewrites.
+These errors concern the headings of a document and the sections that the schema declares for those headings. Section 4 of the Markdown specification defines these errors. [Errors: sections inside sections][sokf:errors-nested-sections] lists the errors for a section inside a parent section. [Errors: keys and repairs][sokf:errors-keys-and-repairs] lists the headings that a repair rewrites. [Errors: lines and pairings][sokf:errors-lines-and-pairings] lists the error for two sections that pair with one key.
 
 ## TLMD_18
 
@@ -44,6 +44,14 @@ sections:
   - heading: Steps
     level: 2
     blocks: []
+```
+
+**`recipe.example.md`**
+
+```markdown
+# Recipe
+
+## Steps
 ```
 
 This document lacks a `Steps` heading:
@@ -89,7 +97,7 @@ The heading of a section that doesn't repeat occurs more than once in the docume
 
 ### Cause
 
-The schema declares the section without `repeat: true`, and the document contains its heading more than once. For a section that declares `parent`, `repeat` applies within each occurrence of the parent: the second message names the parent heading that contains the section more than once. A repeated heading stands after the sections that follow its first occurrence. The command reports it with this error, not as out of place ([TLMD_22](#tlmd_22)). The body of a repeated heading can capture a key that the first body captured. The command reports that key with this error too, not as captured twice ([TLMD_29](#tlmd_29)).
+The schema declares the section without `repeat: true`, and the document contains its heading more than once. For a section that declares `parent`, `repeat` applies within each occurrence of the parent: the second message names the parent heading that contains the section more than once. A repeated heading stands after the sections that follow its first occurrence. The command reports it with this error, not as out of place ([TLMD_22](#tlmd_22)). The body of a repeated heading can capture a key that the first body captured. The command reports that key with this error too, not as captured twice ([TLMD_29][sokf:errors-lines-and-pairings#tlmd_29]).
 
 ### Fix
 
@@ -105,7 +113,7 @@ In this schema, each step has one `Check`:
 line-limit: 0
 sections-ordered: false
 sections:
-  - heading: { template: "Step ${:int}", example: Step 1 }
+  - heading: { template: "Step ${:int}" }
     level: 1
     repeat: true
     rule-id: step
@@ -114,6 +122,14 @@ sections:
     level: 2
     parent: step
     blocks: []
+```
+
+**`guide.example.md`**
+
+```markdown
+# Step 1
+
+## Check
 ```
 
 This document contains two `Check` headings under `Step 1`:
@@ -369,7 +385,7 @@ A section appears before another section that the schema lists earlier ([TLMD_22
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_22]: heading `<heading>` is out of place; the sections are in the order the schema lists them (schema <id>, <place of the rule>)
+<file>:<line>: error[TLMD_22]: heading `<heading>` is out of place (schema <id>, <place of the rule>)
 ```
 
 ### Cause
@@ -409,7 +425,7 @@ This document puts `Steps` first:
 
 ```console
 $ tramlines validate --schema recipe.yaml recipe.md
-recipe.md:3: error[TLMD_22]: heading `# Recipe` is out of place; the sections are in the order the schema lists them (schema recipe, section "Recipe")
+recipe.md:3: error[TLMD_22]: heading `# Recipe` is out of place (schema recipe, section "Recipe")
 1 error, 0 warnings
 [exit 1]
 ```
@@ -635,93 +651,6 @@ $ tramlines validate --schema recipe.yaml recipe.md
 0 errors, 0 warnings
 ```
 
-## TLMD_29
-
-Two sections, or two units, paired with one rule share a key ([TLMD_29][sokf:tramlines:tramlines-md-spec#tlmd_29]).
-
-### Message
-
-```text
-<file>:<line>: error[TLMD_29]: key `<key>` is captured more than once; it was first captured at line <line> (schema <id>, <place of the rule>)
-```
-
-### Cause
-
-A section or a unit rule sets `for-each-key-of`, so the document must contain one section or unit for each key that the named rule captures. The document contains two with the same key, in one scope. A heading can repeat although its section doesn't declare `repeat`. If the body of the repeated heading captures a key that the first body captured, the command reports the key with the heading, as [TLMD_151](#tlmd_151).
-
-### Fix
-
-Remove the second section from the document, or merge it into the first one.
-
-### Example
-
-In this schema, a notes section follows for each part in the list:
-
-**`bike.yaml`**
-
-```yaml
-line-limit: 0
-sections:
-  - heading: Parts
-    level: 1
-    blocks:
-      - kind: bullet-list
-        rule-id: parts
-        each:
-          template: "${name:slug}"
-          key: name
-          example: wheel
-  - heading: { template: "${name:slug} notes", key: name, example: wheel notes }
-    level: 2
-    repeat: true
-    for-each-key-of: parts
-    blocks: []
-```
-
-This document contains two sections for `wheel`:
-
-**`bike.md`**
-
-```markdown
-# Parts
-
-- wheel
-- brake
-
-## <a id="wheel"></a>wheel notes
-
-## <a id="brake"></a>brake notes
-
-## wheel notes
-```
-
-```console
-$ tramlines validate --schema bike.yaml bike.md
-bike.md:10: error[TLMD_29]: key `wheel` is captured more than once; it was first captured at line 6 (schema bike, section "${name:slug} notes")
-1 error, 0 warnings
-[exit 1]
-```
-
-Remove the second section:
-
-**`bike.md`**
-
-```markdown
-# Parts
-
-- wheel
-- brake
-
-## <a id="wheel"></a>wheel notes
-
-## <a id="brake"></a>brake notes
-```
-
-```console
-$ tramlines validate --schema bike.yaml bike.md
-0 errors, 0 warnings
-```
-
 ## TLMD_38
 
 The document contains content before its first heading, and the schema declares no `preamble` ([TLMD_38][sokf:tramlines:tramlines-md-spec#tlmd_38]).
@@ -750,6 +679,12 @@ sections:
   - heading: Recipe
     level: 1
     blocks: []
+```
+
+**`recipe.example.md`**
+
+```markdown
+# Recipe
 ```
 
 This document begins with a paragraph:
@@ -785,6 +720,8 @@ $ tramlines validate --schema recipe.yaml recipe.md
 <!-- sokf:links -->
 
 [sokf:errors-keys-and-repairs]: /docs/reference/errors-keys-and-repairs.md
+[sokf:errors-lines-and-pairings]: /docs/reference/errors-lines-and-pairings.md
+[sokf:errors-lines-and-pairings#tlmd_29]: /docs/reference/errors-lines-and-pairings.md#tlmd_29
 [sokf:errors-nested-sections]: /docs/reference/errors-nested-sections.md
 [sokf:errors-nested-sections#tlmd_31]: /docs/reference/errors-nested-sections.md#tlmd_31
 [sokf:tramlines:tramlines-md-spec#tlmd_144]: /knowledge/spec/tramlines-md-spec.md#tlmd_144
@@ -796,5 +733,4 @@ $ tramlines validate --schema recipe.yaml recipe.md
 [sokf:tramlines:tramlines-md-spec#tlmd_21]: /knowledge/spec/tramlines-md-spec.md#tlmd_21
 [sokf:tramlines:tramlines-md-spec#tlmd_22]: /knowledge/spec/tramlines-md-spec.md#tlmd_22
 [sokf:tramlines:tramlines-md-spec#tlmd_26]: /knowledge/spec/tramlines-md-spec.md#tlmd_26
-[sokf:tramlines:tramlines-md-spec#tlmd_29]: /knowledge/spec/tramlines-md-spec.md#tlmd_29
 [sokf:tramlines:tramlines-md-spec#tlmd_38]: /knowledge/spec/tramlines-md-spec.md#tlmd_38

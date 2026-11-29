@@ -153,10 +153,9 @@ sections:
           a paragraph or an example separates them.
         rules:
           - format: tl-criterion
-            label: required
             unique: repository
             min: 0
-            example: 'TL_20 [human] [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
+            example: 'TL_20 [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
           - template: '`${}` - ${}'
             min: 0
             prohibited-patterns: [{pattern: '\b(SHALL|MUST|SHOULD|MAY|REQUIRED|RECOMMENDED|OPTIONAL|[Ss]hall|[Mm]ust|[Ss]hould|[Mm]ay)\b', message: 'The prose of a specification uses no requirement keyword, such as SHALL or must, because only a criterion states a requirement.'}]
@@ -190,10 +189,9 @@ sections:
           a paragraph or an example separates them.
         rules:
           - format: tl-criterion
-            label: required
             unique: repository
             min: 0
-            example: 'TL_30 [human] [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
+            example: 'TL_30 [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
           - template: '`${}` - ${}'
             min: 0
             prohibited-patterns: [{pattern: '\b(SHALL|MUST|SHOULD|MAY|REQUIRED|RECOMMENDED|OPTIONAL|[Ss]hall|[Mm]ust|[Ss]hould|[Mm]ay)\b', message: 'The prose of a specification uses no requirement keyword, such as SHALL or must, because only a criterion states a requirement.'}]
@@ -227,10 +225,9 @@ sections:
           a paragraph or an example separates them.
         rules:
           - format: tl-criterion
-            label: required
             unique: repository
             min: 0
-            example: 'TL_40 [human] [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
+            example: 'TL_40 [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
           - template: '`${}` - ${}'
             min: 0
             prohibited-patterns: [{pattern: '\b(SHALL|MUST|SHOULD|MAY|REQUIRED|RECOMMENDED|OPTIONAL|[Ss]hall|[Mm]ust|[Ss]hould|[Mm]ay)\b', message: 'The prose of a specification uses no requirement keyword, such as SHALL or must, because only a criterion states a requirement.'}]
@@ -264,10 +261,9 @@ sections:
           a paragraph or an example separates them.
         rules:
           - format: tl-criterion
-            label: required
             unique: repository
             min: 0
-            example: 'TL_50 [human] [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
+            example: 'TL_50 [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
           - template: '`${}` - ${}'
             min: 0
             prohibited-patterns: [{pattern: '\b(SHALL|MUST|SHOULD|MAY|REQUIRED|RECOMMENDED|OPTIONAL|[Ss]hall|[Mm]ust|[Ss]hould|[Mm]ay)\b', message: 'The prose of a specification uses no requirement keyword, such as SHALL or must, because only a criterion states a requirement.'}]
@@ -301,10 +297,9 @@ sections:
           a paragraph or an example separates them.
         rules:
           - format: tl-criterion
-            label: required
             unique: repository
             min: 0
-            example: 'TL_60 [human] [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
+            example: 'TL_60 [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
           - template: '`${}` - ${}'
             min: 0
             prohibited-patterns: [{pattern: '\b(SHALL|MUST|SHOULD|MAY|REQUIRED|RECOMMENDED|OPTIONAL|[Ss]hall|[Mm]ust|[Ss]hould|[Mm]ay)\b', message: 'The prose of a specification uses no requirement keyword, such as SHALL or must, because only a criterion states a requirement.'}]
@@ -338,10 +333,9 @@ sections:
           a paragraph or an example separates them.
         rules:
           - format: tl-criterion
-            label: required
             unique: repository
             min: 0
-            example: 'TL_70 [human] [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
+            example: 'TL_70 [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
           - template: '`${}` - ${}'
             min: 0
             prohibited-patterns: [{pattern: '\b(SHALL|MUST|SHOULD|MAY|REQUIRED|RECOMMENDED|OPTIONAL|[Ss]hall|[Mm]ust|[Ss]hould|[Mm]ay)\b', message: 'The prose of a specification uses no requirement keyword, such as SHALL or must, because only a criterion states a requirement.'}]
@@ -375,10 +369,9 @@ sections:
           a paragraph or an example separates them.
         rules:
           - format: tl-criterion
-            label: required
             unique: repository
             min: 0
-            example: 'TL_80 [human] [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
+            example: 'TL_80 [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
           - template: '`${}` - ${}'
             min: 0
             prohibited-patterns: [{pattern: '\b(SHALL|MUST|SHOULD|MAY|REQUIRED|RECOMMENDED|OPTIONAL|[Ss]hall|[Mm]ust|[Ss]hould|[Mm]ay)\b', message: 'The prose of a specification uses no requirement keyword, such as SHALL or must, because only a criterion states a requirement.'}]
@@ -412,10 +405,9 @@ sections:
           a paragraph or an example separates them.
         rules:
           - format: tl-criterion
-            label: required
             unique: repository
             min: 0
-            example: 'TL_90 [human] [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
+            example: 'TL_90 [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
           - template: '`${}` - ${}'
             min: 0
             prohibited-patterns: [{pattern: '\b(SHALL|MUST|SHOULD|MAY|REQUIRED|RECOMMENDED|OPTIONAL|[Ss]hall|[Mm]ust|[Ss]hould|[Mm]ay)\b', message: 'The prose of a specification uses no requirement keyword, such as SHALL or must, because only a criterion states a requirement.'}]
@@ -449,10 +441,9 @@ sections:
           a paragraph or an example separates them.
         rules:
           - format: tl-criterion
-            label: required
             unique: repository
             min: 0
-            example: 'TL_100 [human] [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
+            example: 'TL_100 [ubiquitous]: the engine SHALL read a schema before any document that it governs.'
           - template: '`${}` - ${}'
             min: 0
             prohibited-patterns: [{pattern: '\b(SHALL|MUST|SHOULD|MAY|REQUIRED|RECOMMENDED|OPTIONAL|[Ss]hall|[Mm]ust|[Ss]hould|[Mm]ay)\b', message: 'The prose of a specification uses no requirement keyword, such as SHALL or must, because only a criterion states a requirement.'}]

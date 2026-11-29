@@ -6,10 +6,14 @@ use std::collections::{BTreeMap, HashSet};
 
 use regex::Regex;
 
+#[expect(
+    deprecated,
+    reason = "because the deprecated key `examples` still lowers until a release removes it"
+)]
+use super::Example;
 use super::{
-    Condition, CoreSchema, DerivationSource, Example, FormatRegistry, FormatSource, Grammar,
-    KeyDerivation, LifecycleDimension, Limit, LimitKind, Only, RegexCache, RuleCommon,
-    TypeRegistry,
+    Condition, CoreSchema, DerivationSource, FormatRegistry, FormatSource, Grammar, KeyDerivation,
+    LifecycleDimension, Limit, LimitKind, Only, RegexCache, RuleCommon, Taken, TypeRegistry,
 };
 use crate::{Finding, Problem, RepoPath, Severity, Spanned, Yaml};
 
@@ -18,7 +22,6 @@ use crate::{Finding, Problem, RepoPath, Severity, Spanned, Yaml};
 /// The keys of `schema` the core grammar lowers.
 pub const CORE_SCHEMA_KEYS: &[&str] = &[
     "line-limit",
-    "guidance",
     "language",
     "lifecycle",
     "frontmatter",
@@ -31,7 +34,7 @@ pub const CORE_SCHEMA_KEYS: &[&str] = &[
 // sokf:end lowering
 
 /// The keys of `lifecycle-dimension` the engine lowers.
-const DIMENSION_KEYS: &[&str] = &["key", "states", "guidance"];
+const DIMENSION_KEYS: &[&str] = &["key", "states"];
 
 /// The entries of `node` whose keys `known` does not name, as written.
 // sokf-implements: CORE-3_AC-3
@@ -213,9 +216,7 @@ impl<'a> Lowerer<'a> {
             self.fail(
                 line,
                 "TL_138",
-                format!(
-                    "`when-at-limit` of `{key}` is empty: it holds the text that tells the writer what to do at the limit"
-                ),
+                format!("`when-at-limit` of `{key}` is empty"),
             );
         }
         Some(Limit {
@@ -328,10 +329,7 @@ impl<'a> Lowerer<'a> {
                 self.fail(
                     states.line,
                     "TL_136",
-                    format!(
-                        "`{key}` lists no state for `{}`; list at least one",
-                        dim.value
-                    ),
+                    format!("`{key}` lists no state for `{}`", dim.value),
                 );
             }
             for s in &admitted {
@@ -376,7 +374,6 @@ impl<'a> Lowerer<'a> {
                     .map(|d| LifecycleDimension {
                         key: str_of(d, "key").unwrap_or_default(),
                         states: list_of(d, "states"),
-                        guidance: str_of(d, "guidance"),
                         line: d.line,
                         // sokf-implements: CORE-6_AC-8
                         extensions: extensions(d, DIMENSION_KEYS),
@@ -414,7 +411,7 @@ impl<'a> Lowerer<'a> {
                     key.line,
                     "TL_112",
                     format!(
-                        "`{}` is a lifecycle dimension; it is not repeated under `frontmatter`",
+                        "`{}` is a lifecycle dimension and a key under `frontmatter`",
                         key.value
                     ),
                 );
@@ -425,19 +422,7 @@ impl<'a> Lowerer<'a> {
         // A ban is a bare pattern; its failure quotes what it matched.
         // sokf-implements: TL_17
         let prohibited_patterns = self.prohibitions(yaml);
-        let examples = yaml
-            .get("examples")
-            .and_then(|e| e.as_seq())
-            .map(|items| {
-                items
-                    .iter()
-                    .map(|e| Example {
-                        document: str_of(e, "document").unwrap_or_default(),
-                        line: e.line,
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
+        let examples = examples(yaml);
         CoreSchema {
             line_limit: yaml
                 .get("line-limit")
@@ -448,9 +433,12 @@ impl<'a> Lowerer<'a> {
             frontmatter_open: bool_of(yaml, "frontmatter-open"),
             prohibited_patterns,
             formats,
-            guidance: str_of(yaml, "guidance"),
             // sokf-implements: CORE-6_AC-16
             language: str_of(yaml, "language"),
+            #[expect(
+                deprecated,
+                reason = "because the deprecated key `examples` still lowers until a release removes it"
+            )]
             examples,
             line: yaml.line,
             key_lines: yaml
@@ -459,8 +447,29 @@ impl<'a> Lowerer<'a> {
                 .iter()
                 .map(|(k, _)| (k.value.clone(), k.line))
                 .collect(),
+            taken: Taken::default(),
         }
     }
+}
+
+/// The entries of the deprecated key `examples` of `yaml`.
+#[expect(
+    deprecated,
+    reason = "because the deprecated key `examples` still lowers until a release removes it"
+)]
+fn examples(yaml: &Spanned) -> Vec<Example> {
+    yaml.get("examples")
+        .and_then(|e| e.as_seq())
+        .map(|items| {
+            items
+                .iter()
+                .map(|e| Example {
+                    document: str_of(e, "document").unwrap_or_default(),
+                    line: e.line,
+                })
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 mod checks;

@@ -87,13 +87,12 @@ schema:
     line or a frontmatter value, is exactly one of these: `text`, the text itself;
     `template`, the text with typed holes `${name:type}` where it varies, matched whole;
     or `pattern`, a regular expression. Every shape reads the unit's text squashed, with each run of
-    whitespace read as one space. Each rule has an `example`, which is text of the kind
-    that the rule requires. The engine checks the example against the
-    rule, shows it with every failure that the rule raises, and writes it into the
-    scaffold. The scaffold is the document that the schema derives and that a new document
-    starts from. A rule that declares a template or a pattern must have an example. For
-    what an example can't show, use `guidance`. The engine writes guidance into the
-    scaffold before the part that it governs, and no failure prints it.
+    whitespace read as one space. A rule carries no example: the schema's complete
+    examples, whole documents in files of their own beside the schema, show what each
+    rule takes, and a failure quotes the line that the rule took there. A format keeps
+    an example of its own, because several schemas share it. What an example can't show
+    goes in the schema's guidance, a document of its own beside the schema, and no
+    failure prints it.
   keys:
     line-limit:
       type: integer
@@ -101,27 +100,22 @@ schema:
       doc: >
         The most lines that a document can have. A longer document is an error, and you
         split it. A value of zero or less sets no limit.
-    guidance:
-      type: string
-      doc: >
-        What the schema states that no example can show. The engine opens the body of the
-        scaffold with it. No failure prints it.
     language:
       type: string
       format: language-tag
       doc: >
         The language of the schema's text, as a BCP 47 tag, such as `en` or `de`. The
-        engine gives the tag to the host, which words each limit and each label in that
-        language. The engine writes no words of its own: where the host gives none, it
-        writes the limit in the syntax of the schema, and a label as its key.
+        engine gives the tag to the host, which words each label in that language. The
+        engine writes no words of its own: where the host gives none, it writes a label
+        as its key.
     lifecycle:
       type: list
       of: lifecycle-dimension
       doc: >
         The states that the documents of the schema move through, with one entry per dimension, in
         order. Each dimension is a required frontmatter enum. Don't repeat it under
-        `frontmatter`. A dimension is what a condition can name. The engine derives one
-        scaffold for each combination of states.
+        `frontmatter`. A dimension is what a condition can name. The schema has one complete
+        example for each combination of states.
     frontmatter:
       type: map
       of: frontmatter-constraint
@@ -163,10 +157,11 @@ schema:
       type: list
       of: example
       doc: >
-        Complete documents that satisfy this schema. The engine checks each one as it
-        checks any other document, at the states that its own frontmatter gives, so a
-        marker in an example is an error. Examples show what a document of the type looks
-        like, and the engine never copies them.
+        Deprecated, because the complete examples of a schema now live in files of their
+        own, which the host passes to the engine. Complete documents that satisfy this
+        schema. The engine checks each one as it checks any other document, at the states
+        that its own frontmatter gives, so a marker in one is an error, but counts none
+        of them as the example of a combination of states.
   rule-common:
     doc: "Keys that every rule map with `common: true` accepts."
     keys:
@@ -180,7 +175,7 @@ schema:
           `warn` reports a warning. A rule inside this one, such as a block's unit rule,
           takes this severity unless it declares its own. When absent, the rule takes the
           severity of the rule it sits in, and a failure of a rule in no other is an error.
-# sokf:end schema
+  # sokf:end schema
   # sokf:begin frontmatter-constraint
   frontmatter-constraint:
     common: true
@@ -250,28 +245,16 @@ schema:
       only:
         type: condition
         doc: The condition in which the key applies, as on every rule that takes `only`.
-      example:
-        type: string
-        doc: The key's value, or one element of it when `list` is declared.
-      guidance:
-        type: string
-        doc: >
-          What an example can't show about this key. The engine writes it into the
-          scaffold as a YAML comment line before the key.
   # sokf:end frontmatter-constraint
   # sokf:begin limit
   limit:
     doc: >
       How many units, lines, or elements a part holds at most, and what the writer does
       with more. A `soft` limit is the usual length: the engine never checks it, and
-      caps nothing by it, such as the number of units that a scaffold writes. A `hard`
-      limit is checked, and a part that holds more is an error. The engine writes
-      `when-at-limit` into the part's guidance line in the scaffold, after the part's
-      own guidance and the words that the host gives for the limit. Where the host
-      gives none, the engine writes the limit in the syntax of the schema, such as
-      `` `hard: 9`, `when-at-limit`: ``. The engine also returns `when-at-limit` with
-      the limit to a host that asks for the part's guidance. A finding on a part that
-      holds more than a hard limit quotes `when-at-limit` after the engine's own words.
+      caps nothing by it. A `hard`
+      limit is checked, and a part that holds more is an error. A finding on a part
+      that holds more than a hard limit quotes `when-at-limit` after the engine's own
+      words.
     exactly-one-of:
       - soft
       - hard
@@ -305,11 +288,6 @@ schema:
         of: string
         required: true
         doc: The states, in lifecycle order. The key's value must be one of them.
-      guidance:
-        type: string
-        doc: >
-          What the states mean. The engine writes it into the scaffold as a YAML comment
-          line before the key.
   # sokf:end lifecycle-dimension
   # sokf:begin example
   example:
@@ -389,8 +367,7 @@ schema:
   prohibition:
     doc: >
       One banned pattern and the message that states its rule. A finding gives the
-      message and the span that the pattern matched, and a scaffold writes the message
-      after the guidance of the part that the pattern governs.
+      message and the span that the pattern matched.
     keys:
       pattern:
         type: string

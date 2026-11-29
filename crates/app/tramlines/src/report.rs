@@ -15,9 +15,21 @@ pub struct Report {
     findings: Vec<(String, Finding)>,
     /// The files that `--fix` rewrote.
     fixes: Vec<String>,
+    /// The number of findings that `--fix` repairs, errors then warnings.
+    fixable: (usize, usize),
 }
 
 impl Report {
+    /// Count `findings` among those that `--fix` repairs.
+    pub fn fixable<'f>(&mut self, findings: impl IntoIterator<Item = &'f Finding>) {
+        for f in findings {
+            match f.severity {
+                Severity::Error => self.fixable.0 += 1,
+                Severity::Warning => self.fixable.1 += 1,
+            }
+        }
+    }
+
     /// Add the findings on the file at `path`.
     pub fn add(&mut self, path: &str, findings: impl IntoIterator<Item = Finding>) {
         self.findings
@@ -73,8 +85,20 @@ impl Report {
         )
     }
 
+    /// The line of the findings listed that `--fix` repairs, where any is:
+    /// `` <n> fixable with `--fix` ``.
+    // sokf-implements: CLI-4_AC-13
+    fn fixable_line(&self, warnings: bool) -> String {
+        let n = self.fixable.0 + if warnings { self.fixable.1 } else { 0 };
+        if n == 0 {
+            return String::new();
+        }
+        format!("{n} fixable with `--fix`\n")
+    }
+
     /// The text report: a `rewrote <path>` line for each fix, a line for
-    /// each finding listed, then the count line.
+    /// each finding listed, the count line, then the line of the findings
+    /// that `--fix` repairs, where any is listed.
     // sokf-implements: CLI-4_AC-1
     // sokf-implements: CLI-4_AC-9
     // sokf-implements: CLI-8_AC-2
@@ -99,6 +123,7 @@ impl Report {
             );
         }
         out.push_str(&self.counts());
+        out.push_str(&self.fixable_line(warnings));
         out
     }
 
@@ -227,6 +252,27 @@ mod tests {
         assert_eq!(
             report().text(false),
             "rewrote b.md\na.md: error[TL_74]: no line\nb.md:2: error[TL_74]: an error\n2 errors, 1 warning\n"
+        );
+    }
+
+    // sokf-tests: CLI-4_AC-13
+    #[test]
+    fn the_fixable_line_counts_only_the_findings_listed() {
+        let mut r = report();
+        r.fixable([&finding(Some(3), Severity::Warning, "a warning")]);
+        assert!(!r.text(false).contains("fixable"));
+        assert!(
+            r.text(true)
+                .ends_with("2 errors, 1 warning\n1 fixable with `--fix`\n")
+        );
+        r.fixable([&finding(Some(2), Severity::Error, "an error")]);
+        assert!(
+            r.text(false)
+                .ends_with("2 errors, 1 warning\n1 fixable with `--fix`\n")
+        );
+        assert!(
+            r.text(true)
+                .ends_with("2 errors, 1 warning\n2 fixable with `--fix`\n")
         );
     }
 

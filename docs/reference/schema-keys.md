@@ -13,20 +13,19 @@ This page lists every key that a markdown schema can use. Each section is one pa
 
 ## `schema`
 
-What a schema can state about the documents that it governs. A schema is strict by default: whatever it declares is required, whatever it doesn't declare is rejected, and each requirement is exclusive. You relax a rule only with a key that you write on purpose. A key that ends in `-open` opens a set that is otherwise rejected, and `optional` and `repeat` loosen a count. Regular expressions use the Rust dialect, with no lookaround or backreferences, and aren't anchored. The shape of one unit, such as a line or a frontmatter value, is exactly one of these: `text`, the text itself; `template`, the text with typed holes `${name:type}` where it varies, matched whole; or `pattern`, a regular expression. Every shape reads the unit's text squashed, with each run of whitespace read as one space. Each rule has an `example`, which is text of the kind that the rule requires. The engine checks the example against the rule, shows it with every failure that the rule raises, and writes it into the scaffold. The scaffold is the document that the schema derives and that a new document starts from. A rule that declares a template or a pattern must have an example. For what an example can't show, use `guidance`. The engine writes guidance into the scaffold before the part that it governs, and no failure prints it. In a markdown document, a unit is a heading, a paragraph, an item, a row, or a line of a fence. The body is the document's sections, in heading order, and the preamble before the first heading.
+What a schema can state about the documents that it governs. A schema is strict by default: whatever it declares is required, whatever it doesn't declare is rejected, and each requirement is exclusive. You relax a rule only with a key that you write on purpose. A key that ends in `-open` opens a set that is otherwise rejected, and `optional` and `repeat` loosen a count. Regular expressions use the Rust dialect, with no lookaround or backreferences, and aren't anchored. The shape of one unit, such as a line or a frontmatter value, is exactly one of these: `text`, the text itself; `template`, the text with typed holes `${name:type}` where it varies, matched whole; or `pattern`, a regular expression. Every shape reads the unit's text squashed, with each run of whitespace read as one space. A rule carries no example: the schema's complete examples, whole documents in files of their own beside the schema, show what each rule takes, and a failure quotes the line that the rule took there. A format keeps an example of its own, because several schemas share it. What an example can't show goes in the schema's guidance, a document of its own beside the schema, and no failure prints it. In a markdown document, a unit is a heading, a paragraph, an item, a row, or a line of a fence. The body is the document's sections, in heading order, and the preamble before the first heading.
 
 A `schema` has at least one of `preamble`, `sections`.
 
 - `line-limit` (an integer, required). The most lines that a document can have. A longer document is an error, and you split it. A value of zero or less sets no limit.
-- `guidance` (a string). What the schema states that no example can show. The engine opens the body of the scaffold with it. No failure prints it.
-- `language` (a BCP 47 language tag). The language of the schema's text, as a BCP 47 tag, such as `en` or `de`. The engine gives the tag to the host, which words each limit and each label in that language. The engine writes no words of its own: where the host gives none, it writes the limit in the syntax of the schema, and a label as its key.
-- `lifecycle` (a list of [`lifecycle-dimension`](#lifecycle-dimension)). The states that the documents of the schema move through, with one entry per dimension, in order. Each dimension is a required frontmatter enum. Don't repeat it under `frontmatter`. A dimension is what a condition can name. The engine derives one scaffold for each combination of states.
+- `language` (a BCP 47 language tag). The language of the schema's text, as a BCP 47 tag, such as `en` or `de`. The engine gives the tag to the host, which words each label in that language. The engine writes no words of its own: where the host gives none, it writes a label as its key.
+- `lifecycle` (a list of [`lifecycle-dimension`](#lifecycle-dimension)). The states that the documents of the schema move through, with one entry per dimension, in order. Each dimension is a required frontmatter enum. Don't repeat it under `frontmatter`. A dimension is what a condition can name. The schema has one complete example for each combination of states.
 - `frontmatter` (a map of [`frontmatter-constraint`](#frontmatter-constraint)). The frontmatter keys, with one entry per key. A declared key is required unless it sets `optional`. The engine never rejects the keys that the host reserves. Declare a reserved key to require it or to narrow its value. An undeclared key that is neither reserved nor a lifecycle key is an error unless `frontmatter-open` is set.
 - `frontmatter-open` (`true` or `false`). Set to `true` to accept undeclared frontmatter keys. When absent, an undeclared key that isn't reserved or a lifecycle key is an error.
 - `prohibited-patterns` (a list of [`prohibition`](#prohibition)). Patterns that no body line may match, each with the message that states its rule. Fenced blocks, code spans, and the interiors of regions are excluded: the patterns read each code span as a run of backticks of the same length, so they match no word inside it. A unit rule and a format take the same key, which then applies to the text that they govern instead.
 - `formats` (a map of [`format`](#format)). Line formats local to the schema, in the shape of the shared registry. The nearest layer wins: an entry here replaces an entry of the same name in a farther layer entirely.
 - `types` (a map of strings or lists of strings). Hole types local to the schema, in the shape of the shared registry. Each entry has a slug as its name and, as its value, either a regular expression with no anchor and no capture group or a list of literal choices. The nearest layer wins by name, and the engine compiles every format that the schema sees against the result. The built-in types are reserved: `text` (`.+`), `word`, `int`, `slug`, and `seq`.
-- `examples` (a list of [`example`](#example)). Complete documents that satisfy this schema. The engine checks each one as it checks any other document, at the states that its own frontmatter gives, so a marker in an example is an error. Examples show what a document of the type looks like, and the engine never copies them.
+- `examples` (a list of [`example`](#example)). Deprecated, because the complete examples of a schema now live in files of their own, which the host passes to the engine. Complete documents that satisfy this schema. The engine checks each one as it checks any other document, at the states that its own frontmatter gives, so a marker in one is an error, but counts none of them as the example of a combination of states.
 - `preamble` ([`preamble`](#preamble)). The content between the frontmatter and the first heading. Content there is an error when no preamble is declared. A document with no headings is all preamble.
 - `sections` (a list of [`section`](#section)). The document's headings, in document order. A heading that no entry matches is an error unless an open region admits it. A heading more than one level deeper than the heading before it is an error. The engine reports an ordered schema whose entries skip a level on the schema.
 - `sections-ordered` (`true` or `false`). Set to `false` to accept the declared sections in any order. When absent, the sections must follow the listed order, and a heading whose section the schema lists before the section of the heading before it is an error that names the heading.
@@ -39,7 +38,6 @@ One ordered dimension of a lifecycle.
 
 - `key` (a slug, required). The frontmatter key that contains the state.
 - `states` (a list of strings, required). The states, in lifecycle order. The key's value must be one of them.
-- `guidance` (a string). What the states mean. The engine writes it into the scaffold as a YAML comment line before the key.
 
 ## `frontmatter-constraint`
 
@@ -58,12 +56,10 @@ A `frontmatter-constraint` also accepts the keys of [`rule-common`](#rule-common
 - `max` ([`limit`](#limit)). The limit on the number of elements, and what the writer does with more. When absent, there is no upper bound. Requires `list` beside it.
 - `optional` (`true` or `false`). Set to `true` to let the key be absent. When absent, the key is required.
 - `only` (a map of lifecycle dimensions to states, or a list of such maps). The condition in which the key applies, as on every rule that takes `only`.
-- `example` (a string). The key's value, or one element of it when `list` is declared.
-- `guidance` (a string). What an example can't show about this key. The engine writes it into the scaffold as a YAML comment line before the key.
 
 ## `prohibition`
 
-One banned pattern and the message that states its rule. A finding gives the message and the span that the pattern matched, and a scaffold writes the message after the guidance of the part that the pattern governs.
+One banned pattern and the message that states its rule. A finding gives the message and the span that the pattern matched.
 
 - `pattern` (a regular expression, required). The regular expression that no governed text may match.
 - `message` (a string, required). One sentence that states the rule as a fact about the part, in the voice of the document, such as "An interface's summary contains no modal verb."
@@ -97,7 +93,6 @@ A `preamble` also accepts the keys of [`rule-common`](#rule-common).
 
 - `blocks` (a list of [`block`](#block)). The preamble's blocks, as for a section's `blocks`.
 - `blocks-ordered` (`true` or `false`). As for a section's `blocks-ordered`.
-- `guidance` (a string). What an example can't show about the preamble. The engine writes it into the scaffold before the preamble.
 
 ## `section`
 
@@ -105,7 +100,7 @@ One heading of the document. A section is required unless it sets `optional`, an
 
 A `section` also accepts the keys of [`rule-common`](#rule-common).
 
-- `heading` (a string, `{ from: <frontmatter key> }`, or [`heading`](#heading), required). The heading. It is the exact text, `{ from: <key> }` for the frontmatter value, or a `heading` rule for a heading that varies or captures a key. A string contains no hole. Write a heading that varies as a template, and give the template an example.
+- `heading` (a string, `{ from: <frontmatter key> }`, or [`heading`](#heading), required). The heading. It is the exact text, `{ from: <key> }` for the frontmatter value, or a `heading` rule for a heading that varies or captures a key. A string contains no hole. Write a heading that varies as a template.
 - `renamed-from` (a string, or a list of them). Former heading text, beside an exact heading. The engine reports a heading that has an old text, and its repair rewrites the heading.
 - `rule-id` (a slug). The name by which other rules reference this section. It must be unique within the schema.
 - `level` (an integer, required). The heading depth. Values: `1`, `2`, `3`, `4`, `5`, `6`.
@@ -119,8 +114,6 @@ A `section` also accepts the keys of [`rule-common`](#rule-common).
 - `blocks` (a list of [`block`](#block)). The body, as an ordered list of blocks. When absent, the body is one prose block of one or more paragraphs. `[]` means an empty body. The body must be exactly these blocks, in order unless `blocks-ordered` is `false`.
 - `blocks-ordered` (`true` or `false`). Set to `false` to accept the declared blocks in any order. When absent, the blocks must appear in the declared order.
 - `only` (a map of lifecycle dimensions to states, or a list of such maps). The condition in which the rule applies: a map of lifecycle dimensions to states, or a list of such maps. A map matches when the document's state is in the set for every dimension that it names, and a list matches when any of its maps does. When absent, the rule always applies. The engine reports on the schema a dimension or state that the lifecycle doesn't declare, an empty list, a dimension with no state, or `only` without a lifecycle.
-- `guidance` (a string). What an example can't show about this section. The engine writes it into the scaffold before the section's heading.
-- `examples` (a list of strings). Further occurrences of a section that declares `repeat: true`. Each is the whole markdown text of one occurrence: a heading of the section's level, its body, and any sections inside it. The scaffold writes the occurrence that it derives from the rules, then each text, in order and unchanged. A section that declares `for-each-key-of` occurs once for each key of another rule: the scaffold writes the occurrence of the first key from the rules, the occurrence of each later key from the next text, and the occurrences that remain after the last text from the rules. The engine checks each text as part of the scaffold.
 
 ## `prohibited-heading`
 
@@ -133,7 +126,7 @@ A `prohibited-heading` also accepts the keys of [`rule-common`](#rule-common).
 
 ## `limit`
 
-How many units, lines, or elements a part holds at most, and what the writer does with more. A `soft` limit is the usual length: the engine never checks it, and caps nothing by it, such as the number of units that a scaffold writes. A `hard` limit is checked, and a part that holds more is an error. The engine writes `when-at-limit` into the part's guidance line in the scaffold, after the part's own guidance and the words that the host gives for the limit. Where the host gives none, the engine writes the limit in the syntax of the schema, such as `` `hard: 9`, `when-at-limit`: ``. The engine also returns `when-at-limit` with the limit to a host that asks for the part's guidance. A finding on a part that holds more than a hard limit quotes `when-at-limit` after the engine's own words.
+How many units, lines, or elements a part holds at most, and what the writer does with more. A `soft` limit is the usual length: the engine never checks it, and caps nothing by it. A `hard` limit is checked, and a part that holds more is an error. A finding on a part that holds more than a hard limit quotes `when-at-limit` after the engine's own words.
 
 A `limit` has exactly one of `soft`, `hard`.
 
@@ -168,22 +161,18 @@ A `block` also accepts the keys of [`rule-common`](#rule-common).
 - `rules` (a list of [`unit`](#unit)). The grammar of the block's units, an alternative to `each` and `sequence`. An entry with a shape and no `select-pattern` is a production. A production takes the units that its shape matches, and each unit goes to the first such entry in order. An entry with a `select-pattern` takes the units that the guard selects and checks them. If it states only a guard and a count, it counts those units and takes nothing. An entry with neither takes every unit. `min` and a hard `max` bound what each entry took or counted. A unit that no entry takes is an error unless `units-open` is set. The engine reports it against the production that it follows furthest.
 - `units-open` (`true` or `false`). Set to `true` to accept a unit that no entry of `rules` takes. When absent, such a unit is an error. Requires `rules` beside it.
 - `lang` (a string, or a list of them). The tag or tags that the fence must have, or `any`. A code block requires this key. An untagged fence is always an error. Applies to a block of kind `code`.
-- `fence` (an integer). The least number of backticks of the fence that a scaffold writes, which no check reads, so that a block whose content holds a fence of three gets a longer one. When absent, the least is three. Applies to a block of kind `code`.
 - `columns` (a list of strings). The header row, in order. A table block requires this key. A differing header is an error. Applies to a block of kind `table`.
 - `columns-open` (`true` or `false`). Set to `true` to accept further columns after the declared ones. Applies to a block of kind `table`.
-- `example-columns` (a list of strings). The header row of the scaffold of a table block that declares `columns: []` and `columns-open: true`, whose columns vary from document to document. The scaffold writes it before the rows of the example, with each `|` in a name escaped, and each row that the scaffold writes has one cell for each of its columns. The list names at least one column. Applies to a block of kind `table`.
 - `source-pattern` (a regular expression). A regular expression that each image path must match. The engine matches an image in the host's reference scheme by what the host reports that it shows, and any other image as written. Applies to a block of kind `image`.
 - `inline-html` (`true` or `false`). Set to `true` to accept inline HTML in this block's units. When absent, any HTML other than a comment is an error.
 - `label` (a string). Whether each unit of the block carries one of the schema's `labels`: `required` for a label on every unit, or `optional` for a label where the writer gives one. A unit rule of the block that declares no `label` takes this one. When absent, a unit carries a label only where its unit rule declares `label`. Values: `required`, `optional`. Applies to a block of kind `prose`, `blockquote`, `bullet-list`, `numbered-list`, `table`.
 - `blocks` (a list of [`block`](#block)). The blocks of one repetition of the group. Applies to a block of kind `group`.
 - `rule-id` (a slug). The name by which other rules reference this block. Its keys are the keys that its units capture, except the keys of a unit rule that declares `key-of`.
 - `only` (a map of lifecycle dimensions to states, or a list of such maps). As for a section's `only`.
-- `example` (a string, or a list of them). The text of one of this block's units, or a list of such texts. The engine uses it for every unit whose rule has no text or example of its own. A list gives those units in order, as the list of a unit rule does.
-- `guidance` (a string). What an example can't show about this block. The engine writes it into the scaffold before the block.
 
 ## `heading`
 
-A section's heading as a unit rule. It defines the heading's shape, the key that it captures, and an example of the heading. A repeated section is cited by its key.
+A section's heading as a unit rule. It defines the heading's shape and the key that it captures. A repeated section is cited by its key.
 
 A `heading` has exactly one of `text`, `template`, `pattern`.
 
@@ -193,7 +182,6 @@ A `heading` has exactly one of `text`, `template`, `pattern`.
 - `key` (a string). The hole of the template, or the named group of the pattern, whose capture is the section's key.
 - `unique` (a string). The scope within which the key is unique. When absent, the scope is `document`. Values: `document`. Requires `key` beside it.
 - `key-derives-from` ([`key-derivation`](#key-derivation)). Where the key's prefix must come from. The key must start with a prefix that the derivation allows, followed by the separator. Requires `key` beside it.
-- `example` (a string). A heading of the kind that the template or the pattern requires.
 
 ## `unit`
 
@@ -210,7 +198,7 @@ A `unit` also accepts the keys of [`rule-common`](#rule-common).
 - `key-optional` (`true` or `false`). Set to `true` to treat a unit that contains no key as plain rather than as an error. The key is the rule's own `key` or the one that its `format` declares. The engine reports a rule that has neither. When absent, a unit with no key is an error.
 - `key-repeats` (`true` or `false`). Set to `true` to let the rule capture one key on several units, and a key that another rule captures, as a list that names the owner of each item names one owner many times. Each capture by this rule refers to the key, which a capture by a rule without `key-repeats` defines where there is one. When absent, a second capture of a key is an error.
 - `unique` (a string). The scope within which the key is unique. When absent, the scope is `document`. The engine reports a clash on both documents, and names the key and the other document. Values: `document`.
-- `rule-id` (a slug). The name of this rule. The rule's findings name the rule by it, and so do the words that a host writes before the `when-at-limit` of its limit. The name holds no keys, and no other rule references it, so several unit rules can share it. A rule under `rules` or `lines` that declares `max` and binds no format must declare one. Name it after what the rule counts, such as `wait` for a rule that selects the items that begin with `wait`.
+- `rule-id` (a slug). The name of this rule, by which the rule's findings name it. The name holds no keys, and no other rule references it, so several unit rules can share it. Name it after what the rule counts, such as `wait` for a rule that selects the items that begin with `wait`.
 - `key-of` (a slug). The name of the set that the keys of this rule belong to, which a `for-each-key-of` or a `key-derives-from` references. Several rules can name one set, and a set that shares its name with the `rule-id` of a section or a block is the set of that section or block. When absent, the keys are filed under the `rule-id` of the enclosing block, else of its group, else of its section. The rule must capture a key, by `key` or by its format.
 - `for-each-key-of` (the name of a set of keys, or a list of them). Requires one unit that captures each key filed under the referenced name, each key once, as a section's `for-each-key-of` pairs headings with keys. The name is the `rule-id` of a section or a block, or a `key-of`. A list of names pairs with the keys of any of them, each key once. This rule must capture a key, by `key` or by its format, and the referenced name must hold one. A missing key and an orphan are each an error that names the key. When the section declares a `parent`, the keys are those captured inside the same occurrence of the parent. Otherwise, they are the keys of the document. The engine reports a missing key even where the block that would contain it is absent.
 - `prohibited-patterns` (a list of [`prohibition`](#prohibition)). Patterns that the unit's text must not match, each with its message. Code spans are excluded, as they are from the schema's patterns: the patterns read each one as a run of backticks of the same length, so they match no word inside it. A line of a fence or of an HTML block holds no code span, so the patterns read all of it.
@@ -218,12 +206,11 @@ A `unit` also accepts the keys of [`rule-common`](#rule-common).
 - `optional` (`true` or `false`). In a sequence, set to `true` to let this position be absent. When absent, the position is required.
 - `repeat` (`true` or `false`). In a sequence, set to `true` to let this position occur more than once. When absent, it occurs at most once.
 - `blocks` (a list of [`block`](#block)). The blocks that a list item contains beyond its own text. Each block is required in every item unless it sets `optional`. When absent, an item contains nothing beyond its text.
-- `lines` (a list of [`unit`](#unit)). The grammar of the content lines of a code or `html` block, as `rules` is the grammar of a block's units. Each line, without its indent, is a unit of its own. Blank lines don't count. A line that no rule takes is an error unless `lines-open` is set. A rule here can't contain `lines` or `blocks`. A key captured from a line is filed under the line rule's `key-of`, or, where the rule declares none, under the enclosing block's `rule-id`. A rule that contains `lines` can also state an `example`. That example is the whole fence: the scaffold copies it, and these rules read its keys out of it.
+- `lines` (a list of [`unit`](#unit)). The grammar of the content lines of a code or `html` block, as `rules` is the grammar of a block's units. Each line, without its indent, is a unit of its own. Blank lines don't count. A line that no rule takes is an error unless `lines-open` is set. A rule here can't contain `lines` or `blocks`. A key captured from a line is filed under the line rule's `key-of`, or, where the rule declares none, under the enclosing block's `rule-id`.
 - `lines-open` (`true` or `false`). Set to `true` to accept a line that no rule of `lines` takes. When absent, such a line is an error. Requires `lines` beside it.
 - `select-pattern` (a regular expression). Under `rules` or `lines`, a regular expression that selects the units or lines that this rule governs by their text, for a rule that picks them by something other than its shape. A rule that states only a guard and a count counts what it matches and takes nothing.
 - `min` (an integer). Under `rules` or `lines`, the fewest units or lines that the rule may take or count. A rule that declares `select-pattern` must state `min`, because it has no default. Write `min: 0` to govern such units without requiring one. When absent on a rule without a guard, the minimum is one.
-- `max` ([`limit`](#limit)). Under `rules` or `lines`, the limit on the units or lines that the rule may take or count, and what the writer does with more. When absent, there is no upper bound. A rule with a `max` and no `format` must declare a `rule-id`.
-- `example` (a string, or a list of them). The text of a unit that this rule governs, or a list of such texts. A rule that binds a format and states no example of its own uses the format's example. The engine checks each text of a list against the rule, and a failure quotes the first. The scaffold writes one unit for each text of a list, in order, and copies of the last text while `min` demands more, but never more units than the hard `max` of the rule or of the block. A rule under `rules` writes its list even with `min: 0`. In a `sequence`, a position that declares `repeat` writes the whole list, and any other position writes the first text. In a `code` block, each text is one fence, so the block declares `repeat: true`.
+- `max` ([`limit`](#limit)). Under `rules` or `lines`, the limit on the units or lines that the rule may take or count, and what the writer does with more. When absent, there is no upper bound.
 
 ## `key-derivation`
 

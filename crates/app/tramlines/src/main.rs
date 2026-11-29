@@ -3,7 +3,7 @@
 //! `tramlines validate --schema <file> [--formats <file>] [--format <name>]
 //! [<doc>...]` holds the schema to itself and each document to the schema,
 //! with the engine's own vocabulary and no host, and repairs each document
-//! first with `--fix`. `tramlines new` prints the scaffold of a schema,
+//! first with `--fix`. `tramlines new` prints a new document of a schema,
 //! `tramlines info` the schema language and the formats a schema sees, and
 //! `tramlines completions` a shell completion script. Each finding is one
 //! line, `path:line: severity[KEY]: message`, then a count, or one JSON

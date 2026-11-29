@@ -15,3 +15,10 @@ create-missing = false
 git-repository-url = "https://github.com/six5536/tramlines"
 site-url = "/tramlines/"
 no-section-label = true
+
+# The pages that moved, so that a link of an earlier release still opens
+# the page that took their place.
+[output.html.redirect]
+"/explanation/scaffolds.html" = "examples.html"
+"/reference/errors-scaffolds.html" = "errors-texts.html"
+"/reference/errors-example-lists.html" = "errors-examples.html"

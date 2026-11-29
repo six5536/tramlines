@@ -24,8 +24,7 @@ When `tramlines validate` reports errors in a document that you wrote, read each
 ```yaml
 line-limit: 60
 frontmatter:
-  title:
-    example: Pancakes
+  title: {}
 sections:
   - heading: { from: title }
     level: 1
@@ -33,20 +32,39 @@ sections:
       - kind: prose
         max:
           soft: 1
-          when-at-limit: 'Put the ingredients and the method in their own sections.'
-        example: Thin pancakes for a weekend breakfast.
+          when-at-limit: "Put the ingredients and the method in their own sections."
   - heading: Ingredients
     level: 2
     blocks:
       - kind: bullet-list
         each:
           template: "${:int} ${unit:word} ${}"
-          example: 200 g plain flour
   - heading: Method
     level: 2
     blocks:
       - kind: numbered-list
-        example: Whisk the flour, eggs and milk into a smooth batter.
+```
+
+**`recipe.example.md`**
+
+```markdown
+---
+title: Crepes
+---
+
+# Crepes
+
+Thin pancakes from Brittany.
+
+## Ingredients
+
+- 250 g flour
+- 1 pinch salt
+
+## Method
+
+1. Whisk the flour, eggs and milk into a smooth batter.
+2. Fry each crepe for a minute on each side.
 ```
 
 **`crepes.md`**
@@ -69,7 +87,7 @@ Thin pancakes from Brittany.
 ```console
 $ tramlines validate --schema recipe.yaml crepes.md
 crepes.md: error[TLMD_18]: section `## Method` is missing (schema recipe, section "Method")
-crepes.md:12: error[TL_74]: `a pinch of salt` fails at column 1: expected an `int` (`\d+`), found `a pinch of salt`; an item of this kind reads `200 g plain flour` (schema recipe, section "Ingredients" block 1)
+crepes.md:12: error[TL_74]: `a pinch of salt` fails at column 1: expected an `int` (`\d+`), found `a pinch of salt`; an item of this kind reads `250 g flour` (schema recipe, section "Ingredients" block 1)
 2 errors, 0 warnings
 [exit 1]
 ```
@@ -79,7 +97,7 @@ crepes.md:12: error[TL_74]: `a pinch of salt` fails at column 1: expected an `in
    - `crepes.md:12` is the file and the line number in it. An error with no line number, such as a missing section, applies to the whole document.
    - `error` is the severity. An `error` fails the check, and the command exits with `1`. A `warning` doesn't fail the check.
    - `TL_74` is the key of the rule that the document breaks.
-   - The message describes the fault. A message about the shape of a line names the column where the text stops matching, what the rule expects there, and an example of a correct line: here, `200 g plain flour`. A message about a hard limit then gives `When at the limit:` and the schema's text that says where more content goes, and the place follows.
+   - The message describes the fault. A message about the shape of a line names the column where the text stops matching, what the rule expects there, and a correct line of the same kind, which the same rule accepted in a complete example beside the schema: here, `250 g flour` from `recipe.example.md`. Where the schema has an example for each state, the line comes from the example at the document's own states. A message about a hard limit then gives `When at the limit:` and the schema's text that says where more content goes, and the place follows.
    - `schema recipe` is the id of the schema, the name of its file without the extension.
    - The place names the rule of the schema: `section "Ingredients" block 1` is the first block under the `Ingredients` heading. A place can also name a rule by its `rule-id`, as in ``rule `reqs` ``. The place `section "<title>"` names a section whose heading the schema takes from the frontmatter.
 
@@ -87,7 +105,7 @@ crepes.md:12: error[TL_74]: `a pinch of salt` fails at column 1: expected an `in
 
 4. Find the rule in the schema. In `recipe.yaml`, the section with `heading: Ingredients` contains one block, a `bullet-list`. Its template `${:int} ${unit:word} ${}` matches a number, a word, and any text. The section with `heading: Method` doesn't set `optional: true`, so every recipe needs it.
 
-5. Fix the document, not the schema. Start the salt with a number and a word, as the example `200 g plain flour` does, and add the method:
+5. Fix the document, not the schema. Start the salt with a number and a word, as `250 g flour` does, and add the method:
 
 **`crepes.md`**
 
@@ -122,7 +140,7 @@ $ tramlines validate --schema recipe.yaml crepes.md
 
 - Every error names the schema file: the schema is wrong, and no document can pass until its author fixes it. See [Errors: the schema][sokf:errors-schema].
 - The command stops with exit code `2` and one line of output: the command line is wrong, or the command can't read a file. See [The command][sokf:reference-cli].
-- A message mentions a repair: run the command again with `--fix`, and it makes the repair in the file. See [Repair a document and start a new one][sokf:how-to-repair-and-start-documents].
+- The report ends with a line such as `` 2 fixable with `--fix` ``: run the command again with `--fix`, and it makes those repairs in the file. See [Repair a document and start a new one][sokf:how-to-repair-and-start-documents].
 
 ## See also
 

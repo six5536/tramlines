@@ -5,9 +5,8 @@ title: Project rules schema
 description: A project rules document holds the rules for every change to the repository, such as its commits, branches, and checks, grouped by topic. Rules for code and for writing belong in the standards.
 ---
 
-<!-- prettier-ignore -->
-````yaml
-line-limit: 200
+```yaml
+line-limit: 0
 root: /knowledge/project-rules
 
 guidance: >
@@ -39,10 +38,10 @@ sections:
           The contents list has one item for each level-2 section, in the order of the
           sections. Each item links to the section's heading.
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Checks](#checks)'
-            - '[Commits](#commits)'
+            - "[Checks](#checks)"
+            - "[Commits](#commits)"
   - heading: Precedence
     level: 2
     optional: true
@@ -53,13 +52,13 @@ sections:
       - kind: prose
         max: { soft: 1, when-at-limit: "Put the reason for a document's place in its item." }
         each:
-          pattern: '^[A-Z].*:$'
-          example: 'When two rules disagree, follow the one whose document comes first:'
+          pattern: "^[A-Z].*:$"
+          example: "When two rules disagree, follow the one whose document comes first:"
       - kind: numbered-list
         example:
           - This document
           - The general rules of the Plan 9 source tree
-  - heading: { template: '${}', example: Checks }
+  - heading: { template: "${}", example: Checks }
     level: 2
     repeat: true
     guidance: >
@@ -75,7 +74,6 @@ sections:
     blocks:
       - kind: bullet-list
         example:
-          - 'Run `mk test` before you commit.'
-          - 'Start no run of the build service unless a person asks for it, because the local checks already test the change, and a run of the service is slow.'
-
-````
+          - "Run `mk test` before you commit."
+          - "Start no run of the build service unless a person asks for it, because the local checks already test the change, and a run of the service is slow."
+```

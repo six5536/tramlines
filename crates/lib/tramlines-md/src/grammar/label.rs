@@ -25,18 +25,6 @@ impl Words {
         Words { labels }
     }
 
-    /// The labels of `schema`, each with its key as its words, as a host
-    /// that gives no words has them.
-    pub(crate) fn keys_of(schema: &Schema) -> Words {
-        Words::new(
-            schema
-                .labels
-                .iter()
-                .map(|k| (k.clone(), k.clone()))
-                .collect(),
-        )
-    }
-
     /// Whether the schema declares no label.
     pub(crate) fn is_empty(&self) -> bool {
         self.labels.is_empty()

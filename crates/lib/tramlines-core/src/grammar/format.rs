@@ -487,14 +487,11 @@ pub(super) fn lower_format(
     match (&example, entry.get("variants")) {
         (Some(_), Some(_)) => problems.push((
             entry.line,
-            Problem::new(
-                "TL_110",
-                "a format with `variants` has no `example` of its own: each variant's example speaks for its shape",
-            ),
+            Problem::new("TL_110", "`example` on a format with `variants`"),
         )),
         (None, None) => problems.push((
             entry.line,
-            Problem::new("TL_40", "a format with one shape carries an `example`"),
+            Problem::new("TL_40", "a format with one shape has no `example`"),
         )),
         _ => {}
     }

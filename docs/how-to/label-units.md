@@ -21,7 +21,7 @@ When each decision, criterion, or paragraph of a part needs a mark that many rul
 
 2. Set `label` on each block or unit rule whose units carry a label. `label: required` demands a label on each unit, and `label: optional` allows one. A unit rule that declares no `label` takes the one of its block, and a unit of any other part carries no label. `label` applies to the paragraphs of prose and of a block quote, the items of a list, and the rows of a table.
 
-3. Write each example with its label, because a writer copies the example. tramlines checks the label of each example as it checks the label of a unit.
+3. Write each labelled unit of the complete examples with its label, because a writer copies the examples. tramlines checks the labels of an example as it checks the labels of any document.
 
    A label is its words in square brackets followed by one space. It stands straight after the key of a unit that begins with the key that its rule captures, and otherwise at the start of the unit. In a task item, it stands after the box. The rule reads the rest of the unit as before, so a template holds no hole for the label. This schema labels the decisions, the criteria, and the paragraphs of the summary:
 
@@ -31,14 +31,13 @@ When each decision, criterion, or paragraph of a part needs a mark that many rul
 line-limit: 0
 labels: [human, agent]
 types:
-  decision-id: 'D-[1-9][0-9]*'
+  decision-id: "D-[1-9][0-9]*"
 sections:
   - heading: Summary
     level: 1
     blocks:
       - kind: prose
         label: optional
-        example: '[agent] **Scope**: the parser reads one line at a time.'
   - heading: Criteria
     level: 2
     blocks:
@@ -46,16 +45,34 @@ sections:
         each:
           pattern: '^\[[ x]\] WHEN .+\.$'
           label: required
-          example: '[ ] [agent] WHEN a line holds a tab, the parser SHALL read it as a space.'
   - heading: Decisions
     level: 2
     blocks:
       - kind: bullet-list
         each:
-          template: '${id:decision-id} ${}, because ${}.'
+          template: "${id:decision-id} ${}, because ${}."
           key: id
           label: required
-          example: 'D-1 [human] The parser reads one line at a time, because a line is a unit.'
+```
+
+**`issue.example.md`**
+
+```markdown
+# Summary
+
+[human] **Scope**: the parser reads one line at a time.
+
+A second paragraph needs no label.
+
+## Criteria
+
+- [ ] [agent] WHEN a line holds a tab, the parser SHALL read it as a space.
+- [x] [human] WHEN a line is empty, the parser SHALL skip it.
+
+## Decisions
+
+- <a id="d-1"></a>D-1 [human] The parser reads one line at a time, because a line is a unit.
+- <a id="d-2"></a>D-2 [agent] The report names the line, because a writer looks for it.
 ```
 
 4. Check a document. In this one, the first criterion carries its label before the box, and the second decision carries none:
@@ -126,7 +143,7 @@ de:
     agent: KI
 ```
 
-7. Start a new document. The new document holds the headings and no example, and the guide that the command prints after it gives the example of each part with its label, where the rule requires a label, or where the rule allows one and the example carries one, in the words of the file that `--texts` names, or as its key:
+7. Start a new document. The new document holds the headings and no example, and the command names after it the complete example beside the schema, which shows each label as a document writes it:
 
 ```console
 $ tramlines new --schema issue.yaml
@@ -136,28 +153,10 @@ $ tramlines new --schema issue.yaml
 
 ## Decisions
 
-The guide of the new document: each part, its guidance, and its example.
-
-Section `# Summary`:
-
-  Block 1 (prose):
-    Example:
-      [agent] **Scope**: the parser reads one line at a time.
-
-Section `## Criteria`:
-
-  Block 1 (bullet-list):
-    Example:
-      - [ ] [agent] WHEN a line holds a tab, the parser SHALL read it as a space.
-
-Section `## Decisions`:
-
-  Block 1 (bullet-list):
-    Example:
-      - D-1 [human] The parser reads one line at a time, because a line is a unit.
+Example: issue.example.md
 ```
 
-A program that embeds tramlines gives the words of each label through `Host::label_words`, and names the label of a new document through `Host::scaffold_label`, as [Embed the engine in a program][sokf:how-to-embed-the-engine] shows.
+A program that embeds tramlines gives the words of each label through `Host::label_words`, and names the label of a new document through `Host::skeleton_label`, as [Embed the engine in a program][sokf:how-to-embed-the-engine] shows.
 
 ## Troubleshooting
 

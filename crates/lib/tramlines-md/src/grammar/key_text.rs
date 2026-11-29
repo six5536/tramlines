@@ -6,15 +6,14 @@
 
 use std::{cell::OnceCell, ops::Range};
 
-use tramlines_core::grammar::{KeyDerivation, Squashed, captured, squash};
+use tramlines_core::grammar::{KeyDerivation, Squashed, squash};
 
-use super::{Block, Schema, Section, Unit, Words, without};
 use crate::markdown;
 
 /// A key as the comparison of two keys reads it (`TLMD_287`): its text as
 /// its rule reads it, its text as written, and whether its rule reads its
 /// text as written. The text that writes it alone and its plain text are
-/// read only where a comparison or a scaffold needs them.
+/// read only where a comparison needs them.
 #[derive(Debug, Clone)]
 pub(crate) struct KeyText {
     /// The key as its rule reads it: in the reading of its unit, squashed,
@@ -44,16 +43,10 @@ impl KeyText {
         }
     }
 
-    /// The bytes of its unit's text that the key stands for.
-    pub(crate) fn written(&self) -> &str {
-        &self.written
-    }
-
     /// The key as its text writes it, squashed, where that text alone reads
-    /// as the key, and else the key as read: the text that a scaffold writes
-    /// for the key. A key that cuts a piece of markup in two, such as `*a-1`
-    /// of `*a-1 b*`, reads otherwise alone, so it is spelt as read, which
-    /// its twins share.
+    /// as the key, and else the key as read. A key that cuts a piece of
+    /// markup in two, such as `*a-1` of `*a-1 b*`, reads otherwise alone, so
+    /// it is spelt as read, which its twins share.
     pub(crate) fn spelt(&self) -> &str {
         self.spelt.get_or_init(|| {
             if self.verbatim {
@@ -145,70 +138,6 @@ pub(crate) fn written_key(
     })
     .unwrap_or(key)
     .to_string()
-}
-
-/// The key that `shape`, a shape as read, captures as `name` from `text`,
-/// a text of the schema that `read` reads, with its text as written, of a
-/// rule that reads its text as written where `verbatim`: as the check
-/// captures a key from a unit (`TLMD_259`).
-fn key_of_text(
-    text: &str,
-    read: fn(&str) -> markdown::Reading,
-    verbatim: bool,
-    key: impl Fn(&str) -> Option<(String, Option<Range<usize>>)>,
-    cut: impl Fn(&Squashed) -> Squashed,
-) -> Option<KeyText> {
-    let reading = read(text);
-    let squashed = cut(&Squashed::mapped(&reading.text, &reading.map));
-    let (got, at) = key(&squashed.text)?;
-    let written = written_key(text, &reading, &squashed, at, &got);
-    Some(KeyText::new(&got, &written, verbatim))
-}
-
-impl Section {
-    /// The key that the heading's example captures, as the check captures
-    /// the key of a heading: in its reading as a paragraph alone, with the
-    /// bytes of the example that it stands for (`TLMD_259`).
-    pub(crate) fn example_key(&self) -> Option<KeyText> {
-        let (name, example) = (self.heading.key.as_deref()?, self.heading.example.as_ref()?);
-        let shape = &self.heading.read;
-        key_of_text(
-            example,
-            markdown::reading,
-            false,
-            |t| {
-                let at = shape.captures(t).and_then(|c| Some(c.name(name)?.range()));
-                Some((captured(shape, name, t)?.key, at))
-            },
-            Squashed::clone,
-        )
-    }
-}
-
-impl Schema {
-    /// The key that `rule`, a unit rule of `block`, captures from `text`, an
-    /// example as written, as the check captures it from a unit: in the
-    /// reading of the rule, without its label in `words`, with the bytes of
-    /// the example that it stands for (`TLMD_248`, `TLMD_259`).
-    pub(crate) fn example_key(
-        &self,
-        words: &Words,
-        block: &Block,
-        rule: &Unit,
-        text: &str,
-    ) -> Option<KeyText> {
-        let formats = self.formats_of(rule);
-        key_of_text(
-            text,
-            rule.reader(),
-            !rule.reads_prose,
-            |t| Some((rule.key_in(formats, t)?, rule.key_span_in(formats, t))),
-            |squashed| match self.label_in(words, block, Some(rule), &squashed.text) {
-                Some(found) => without(squashed, &found.at),
-                None => squashed.clone(),
-            },
-        )
-    }
 }
 
 #[cfg(test)]

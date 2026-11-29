@@ -1,7 +1,7 @@
 ---
 type: ErrorReference
 id: errors-blocks
-title: 'Errors: blocks'
+title: "Errors: blocks"
 description: The errors that tramlines reports for the blocks of a section, their order, and the number of units in each block, and how to fix each one.
 order: 50
 ---
@@ -23,7 +23,7 @@ An item of a list contains a block beyond its text, such as a nested list, a cod
 
 ### Cause
 
-The rule of the item, under `each`, `sequence`, or `rules`, declares no `blocks`, so the item can contain only its own text. The item in the document contains a block after its first paragraph, such as a nested list, a code block, a blockquote, a heading, or a further paragraph. The error reports the line of the document where that block starts. The second message reports an item whose text Markdown reads as a block. For example, `- 1.` starts a numbered list, and `- > note` starts a blockquote. The command then checks no text of the item against its rule. No item can meet a rule whose shape asks for such text, and the check of the schema's scaffold reports that rule.
+The rule of the item, under `each`, `sequence`, or `rules`, declares no `blocks`, so the item can contain only its own text. The item in the document contains a block after its first paragraph, such as a nested list, a code block, a blockquote, a heading, or a further paragraph. The error reports the line of the document where that block starts. The second message reports an item whose text Markdown reads as a block. For example, `- 1.` starts a numbered list, and `- > note` starts a blockquote. The command then checks no text of the item against its rule. No item can meet a rule whose shape asks for such text, so a complete example that holds such an item fails too.
 
 ### Fix
 
@@ -42,7 +42,15 @@ sections:
     level: 1
     blocks:
       - kind: bullet-list
-        each: { template: '${}.', example: Open the lid. }
+        each: { template: "${}." }
+```
+
+**`note.example.md`**
+
+```markdown
+# Steps
+
+- Open the lid.
 ```
 
 **`note.md`**
@@ -106,7 +114,15 @@ sections:
   - heading: Note
     level: 1
     blocks:
-      - { kind: prose, example: Buy milk. }
+      - { kind: prose }
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
+
+Buy milk.
 ```
 
 **`note.md`**
@@ -174,8 +190,18 @@ sections:
   - heading: Groceries
     level: 1
     blocks:
-      - { kind: prose, example: For the week. }
-      - { kind: bullet-list, example: Milk }
+      - { kind: prose }
+      - { kind: bullet-list }
+```
+
+**`note.example.md`**
+
+```markdown
+# Groceries
+
+For the week.
+
+- Milk
 ```
 
 **`note.md`**
@@ -240,7 +266,16 @@ sections:
   - heading: Groceries
     level: 1
     blocks:
-      - { kind: bullet-list, min: 2, example: Milk }
+      - { kind: bullet-list, min: 2 }
+```
+
+**`note.example.md`**
+
+```markdown
+# Groceries
+
+- Milk
+- Eggs
 ```
 
 **`note.md`**
@@ -307,8 +342,7 @@ sections:
       - kind: bullet-list
         max:
           hard: 2
-          when-at-limit: 'Leave further items for the next trip.'
-        example: Milk
+          when-at-limit: "Leave further items for the next trip."
 ```
 
 **`note.md`**
@@ -376,8 +410,17 @@ sections:
     blocks:
       - kind: bullet-list
         sequence:
-          - { template: 'Name: ${}', example: 'Name: Ada' }
-          - { template: 'Email: ${}', example: 'Email: ada@example.com' }
+          - { template: "Name: ${}" }
+          - { template: "Email: ${}" }
+```
+
+**`note.example.md`**
+
+```markdown
+# Contact
+
+- Name: Ada
+- Email: ada@example.com
 ```
 
 **`note.md`**
@@ -443,8 +486,8 @@ sections:
     blocks:
       - kind: bullet-list
         sequence:
-          - { template: 'Name: ${}', example: 'Name: Ada' }
-          - { template: 'Email: ${}', example: 'Email: ada@example.com' }
+          - { template: "Name: ${}" }
+          - { template: "Email: ${}" }
 ```
 
 **`note.md`**
@@ -511,9 +554,19 @@ sections:
     level: 1
     blocks:
       - kind: prose
-        each: { template: 'Serves ${:int}.', example: Serves 4. }
+        each: { template: "Serves ${:int}." }
       - kind: prose
-        each: { template: 'Step ${:int}: ${}', example: 'Step 1: mix the batter.' }
+        each: { template: "Step ${:int}: ${}" }
+```
+
+**`note.example.md`**
+
+```markdown
+# Pancakes
+
+Serves 4.
+
+Step 1: mix the batter.
 ```
 
 **`note.md`**
@@ -559,7 +612,7 @@ A block in the document stands after a block that the schema declares later ([TL
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_169]: the <kind> block is out of place; the blocks are in the order the schema lists them (schema <id>, <place of the rule>)
+<file>:<line>: error[TLMD_169]: the <kind> block is out of place (schema <id>, <place of the rule>)
 ```
 
 ### Cause
@@ -584,9 +637,21 @@ sections:
   - heading: Config
     level: 1
     blocks:
-      - { kind: prose, example: The port to serve on. }
-      - { kind: code, lang: yaml, example: 'port: 80' }
+      - { kind: prose }
+      - { kind: code, lang: yaml }
 ```
+
+**`note.example.md`**
+
+````markdown
+# Config
+
+The port to serve on.
+
+```yaml
+port: 80
+```
+````
 
 The document puts the code block first:
 
@@ -604,7 +669,7 @@ The port to serve on.
 
 ```console
 $ tramlines validate --schema note.yaml note.md
-note.md:7: error[TLMD_169]: the prose block is out of place; the blocks are in the order the schema lists them (schema note, section "Config" block 1)
+note.md:7: error[TLMD_169]: the prose block is out of place (schema note, section "Config" block 1)
 1 error, 0 warnings
 [exit 1]
 ```
@@ -658,8 +723,18 @@ sections:
   - heading: Config
     level: 1
     blocks:
-      - { kind: code, lang: yaml, example: 'port: 80' }
+      - { kind: code, lang: yaml }
 ```
+
+**`note.example.md`**
+
+````markdown
+# Config
+
+```yaml
+port: 80
+```
+````
 
 **`note.md`**
 

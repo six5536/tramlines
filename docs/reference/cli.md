@@ -35,7 +35,7 @@ Docs: https://six5536.github.io/tramlines/
 
 ## tramlines validate
 
-`tramlines validate` checks the schema first, then each document against the schema. With no document, it checks the schema alone: its keys, its examples, and the scaffold of each combination of states.
+`tramlines validate` checks the schema first, then its guidance and the complete examples beside it, then each document against the schema, so that an error in a document can quote a correct line from an example. With no document, it checks the schema alone: its keys, the examples of its formats, the texts that its rules fix, the guidance, and the complete examples.
 
 ```console
 $ tramlines validate --help
@@ -50,7 +50,7 @@ Options:
       --schema <FILE>   The schema file, in YAML
       --formats <FILE>  A file of line formats and types that the schema can use
       --format <NAME>   Read every document in this format, whatever its extension: `md`
-      --texts <FILE>    A file of the words of each label and each limit's count, by language
+      --texts <FILE>    A file of the words of each label, by language
       --fix             Repair the headings and anchors that the schema derives, then check
       --json            One JSON object on stdout instead of text
       --query <EXPR>    A JMESPath expression applied to the JSON object. Requires --json
@@ -68,25 +68,41 @@ Options:
 - `--warnings`: list each warning in the report. Without it, the count line counts the warnings, and no line lists them.
 - `--json`, `--query <EXPR>`, `--github`: the form of the report, which [Report forms](#report-forms) describes.
 
+### The examples beside the schema
+
+A schema has a complete example of its document for each combination of its states, each in a file of its own beside the schema. For the schema `<dir>/<stem>.yaml`, the command reads as its examples the files in `<dir>` named `<stem>.example.md` and `<stem>.<states>.example.md`, and checks each one as a document at the states in its frontmatter. The name of an example spells those states, joined by hyphens in the order of the lifecycle, such as `issue.open-bug.example.md` for the states `state: open` and `kind: bug`. A schema with no lifecycle has one example, `<stem>.example.md`. Two schemas beside each other can fit one name, as `note.yaml` and `note.v2.yaml` both fit `note.v2.example.md`. The schema whose combination of states the name spells takes the file, or else the schema with the longer stem, so `note.v2.example.md` is an example of `note.v2.yaml`, and the command reads the lifecycle of a schema of `.yaml`, `.yml`, or `.json` beside the schema to tell.
+
+- A combination of states that no example has is an error on the schema, at the line of the lifecycle ([TL_145][sokf:tramlines:tramlines-spec#tl_145]).
+- A second example at the states of another is an error on the later of the two, where the examples whose names spell their states come first, each in the order of their names ([TL_146][sokf:tramlines:tramlines-spec#tl_146]).
+- A name that spells other states than the frontmatter of its file is an error on the example ([TL_149][sokf:tramlines:tramlines-spec#tl_149]).
+- The schema key `examples`, which held complete documents inside the schema, is deprecated: the command warns of it, and counts none of its documents as an example ([TL_147][sokf:tramlines:tramlines-spec#tl_147]).
+
+The command writes no example unless the command line also names it as a document. `--fix` then repairs the example, such as the anchors of its keys, and the command checks the examples again as the repairs leave them, so the report names each finding of the example once, after its repairs.
+
+### The guidance beside the schema
+
+The guidance of the schema `<dir>/<stem>.yaml` is the file `<dir>/<stem>.guidance.md`, where it exists: one Markdown document of the schema's advice to the writer. The text before its first heading is about the type as a whole, and each heading after it names one section of the schema, in the schema's order and at the section's level, as [Write examples and guidance][sokf:how-to-write-examples-and-guidance] shows. The command reports each fault of a heading on the guidance, at its line, and no error on a document prints the guidance. A schema with no such file has no guidance, which is no error. The guidance is no document of the schema's type, so leave it out of the documents that the command line names, such as with a glob that matches only the documents: the command checks each file that it names as a document. [Errors: guidance][sokf:errors-guidance] lists the errors.
+
 ## Formats
 
-| Format | Extensions |
-| --- | --- |
-| `md` | `.md`, `.markdown` |
+| Format | Extensions         |
+| ------ | ------------------ |
+| `md`   | `.md`, `.markdown` |
 
 If a document's extension matches no format, the command stops with error [TL_90][sokf:tramlines:tramlines-spec#tl_90], unless `--format` names one. Standard input has no extension. The command reads a file that starts with a UTF-8 byte order mark as the text after the mark. If `--format` names an unknown format, the command stops with error [TL_91][sokf:tramlines:tramlines-spec#tl_91].
 
 ## Output
 
-The command prints a `rewrote <path>` line for each file that `--fix` changed, one line for each error and listed warning, then a count:
+The command prints a `rewrote <path>` line for each file that `--fix` changed, one line for each error and listed warning, then a count, and, after a run without `--fix`, the count of the listed findings that `--fix` repairs, where there are any:
 
 ```text
 rewrote <path>
 <path>:<line>: <severity>[<KEY>]: <message>
 <n> errors, <m> warnings
+<k> fixable with `--fix`
 ```
 
-- `<path>` is the document path as you gave it on the command line, or the schema path.
+- `<path>` is the document path as you gave it on the command line, the schema path, or the path of an example: the directory of the schema as you gave it, joined with the name of the example.
 - `<line>` is the line number in the file. A finding with no line number has no `<line>:` part.
 - `<severity>` is `error` or `warning`. A rule with `severity: warn` raises a warning instead of an error.
 - `<KEY>` is the key of the criterion that the document or the schema breaks, such as `TL_54`. The error reference explains each one.
@@ -105,14 +121,25 @@ The command sorts the findings by path, then by line number. When an error stops
 ```yaml
 line-limit: 50
 frontmatter:
-  title:
-    example: Groceries
+  title: {}
 sections:
   - heading: { from: title }
     level: 1
     blocks:
       - kind: bullet-list
-        each: { template: "${item:word} x${n:int}", example: Milk x2 }
+        each: { template: "${item:word} x${n:int}" }
+```
+
+**`list.example.md`**
+
+```markdown
+---
+title: Groceries
+---
+
+# Groceries
+
+- Milk x2
 ```
 
 **`shopping.md`**
@@ -144,15 +171,17 @@ $ tramlines validate --schema list.yaml shopping.md --json --query 'errors[].key
 
 ## Exit codes
 
-| Code | Meaning |
-| --- | --- |
-| `0` | No errors. Warnings don't change the code. |
-| `1` | At least one error. |
-| `2` | The command line is wrong, a file is unreadable, or the command stopped on an error before it checked the documents. |
+| Code | Meaning                                                                                                              |
+| ---- | -------------------------------------------------------------------------------------------------------------------- |
+| `0`  | No errors. Warnings don't change the code.                                                                           |
+| `1`  | At least one error.                                                                                                  |
+| `2`  | The command line is wrong, a file is unreadable, or the command stopped on an error before it checked the documents. |
 
 ## tramlines new
 
-`tramlines new` prints a new document of a schema, its skeleton, which holds only what is true of it: its id and its title, the values that the schema fixes, its states, each required frontmatter key with no value where nothing gives one, and the headings and the texts that the schema fixes. It holds no example and no guidance. After it, on stderr, the command prints the guide of the document: each part at its states, in the order of the schema, whether it is optional, its guidance, and its example, the text that the scaffold for this document writes for the part. The guide leaves out an example that the document already holds. [Repair a document and start a new one][sokf:how-to-repair-and-start-documents] shows it at work, and [How a schema derives its scaffold][sokf:explanation-scaffolds] says why a new document holds no example.
+`tramlines new` prints a new document of a schema, its skeleton, which holds only what is true of it: its id and its title, the values that the schema fixes, its states, each required frontmatter key with no value where nothing gives one, and the headings and the texts that the schema fixes. It holds no example and no guidance. After it, on stderr, the command prints the guide of the document: the guidance of the schema, from the file `<stem>.guidance.md` beside it, as written, and then the path of the complete example for the document's states, which you can open to see a whole document of the kind. [Repair a document and start a new one][sokf:how-to-repair-and-start-documents] shows it at work, and [Complete examples and the skeleton][sokf:explanation-scaffolds] says why a new document holds no example.
+
+Before it writes anything, the command checks the schema, and the guidance and the complete examples beside it, as `tramlines validate` checks them. Where any of these checks reports an error, such as a combination of states with no example, the command prints no document, sends you to `tramlines validate` with the same `--schema`, `--formats`, and `--texts`, which lists the errors, and stops with exit code 2.
 
 ```console
 $ tramlines new --help
@@ -163,7 +192,7 @@ Usage: tramlines new [OPTIONS] --schema <FILE>
 Options:
       --schema <FILE>      The schema file, in YAML
       --formats <FILE>     A file of line formats and types that the schema can use
-      --texts <FILE>       A file of the words of each label and each limit's count, by language
+      --texts <FILE>       A file of the words of each label, by language
       --slug <SLUG>        Fills the `slug` hole of the id template
       --id <ID>            The id, for a template with a `seq` hole or for no template
       --title <TEXT>       The title. Default: the words of the slug, or of the id
@@ -172,98 +201,65 @@ Options:
   -h, --help               Print help
 ```
 
-- `--texts <FILE>`: a file of the texts for the lead of each limit and the words of each label, as [The words of a limit](#the-words-of-a-limit) and [The words of a label](#the-words-of-a-label) describe.
+- `--texts <FILE>`: a file of the words of each label, as [The words of a label](#the-words-of-a-label) describes.
 - `--state <KEY>=<STATE>`: the state of one lifecycle dimension, repeated for each dimension that you name. A dimension that you don't name takes its first state. The new document contains the parts that the states need, and no `only` marker.
 - `--slug <SLUG>`: fills the `slug` hole of the `id` template. A template with a `seq` hole needs the whole id from `--id`, because the number depends on the documents around the new one.
-- `--id <ID>`: the id, which must match the `id` template when the schema has one.
+- `--id <ID>`: the id, which must match the `id` template when the schema has one. An empty `--id` names no id.
 - `--title <TEXT>`: the title. Without it, the title is the words of the slug, or of the id, when the schema declares `title`.
-- `--json`: one JSON object, with the `id`, the `document`, and the `guide`, instead of the document and the guide. The `guide` is the guide that the engine returns, each part with its `example`. The object holds no `id` while the id is empty.
+- `--json`: one JSON object, with the `id`, the `document`, and the `guide`, instead of the document and the guide. The `guide` holds the `guidance`, or `null` where the schema has none, and the `examples`, each with its `path`, as stderr names it, and its `text`. The object holds no `id` while the id is empty.
 
 Without `--id`, `--slug`, and `--title`, the new document leaves the `id` and the `title` empty where the schema declares them, unless the `id` template renders the id from the states alone. The check of the new document reports [TL_143][sokf:errors-frontmatter#tl_143] on each empty required key until its writer fills it in.
 
-The command writes each heading, paragraph, and item that the schema binds to the id or the title from them. Before it prints the new document, it derives the scaffold with the id and the title, and checks it against the schema. Where the scaffold fails, or the derivation can't write the id or the title where the schema binds them, such as a title `<div>` in a paragraph, no document with that id and that title can pass, so the command prints no document, writes the first error to stderr after `the new document fails the schema`, and stops with exit code 2. It also stops where `--title` names a title other than the `const` that the schema fixes.
+The command writes each heading, paragraph, and item that the schema binds to the id or the title from them. Before it prints the new document, it checks the document against the schema. The errors on the parts that the document still lacks, such as a missing section or a key with no value, are for its writer to settle. Any other error, such as a title that fails its template, or a title `<div>` for a paragraph that the schema binds to it, which no paragraph can hold, shows that no document with that id and that title can pass, so the command prints no document, writes the first such error to stderr after `the new document fails the schema`, and stops with exit code 2. It refuses a title that no paragraph or item can hold, or that such a unit refuses with an error for inline HTML that its block doesn't accept or for a ban of its rule, wherever the schema binds one to it at the document's states, even in a part that the new document leaves out, such as a section whose heading varies. It also stops where `--title` names a title other than the `const` that the schema fixes.
 
-### The words of a limit
+### The words of a label
 
-The guidance of a part with a limit, in the guide of a new document and in a guidance line of the scaffold, holds a lead before the limit's `when-at-limit`. The lead states the count of the limit and what it counts, in the `language` of the schema. The command has English words of its own, which serve `en` and a tag such as `en-GB`:
+A schema that declares `labels` marks units with labels, such as `[human]`, as [Label the units of a part][sokf:how-to-label-units] describes. The command has no words of its own, so each label has its key as its words, as in `[human]`. To write a label in the `language` of the schema, give its words in a file of texts, and name the file with `--texts` for `tramlines validate` and for `tramlines new` alike, so that a document that `tramlines new` starts passes.
 
-- A hard limit: `At most 9 items. Never leave out or merge content to stay within the count. When at the limit:`
-- A soft limit: `Usually up to 1 paragraph. Never leave out or merge content to stay within the count. When at the limit:`
-- A hard limit of 0: `No items. Instead:`
-- A line rule that binds the format `node`: ``At most 9 `node` lines. Never leave out or merge content to stay within the count. When at the limit:``
-- A unit rule with the `rule-id` `wait`: ``At most 1 `wait` item. Never leave out or merge content to stay within the count. When at the limit:``
+The file is YAML: a map from each language tag to its texts. It has the shape of sokf's file of texts, so that one file can serve both tools. The command reads the entry `labels` of each language, a map from the key of each label to its words, and ignores every other entry, such as sokf's `description`, or the words of a limit that a file written for an earlier release of the command holds. It looks the words up by the schema's tag, ignoring case, then by the tag with its last subtags removed, one at a time, so a schema in `de-CH` takes the words of `de`. The words of another language serve that language alone, and a schema without `language` takes none. The command stops with exit code 2 on a file that isn't a map of language tags, on a language that the file gives twice or whose texts aren't a map, on an entry `labels` that isn't a map, and on words that aren't a string, hold a placeholder, are blank, hold a square bracket, or begin with `^`, and names the file and, where it can, the line.
 
-Where the schema declares no `language`, or the command has no words for its language, the guidance holds the limit in the syntax of the schema, such as `` `hard: 9`, `when-at-limit`: ``, before the `when-at-limit`.
+The command names no label for a new document, so each unit of the new document that carries a label takes the label that the `text` of its rule carries, or else the first label of the schema.
 
-`--texts <FILE>` names a file of texts in another language, or in English to replace the command's own words. The file is YAML: a map from each language tag to its texts. It has the shape of sokf's file of texts, so that one file can serve both tools. Each language holds these texts:
-
-- `limit`: `hard` and `soft`, each a template with `{count}` and, where it names the unit, `{unit}`, and `ban`, the template for a hard limit of 0, which needs no placeholder but can hold `{count}` and `{unit}`.
-- `rule-unit`: the unit of a rule that binds a format or has a `rule-id`, a template with `{name}` and `{unit}`, such as `` `{name}` {unit} ``.
-- `units`: the two forms of each unit, `one` for a count of 1 and `other` for any other count and for a ban. The units are `paragraph`, `item`, `row`, `line`, `fence`, `image`, `definition`, `repetition`, `value`, and `unit`.
-
-A text of the file for `en` replaces the same text of the command's English. The texts of another language serve that language alone: a German schema never takes the English words. The command looks a text up by the schema's tag, ignoring case, then by the tag with its last subtags removed, one at a time, so a schema in `de-CH` takes the texts of `de`. A limit keeps the syntax of the schema where the texts lack its template in that language, or the unit or the `rule-unit` that the template needs. The command ignores each entry that it doesn't use, such as sokf's `description`. It stops with exit code 2 on a file that isn't a map of language tags, and on a text of the wrong shape or with the wrong placeholders, and names the file and the line.
-
-This schema declares German, and the file gives the German texts:
+This schema declares German, its complete example and its guidance are written in German, and the file of texts gives the German words of its labels. The command's own line before the guidance stays in English:
 
 **`note.yaml`**
 
 ```yaml
 line-limit: 0
 language: de
+labels: [human, agent]
 sections:
   - heading: Notiz
     level: 1
     blocks:
       - kind: prose
-        max:
-          soft: 1
-          when-at-limit: Jede Aufgabe gehört in die folgende Liste.
-        example: Der Wasserkocher muss entkalkt werden.
-      - kind: bullet-list
-        max:
-          hard: 3
-          when-at-limit: Weitere Aufgaben gehören in die nächste Notiz.
         each:
-          template: 'Aufgabe: ${}'
-          example: 'Aufgabe: den Wasserkocher entkalken.'
+          text: Der Wasserkocher muss entkalkt werden.
+          label: required
+      - kind: bullet-list
+        each:
+          template: "Aufgabe: ${}"
 ```
 
-**`texts.yaml`**
+**`note.example.md`**
 
-```yaml
-de:
-  limit:
-    hard: "Höchstens {count} {unit}. An der Grenze:"
-    soft: "Meist bis zu {count} {unit}. An der Grenze:"
-    ban: "Keine {unit}. Stattdessen:"
-  rule-unit: "{unit} `{name}`"
-  units:
-    paragraph: { one: Absatz, other: Absätze }
-    item: { one: Punkt, other: Punkte }
-```
-
-```console
-$ tramlines new --schema note.yaml --texts texts.yaml
+```markdown
 # Notiz
 
-The guide of the new document: each part, its guidance, and its example.
+[KI] Der Wasserkocher muss entkalkt werden.
 
-Section `# Notiz`:
-
-  Block 1 (prose):
-    Meist bis zu 1 Absatz. An der Grenze: Jede Aufgabe gehört in die folgende Liste.
-    Example:
-      Der Wasserkocher muss entkalkt werden.
-
-  Block 2 (bullet-list):
-    Höchstens 3 Punkte. An der Grenze: Weitere Aufgaben gehören in die nächste Notiz.
-    Example:
-      - Aufgabe: den Wasserkocher entkalken.
+- Aufgabe: den Wasserkocher entkalken.
 ```
 
-### The words of a label
+**`note.guidance.md`**
 
-A schema that declares `labels` marks units with labels, such as `[human]`, as [Label the units of a part][sokf:how-to-label-units] describes. The command has no words of its own for a label, so each label has its key as its words, as in `[human]`. To write a label in the `language` of the schema, give its words in the entry `labels` of that language in the file of texts: a map from the key of each label to its words. The command looks the words up as it looks up a text of a limit. It stops with exit code 2 on an entry `labels` that isn't a map, and on words that aren't a string, hold a placeholder, are blank, hold a square bracket, or begin with `^`. The command names no label for a new document, so each unit takes the label of its example, or else the first label of the schema.
+```markdown
+Eine Notiz hält fest, was an einem Gerät im Haushalt zu tun ist.
+
+# Notiz
+
+Der Absatz nennt das Gerät, und jede Aufgabe ist ein Punkt der Liste.
+```
 
 **`texts.yaml`**
 
@@ -274,7 +270,24 @@ de:
     agent: KI
 ```
 
-With this file, a German schema accepts `[Mensch]` and `[KI]`, and `tramlines validate --fix` writes `[Mensch]` in place of `[human]`.
+```console
+$ tramlines new --schema note.yaml --texts texts.yaml
+# Notiz
+
+[Mensch] Der Wasserkocher muss entkalkt werden.
+
+The guidance of the new document:
+
+Eine Notiz hält fest, was an einem Gerät im Haushalt zu tun ist.
+
+# Notiz
+
+Der Absatz nennt das Gerät, und jede Aufgabe ist ein Punkt der Liste.
+
+Example: note.example.md
+```
+
+With this file, the German schema accepts `[Mensch]` and `[KI]`, and `tramlines validate --fix` writes `[Mensch]` in place of `[human]`.
 
 ## tramlines info
 
@@ -294,13 +307,19 @@ With this file, a German schema accepts `[Mensch]` and `[KI]`, and `tramlines va
 # yaml-language-server: $schema=https://six5536.github.io/tramlines/tramlines-md.schema.json
 ```
 
-The JSON Schema checks the keys and the types of their values, the syntax of a `language` tag subtag by subtag, as the command checks it, and that an entry of `rules` or `lines` with a `max` binds a `format` or declares a `rule-id`. The command checks the rest, such as the regular expressions, the examples, and the references between rules.
+The JSON Schema checks the keys and the types of their values, and the syntax of a `language` tag subtag by subtag, as the command checks it. The command checks the rest, such as the regular expressions, the examples, and the references between rules.
 
 <!-- sokf:links -->
 
 [sokf:errors-frontmatter#tl_143]: /docs/reference/errors-frontmatter.md#tl_143
-[sokf:explanation-scaffolds]: /docs/explanation/scaffolds.md
+[sokf:errors-guidance]: /docs/reference/errors-guidance.md
+[sokf:explanation-scaffolds]: /docs/explanation/examples.md
 [sokf:how-to-label-units]: /docs/how-to/label-units.md
 [sokf:how-to-repair-and-start-documents]: /docs/how-to/repair-and-start-documents.md
+[sokf:how-to-write-examples-and-guidance]: /docs/how-to/write-examples-and-guidance.md
+[sokf:tramlines:tramlines-spec#tl_145]: /knowledge/spec/tramlines-spec.md#tl_145
+[sokf:tramlines:tramlines-spec#tl_146]: /knowledge/spec/tramlines-spec.md#tl_146
+[sokf:tramlines:tramlines-spec#tl_147]: /knowledge/spec/tramlines-spec.md#tl_147
+[sokf:tramlines:tramlines-spec#tl_149]: /knowledge/spec/tramlines-spec.md#tl_149
 [sokf:tramlines:tramlines-spec#tl_90]: /knowledge/spec/tramlines-spec.md#tl_90
 [sokf:tramlines:tramlines-spec#tl_91]: /knowledge/spec/tramlines-spec.md#tl_91

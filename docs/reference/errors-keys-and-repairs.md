@@ -1,7 +1,7 @@
 ---
 type: ErrorReference
 id: errors-keys-and-repairs
-title: 'Errors: keys and repairs'
+title: "Errors: keys and repairs"
 description: The errors that tramlines reports for keys and their anchors, and for the text that a repair rewrites to match the frontmatter or the schema.
 order: 72
 ---
@@ -17,8 +17,8 @@ A key has the same slug as another key or as a heading of the document, so the t
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_101]: key `<key>` has the slug `<slug>` of the heading at line <line>; keys and headings share one namespace (schema <id>, <place of the rule>)
-<file>:<line>: error[TLMD_101]: key `<key>` has the slug `<slug>` of key `<other key>` at line <line>; each key needs a slug of its own (schema <id>, <place of the rule>)
+<file>:<line>: error[TLMD_101]: key `<key>` has the slug `<slug>` of the heading at line <line> (schema <id>, <place of the rule>)
+<file>:<line>: error[TLMD_101]: key `<key>` has the slug `<slug>` of key `<other key>` at line <line> (schema <id>, <place of the rule>)
 ```
 
 ### Cause
@@ -45,7 +45,14 @@ sections:
         each:
           template: "${name:word}: ${}"
           key: name
-          example: "milk: two litres"
+```
+
+**`pantry.example.md`**
+
+```markdown
+# Pantry
+
+- <a id="shelf"></a>shelf: the top shelf
 ```
 
 The key `pantry` has the slug of the heading `Pantry`:
@@ -60,7 +67,7 @@ The key `pantry` has the slug of the heading `Pantry`:
 
 ```console
 $ tramlines validate --schema pantry.yaml pantry.md
-pantry.md:3: error[TLMD_101]: key `pantry` has the slug `pantry` of the heading at line 1; keys and headings share one namespace (schema pantry, section "Pantry")
+pantry.md:3: error[TLMD_101]: key `pantry` has the slug `pantry` of the heading at line 1 (schema pantry, section "Pantry")
 1 error, 0 warnings
 [exit 1]
 ```
@@ -140,7 +147,7 @@ A key has no anchor, an anchor isn't where its key is, an anchor names no key, o
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_109]: key `<key>` has no anchor; its repair writes `<a id="<slug>"></a>` before it
+<file>:<line>: error[TLMD_109]: key `<key>` has no anchor `<a id="<slug>"></a>`
 <file>:<line>: error[TLMD_109]: the anchor `#<slug>` is not where its key `<key>` is; its repair moves it
 <file>:<line>: error[TLMD_109]: the anchor `#<slug>` names no key of this document; its repair removes it
 <file>:<line>: error[TLMD_109]: the anchor `#<slug>` occurs more than once; its repair keeps one
@@ -152,7 +159,7 @@ Each key that a rule captures needs one anchor, `<a id="<slug>"></a>`, so that a
 
 ### Fix
 
-In the document, write the anchor that the message names in the place where it belongs, and delete any extra or orphaned anchor. `tramlines validate --fix` does both.
+In the document, write the anchor that the message names in the place where it belongs, and delete any extra or orphaned anchor. `tramlines validate --fix` does both: it writes a missing anchor before its key, moves an anchor to its key, keeps one anchor of several, and removes an anchor that names no key.
 
 ### Example
 
@@ -168,8 +175,9 @@ This example uses the `pantry.yaml` of [TLMD_101](#tlmd_101). The key `milk` has
 
 ```console
 $ tramlines validate --schema pantry.yaml pantry.md
-pantry.md:3: error[TLMD_109]: key `milk` has no anchor; its repair writes `<a id="milk"></a>` before it
+pantry.md:3: error[TLMD_109]: key `milk` has no anchor `<a id="milk"></a>`
 1 error, 0 warnings
+1 fixable with `--fix`
 [exit 1]
 ```
 
@@ -216,12 +224,21 @@ This schema requires the level-1 heading to equal the frontmatter `title`:
 ```yaml
 line-limit: 0
 frontmatter:
-  title:
-    example: Groceries
+  title: {}
 sections:
   - heading: { from: title }
     level: 1
     blocks: []
+```
+
+**`list.example.md`**
+
+```markdown
+---
+title: Groceries
+---
+
+# Groceries
 ```
 
 The heading of this document differs from its title:
@@ -240,6 +257,7 @@ title: Groceries
 $ tramlines validate --schema list.yaml list.md
 list.md:5: error[TLMD_165]: heading `Shopping` must equal the frontmatter `title`: `Groceries` (schema list, section "<title>")
 1 error, 0 warnings
+1 fixable with `--fix`
 [exit 1]
 ```
 
@@ -268,16 +286,16 @@ A paragraph or an item is bound to a frontmatter value that no paragraph or item
 
 ```text
 <file>:<line>: error[TLMD_276]: the frontmatter `<key>` is empty, which no <unit> can hold (schema <id>, key `<key>`)
-<file>:<line>: error[TLMD_276]: the frontmatter `<key>` holds `<value>`, which no <unit> can hold: on a line of its own it starts <block> (schema <id>, key `<key>`)
+<file>:<line>: error[TLMD_276]: the frontmatter `<key>` holds `<value>`, which no <unit> can hold: it starts <block> (schema <id>, key `<key>`)
 ```
 
 ### Cause
 
-The schema declares `text: { from: <key> }` on the rule of a paragraph or an item, and no text of that kind reads as the value of the key. A paragraph holds some text, so an empty value has none. A line that starts with an HTML tag, such as `<div>`, starts an HTML block, and an escaped `\<div>` reads as other text. The error is on the line of the key in the frontmatter, and `tramlines validate --fix` leaves the unit as it stands. A value that starts another block, such as `# x` or `- x`, is no error: the repair writes it with a backslash before the punctuation character that starts the block.
+The schema declares `text: { from: <key> }` on the rule of a paragraph or an item, and no text of that kind reads as the value of the key. A paragraph holds some text, so an empty value has none. A line that starts with an HTML tag, such as `<div>`, starts an HTML block, and an escaped `\<div>` reads as other text. A value of images alone, such as `![a](b)`, makes an image block, and an escape that would make a paragraph of it turns the image into other text. The error is on the line of the key in the frontmatter, and `tramlines validate --fix` leaves the unit as it stands. A value that starts another block, such as `# x` or `- x`, is no error: the repair writes it with a backslash before the punctuation character that starts the block.
 
 ### Fix
 
-In the frontmatter, give the key a value that a paragraph or an item can hold, such as text before the tag.
+In the frontmatter, give the key a value that a paragraph or an item can hold, such as text before the tag or beside the image.
 
 ### Example
 
@@ -288,8 +306,7 @@ This schema binds the paragraph of the list to the frontmatter `description`:
 ```yaml
 line-limit: 0
 frontmatter:
-  description:
-    example: What to buy this week.
+  description: {}
 sections:
   - heading: List
     level: 1
@@ -297,6 +314,18 @@ sections:
       - kind: prose
         each:
           text: { from: description }
+```
+
+**`list.example.md`**
+
+```markdown
+---
+description: What to buy this week.
+---
+
+# List
+
+What to buy this week.
 ```
 
 The description of this document is an HTML tag:
@@ -315,7 +344,7 @@ What to buy this week.
 
 ```console
 $ tramlines validate --schema list.yaml list.md
-list.md:2: error[TLMD_276]: the frontmatter `description` holds `<div>`, which no paragraph can hold: on a line of its own it starts an HTML block (schema list, key `description`)
+list.md:2: error[TLMD_276]: the frontmatter `description` holds `<div>`, which no paragraph can hold: it starts an HTML block (schema list, key `description`)
 1 error, 0 warnings
 [exit 1]
 ```
@@ -366,8 +395,7 @@ This schema binds the paragraph of the list to the frontmatter `description`, an
 ```yaml
 line-limit: 0
 frontmatter:
-  description:
-    example: What to buy this week.
+  description: {}
 sections:
   - heading: List
     level: 1
@@ -375,6 +403,18 @@ sections:
       - kind: prose
         each:
           text: { from: description }
+```
+
+**`list.example.md`**
+
+```markdown
+---
+description: What to buy this week.
+---
+
+# List
+
+What to buy this week.
 ```
 
 The description holds a tag:
@@ -447,7 +487,6 @@ line-limit: 0
 frontmatter:
   description:
     optional: true
-    example: What to buy this week.
 sections:
   - heading: List
     level: 1
@@ -455,6 +494,18 @@ sections:
       - kind: prose
         each:
           text: { from: description }
+```
+
+**`list.example.md`**
+
+```markdown
+---
+description: What to buy this week.
+---
+
+# List
+
+What to buy this week.
 ```
 
 This document has no `description`:
@@ -529,6 +580,14 @@ sections:
     blocks: []
 ```
 
+**`recipe.example.md`**
+
+```markdown
+# Recipe
+
+## Method
+```
+
 This document still contains `Steps`:
 
 **`recipe.md`**
@@ -543,6 +602,7 @@ This document still contains `Steps`:
 $ tramlines validate --schema recipe.yaml recipe.md
 recipe.md:3: error[TLMD_137]: heading `Steps` was renamed; it is now `Method` (schema recipe, section "Method")
 1 error, 0 warnings
+1 fixable with `--fix`
 [exit 1]
 ```
 
@@ -568,7 +628,7 @@ A section declares `renamed-from`, but its heading is a template or a pattern ([
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_143]: `renamed-from` beside a heading that varies: a former heading is rewritten to exact text
+<file>:<line>: error[TLMD_143]: `renamed-from` beside a heading that varies
 ```
 
 ### Cause
@@ -588,7 +648,7 @@ This section declares a heading that varies, and a former heading:
 ```yaml
 line-limit: 0
 sections:
-  - heading: { template: "Week ${n:int}", example: Week 1 }
+  - heading: { template: "Week ${n:int}" }
     renamed-from: Plan
     level: 1
     blocks: []
@@ -602,7 +662,7 @@ sections:
 
 ```console
 $ tramlines validate --schema plan.yaml plan.md
-plan.yaml:4: error[TLMD_143]: `renamed-from` beside a heading that varies: a former heading is rewritten to exact text
+plan.yaml:4: error[TLMD_143]: `renamed-from` beside a heading that varies
 1 error, 0 warnings
 [exit 1]
 ```
@@ -614,9 +674,15 @@ Delete `renamed-from`:
 ```yaml
 line-limit: 0
 sections:
-  - heading: { template: "Week ${n:int}", example: Week 1 }
+  - heading: { template: "Week ${n:int}" }
     level: 1
     blocks: []
+```
+
+**`plan.example.md`**
+
+```markdown
+# Week 1
 ```
 
 ```console
@@ -654,6 +720,12 @@ sections:
     blocks: []
 ```
 
+**`recipe.example.md`**
+
+```markdown
+# Recipe
+```
+
 This document underlines its heading:
 
 **`recipe.md`**
@@ -667,6 +739,7 @@ Recipe
 $ tramlines validate --schema recipe.yaml recipe.md
 recipe.md:1: error[TLMD_138]: heading `Recipe` is setext; write it as ATX (schema recipe)
 1 error, 0 warnings
+1 fixable with `--fix`
 [exit 1]
 ```
 

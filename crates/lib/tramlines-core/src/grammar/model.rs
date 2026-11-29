@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use serde::Serialize;
 
-use super::{FormatRegistry, IdTemplate, Shape};
+use super::{FormatRegistry, IdTemplate, Shape, Taken};
 use crate::{Severity, Spanned};
 
 /// The scope of a captured key.
@@ -298,7 +298,6 @@ impl FmFormat {
 
 // sokf:begin limit
 /// Whether a limit is checked: grammar `limit` declares `soft` or `hard`.
-// sokf-implements: MD-13_AC-3
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum LimitKind {
@@ -356,35 +355,6 @@ pub struct FrontmatterConstraint {
     pub max: Option<Limit>,
     /// `optional`.
     pub optional: bool,
-    /// `example`: a value of the kind this key demands.
-    pub example: Option<String>,
-    /// `guidance`: what the example cannot say, written on a comment line before the key.
-    pub guidance: Option<String>,
-}
-
-impl FrontmatterConstraint {
-    /// The value that the schema fixes for the key in a scaffold at
-    /// `states`: its `const`, else the `id` template rendered with its
-    /// sequence at one and the slug `example`, else its `example`.
-    pub fn fixed_value(&self, states: &States) -> Option<String> {
-        if let Some(v) = &self.const_ {
-            return Some(v.clone());
-        }
-        if let Some(t) = &self.id_template
-            && let Ok(v) = t.render_with(1, t.has_slug().then_some("example"), states)
-        {
-            return Some(v);
-        }
-        self.example.clone()
-    }
-
-    /// The value that a scaffold at `states` writes for a declared key:
-    /// [`FrontmatterConstraint::fixed_value`], else the first value of its
-    /// `enum`.
-    pub fn scaffold_value(&self, states: &States) -> Option<String> {
-        self.fixed_value(states)
-            .or_else(|| self.enum_.as_ref()?.first().cloned())
-    }
 }
 
 /// Grammar `lifecycle-dimension`.
@@ -394,8 +364,6 @@ pub struct LifecycleDimension {
     pub key: String,
     /// `states`.
     pub states: Vec<String>,
-    /// `guidance`: what the states mean, written on a comment line before the key.
-    pub guidance: Option<String>,
     /// The line in the schema.
     pub line: usize,
     /// The keys a host's extension adds, as written: the host lowers what
@@ -404,7 +372,7 @@ pub struct LifecycleDimension {
 }
 
 impl LifecycleDimension {
-    /// The state that a scaffold at `states` writes for the dimension: the
+    /// The state that a skeleton at `states` writes for the dimension: the
     /// first that `states` gives it, else its first state.
     pub fn state_in<'a>(&'a self, states: &'a States) -> Option<&'a String> {
         states
@@ -415,7 +383,11 @@ impl LifecycleDimension {
     }
 }
 
-/// Grammar `example`.
+/// Grammar `example`: an entry of the deprecated key `examples`.
+#[deprecated(
+    since = "0.7.0",
+    note = "a schema's complete examples now live in files of their own, which the host passes to `tramlines_md::check::check_examples`"
+)]
 #[derive(Debug, Clone)]
 pub struct Example {
     /// `document`.
@@ -441,16 +413,26 @@ pub struct CoreSchema {
     pub prohibited_patterns: Vec<super::Prohibition>,
     /// The registry as this schema sees it.
     pub formats: FormatRegistry,
-    /// `guidance`: what the schema says that no example can.
-    pub guidance: Option<String>,
     /// `language`: the BCP 47 tag of the language of the schema's text.
     pub language: Option<String>,
-    /// `examples`.
+    /// `examples`: the complete documents that the schema holds.
+    #[expect(
+        deprecated,
+        reason = "because the deprecated key `examples` still lowers until a release removes it"
+    )]
+    #[deprecated(
+        since = "0.7.0",
+        note = "a schema's complete examples now live in files of their own, which the host passes to `tramlines_md::check::check_examples`"
+    )]
     pub examples: Vec<Example>,
     /// The line of the schema where it is written.
     pub line: usize,
     /// The line of each key of the schema, by the key.
     pub key_lines: BTreeMap<String, usize>,
+    /// The value of each frontmatter key in the complete examples, by the
+    /// key, which `check_examples` of a format library keeps and a finding
+    /// on a value that fails its shape shows (`TL_150`).
+    pub taken: Taken<String>,
 }
 // sokf:end core-schema
 
@@ -464,11 +446,15 @@ impl CoreSchema {
             frontmatter_open: true,
             prohibited_patterns: vec![],
             formats: FormatRegistry::default(),
-            guidance: None,
             language: None,
+            #[expect(
+                deprecated,
+                reason = "because the deprecated key `examples` still lowers until a release removes it"
+            )]
             examples: vec![],
             line: 0,
             key_lines: BTreeMap::new(),
+            taken: Taken::default(),
         }
     }
 
@@ -600,7 +586,6 @@ mod tests {
         let lifecycle = [LifecycleDimension {
             key: "plan".into(),
             states: vec!["unplanned".into(), "planned".into()],
-            guidance: None,
             line: 0,
             extensions: BTreeMap::new(),
         }];

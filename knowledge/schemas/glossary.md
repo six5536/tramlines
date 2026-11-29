@@ -5,9 +5,8 @@ title: Glossary schema
 description: The canonical definitions of terms used throughout this project.
 ---
 
-<!-- prettier-ignore -->
-````yaml
-line-limit: 2000
+```yaml
+line-limit: 0
 
 guidance: >
   A glossary defines each term that the documents of a knowledge store use, so that no
@@ -24,13 +23,13 @@ frontmatter:
   type:
     const: Glossary
   id:
-    template: 'glossary-${:slug}'
+    template: "glossary-${:slug}"
   description:
-    example: 'The terms that the plumber''s documents use for messages, ports, and rules.'
+    example: "The terms that the plumber's documents use for messages, ports, and rules."
 
 types:
-  term: '[^*]+'
-  definition: '[A-Z].*'
+  term: "[^*]+"
+  definition: "[A-Z].*"
 
 sections:
   - heading: { from: title }
@@ -43,16 +42,16 @@ sections:
         guidance: >
           The prose says what the glossary defines, where its title and description leave it
           unclear. Each term's entry holds the term's detail.
-        example: 'This glossary defines each term that the documents of the plumber use for its own domain.'
+        example: "This glossary defines each term that the documents of the plumber use for its own domain."
       - kind: bullet-list
         guidance: The contents list has one item for each level-2 section, in order, and each item links to its section's heading.
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Messages](#messages)'
-            - '[Rules](#rules)'
+            - "[Messages](#messages)"
+            - "[Rules](#rules)"
 
-  - heading: { template: '${}', example: Messages }
+  - heading: { template: "${}", example: Messages }
     level: 2
     optional: true
     repeat: true
@@ -81,11 +80,11 @@ sections:
           another. When a specification defines a term, the item summarises the definition,
           and a footnote and a `sources` entry cite the specification.
         each:
-          template: '**${term:term}**: ${:definition}'
+          template: "**${term:term}**: ${:definition}"
           key: term
           unique: knowledge
           example:
-            - '**Click attribute**: The attribute `click`, whose value is the position of the cursor in the data of a message. When a message has this attribute, the plumber sends only the part of the data that the patterns of the matching rule set match around that position.'
-            - '**Message**: The unit that the plumber passes between programs. It has six header lines, followed by the data. The header lines give the source application, the destination port, the working directory, the type of the data, the attributes, and the length of the data.'
-            - '**Port**: A file in `/mnt/plumb`, such as `edit` or `image`, from which programs read the messages for one kind of work. Each program that has opened the port receives one copy of each message sent to the port.'
-````
+            - "**Click attribute**: The attribute `click`, whose value is the position of the cursor in the data of a message. When a message has this attribute, the plumber sends only the part of the data that the patterns of the matching rule set match around that position."
+            - "**Message**: The unit that the plumber passes between programs. It has six header lines, followed by the data. The header lines give the source application, the destination port, the working directory, the type of the data, the attributes, and the length of the data."
+            - "**Port**: A file in `/mnt/plumb`, such as `edit` or `image`, from which programs read the messages for one kind of work. Each program that has opened the port receives one copy of each message sent to the port."
+```

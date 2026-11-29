@@ -495,8 +495,15 @@ mod tests {
     // sokf-tests: TL_103
     #[test]
     fn the_core_keys_are_checked_against_the_core_grammar() {
-        let found = check("line-limit: 0\nfrontmatter:\n  title:\n    example: A\n");
+        let found = check("line-limit: 0\nfrontmatter:\n  title:\n    optional: true\n");
         assert!(found.is_empty(), "{found:?}");
+        // A frontmatter key carries no example: the complete examples show
+        // its value.
+        let found = check("line-limit: 0\nfrontmatter:\n  title:\n    example: A\n");
+        assert!(
+            found.iter().any(|m| m.contains("unknown key `example`")),
+            "{found:?}"
+        );
         let out = check(
             "frontmatter:\n  title:\n    format: nope\n    list: 1\nlifecycle:\n  - key: Not Slug\n    states: [a]\nsections: []\n",
         );

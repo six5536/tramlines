@@ -29,11 +29,9 @@ The meeting-note schema requires a `title` and a `date` in the frontmatter, a he
 ```yaml
 line-limit: 200
 frontmatter:
-  title:
-    example: Planning meeting
+  title: {}
   date:
     pattern: '^\d{4}-\d{2}-\d{2}$'
-    example: '2026-09-14'
 sections:
   - heading: { from: title }
     level: 1
@@ -42,19 +40,41 @@ sections:
     level: 2
     blocks:
       - kind: bullet-list
-        example: Ana Lima
   - heading: Decisions
     level: 2
     blocks:
       - kind: bullet-list
-        example: Ship the beta on 1 October.
   - heading: Actions
     level: 2
     blocks:
       - kind: bullet-list
         each:
-          template: '${owner:word}: ${}'
-          example: 'Ana: book the room for the launch'
+          template: "${owner:word}: ${}"
+```
+
+**`schemas/meeting.example.md`**
+
+```markdown
+---
+title: Planning meeting
+date: 2026-09-14
+---
+
+# Planning meeting
+
+## Attendees
+
+- Ana Lima
+- Ben Okafor
+
+## Decisions
+
+- Ship the beta on 1 October.
+
+## Actions
+
+- Ana: book the room for the launch
+- Ben: write the release notes
 ```
 
 Add the first note:
@@ -236,11 +256,9 @@ Require each decision to end with a full stop, as a warning:
 ```yaml
 line-limit: 200
 frontmatter:
-  title:
-    example: Planning meeting
+  title: {}
   date:
     pattern: '^\d{4}-\d{2}-\d{2}$'
-    example: '2026-09-14'
 sections:
   - heading: { from: title }
     level: 1
@@ -249,7 +267,6 @@ sections:
     level: 2
     blocks:
       - kind: bullet-list
-        example: Ana Lima
   - heading: Decisions
     level: 2
     blocks:
@@ -257,14 +274,12 @@ sections:
         each:
           pattern: '\.$'
           severity: warn
-          example: Ship the beta on 1 October.
   - heading: Actions
     level: 2
     blocks:
       - kind: bullet-list
         each:
-          template: '${owner:word}: ${}'
-          example: 'Ana: book the room for the launch'
+          template: "${owner:word}: ${}"
 ```
 
 A note written after the change leaves out the full stop:

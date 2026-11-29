@@ -52,7 +52,7 @@ schema:
         gives the words of each label in the language of the schema, and a label whose
         host gives none has its key as its words. A block or a unit rule that declares
         `label` needs this key.
-# sokf:end schema
+  # sokf:end schema
   # sokf:begin section
   section:
     common: true
@@ -70,8 +70,7 @@ schema:
         doc: >
           The heading. It is the exact text, `{ from: <key> }` for the frontmatter value,
           or a `heading` rule for a heading that varies or captures a key. A string
-          contains no hole. Write a heading that varies as a template, and give the
-          template an example.
+          contains no hole. Write a heading that varies as a template.
       renamed-from:
         type: string-or-list
         doc: >
@@ -163,29 +162,12 @@ schema:
           maps does. When absent, the rule always applies. The engine reports on the
           schema a dimension or state that the lifecycle doesn't declare, an empty list, a
           dimension with no state, or `only` without a lifecycle.
-      guidance:
-        type: string
-        doc: >
-          What an example can't show about this section. The engine writes it into the
-          scaffold before the section's heading.
-      examples:
-        type: list
-        of: string
-        doc: >
-          Further occurrences of a section that declares `repeat: true`. Each is the whole
-          markdown text of one occurrence: a heading of the section's level, its body, and
-          any sections inside it. The scaffold writes the occurrence that it derives from
-          the rules, then each text, in order and unchanged. A section that declares
-          `for-each-key-of` occurs once for each key of another rule: the scaffold writes
-          the occurrence of the first key from the rules, the occurrence of each later key
-          from the next text, and the occurrences that remain after the last text from
-          the rules. The engine checks each text as part of the scaffold.
   # sokf:end section
   # sokf:begin heading
   heading:
     doc: >
-      A section's heading as a unit rule. It defines the heading's shape, the key that it
-      captures, and an example of the heading. A repeated section is cited by its key.
+      A section's heading as a unit rule. It defines the heading's shape and the key that
+      it captures. A repeated section is cited by its key.
     exactly-one-of:
       - text
       - template
@@ -223,9 +205,6 @@ schema:
         doc: >
           Where the key's prefix must come from. The key must start with a prefix that the
           derivation allows, followed by the separator.
-      example:
-        type: string
-        doc: A heading of the kind that the template or the pattern requires.
   # sokf:end heading
   # sokf:begin preamble
   preamble:
@@ -241,11 +220,6 @@ schema:
       blocks-ordered:
         type: boolean
         doc: As for a section's `blocks-ordered`.
-      guidance:
-        type: string
-        doc: >
-          What an example can't show about the preamble. The engine writes it into the
-          scaffold before the preamble.
   # sokf:end preamble
   # sokf:begin block
   block:
@@ -342,14 +316,6 @@ schema:
         doc: >
           The tag or tags that the fence must have, or `any`. A code block requires this
           key. An untagged fence is always an error.
-      fence:
-        type: integer
-        requires:
-          kind: code
-        doc: >
-          The least number of backticks of the fence that a scaffold writes, which no check
-          reads, so that a block whose content holds a fence of three gets a longer one. When
-          absent, the least is three.
       columns:
         type: list
         of: string
@@ -363,17 +329,6 @@ schema:
         requires:
           kind: table
         doc: Set to `true` to accept further columns after the declared ones.
-      example-columns:
-        type: list
-        of: string
-        requires:
-          kind: table
-        doc: >
-          The header row of the scaffold of a table block that declares `columns: []` and
-          `columns-open: true`, whose columns vary from document to document. The scaffold
-          writes it before the rows of the example, with each `|` in a name escaped, and each
-          row that the scaffold writes has one cell for each of its columns. The list names at
-          least one column.
       source-pattern:
         type: string
         format: regex
@@ -415,17 +370,6 @@ schema:
       only:
         type: condition
         doc: As for a section's `only`.
-      example:
-        type: string-or-list
-        doc: >
-          The text of one of this block's units, or a list of such texts. The engine uses
-          it for every unit whose rule has no text or example of its own. A list gives
-          those units in order, as the list of a unit rule does.
-      guidance:
-        type: string
-        doc: >
-          What an example can't show about this block. The engine writes it into the
-          scaffold before the block.
   # sokf:end block
   # sokf:begin unit
   unit:
@@ -501,12 +445,10 @@ schema:
         type: string
         format: slug
         doc: >
-          The name of this rule. The rule's findings name the rule by it, and so do the
-          words that a host writes before the `when-at-limit` of its limit. The name
-          holds no keys, and no other rule references it, so several unit rules can
-          share it. A rule under `rules` or `lines` that declares `max` and binds no
-          format must declare one. Name it after what the rule counts, such as `wait`
-          for a rule that selects the items that begin with `wait`.
+          The name of this rule, by which the rule's findings name it. The name holds
+          no keys, and no other rule references it, so several unit rules can share it.
+          Name it after what the rule counts, such as `wait` for a rule that selects the
+          items that begin with `wait`.
       key-of:
         type: string
         format: slug
@@ -577,9 +519,7 @@ schema:
           Blank lines don't count. A line that no rule takes is an error unless
           `lines-open` is set. A rule here can't contain `lines` or `blocks`. A key
           captured from a line is filed under the line rule's `key-of`, or, where the
-          rule declares none, under the enclosing block's `rule-id`. A rule that contains `lines` can also state an `example`.
-          That example is the whole fence: the scaffold copies it, and these rules read
-          its keys out of it.
+          rule declares none, under the enclosing block's `rule-id`.
       lines-open:
         type: boolean
         requires:
@@ -608,19 +548,7 @@ schema:
         doc: >
           Under `rules` or `lines`, the limit on the units or lines that the rule may take
           or count, and what the writer does with more. When absent, there is no upper
-          bound. A rule with a `max` and no `format` must declare a `rule-id`.
-      example:
-        type: string-or-list
-        doc: >
-          The text of a unit that this rule governs, or a list of such texts. A rule that
-          binds a format and states no example of its own uses the format's example. The
-          engine checks each text of a list against the rule, and a failure quotes the
-          first. The scaffold writes one unit for each text of a list, in order, and
-          copies of the last text while `min` demands more, but never more units than the
-          hard `max` of the rule or of the block. A rule under `rules` writes its list even
-          with `min: 0`. In a `sequence`, a position that declares `repeat` writes the
-          whole list, and any other position writes the first text. In a `code` block,
-          each text is one fence, so the block declares `repeat: true`.
+          bound.
   # sokf:end unit
   # sokf:begin prohibited-heading
   prohibited-heading:

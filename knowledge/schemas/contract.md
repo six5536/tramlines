@@ -5,14 +5,13 @@ title: Contract schema
 description: "A contract states what one building block promises its users, for any kind of interface, such as a command line or a file format: the interface, the acceptance criteria that it meets, its qualities and properties, and how it can change."
 ---
 
-<!-- prettier-ignore -->
-````yaml
+```yaml
 line-limit: 0
 labels: [human, agent]
 root: /knowledge/contracts
 # A `Planned:` paragraph promises work that an open issue owns, so it links no
 # closed issue.
-current-links: ['^Planned: ']
+current-links: ["^Planned: "]
 
 guidance: >
   A contract defines the interface of one building block and the acceptance criteria that
@@ -20,8 +19,7 @@ guidance: >
   block's developers read it to learn what the code does and what the tests check. A
   contract covers any kind of interface, such as a library, a network protocol, a command
   line, a file format, or a user interface. The stories say why users need the interface,
-  and the design says how the block is built. Each criterion and property carries a label,
-  after its key, that says whether the developer stated it or an agent proposed it.
+  and the design says how the block is built.
 
 lifecycle:
   - key: scope
@@ -38,14 +36,14 @@ frontmatter:
   id:
     template: "contract-${:slug}"
   code:
-    template: '${:requirement-code}'
+    template: "${:requirement-code}"
     guidance: >
       The code begins every key in the contract, such as PLUMB-1 and PLUMB_P-1. It is 1
       to 10 capital letters, because a longer code makes every key long. No other contract
       uses the code.
     example: PLUMB
   description:
-    example: 'The plumbing files let programs send messages to one another, read the messages sent to them, and change the rules that route the messages.'
+    example: "The plumbing files let programs send messages to one another, read the messages sent to them, and change the rules that route the messages."
 
 # A story cites every public contract.
 cited-by:
@@ -65,19 +63,20 @@ cited-by:
     keys: properties
 
 types:
-  quality-kind: [Performance, Capacity, Reliability, Security, Compatibility, Usability, Portability]
+  quality-kind:
+    [Performance, Capacity, Reliability, Security, Compatibility, Usability, Portability]
 
 formats:
   requirement-channel:
     patch: true
     variants:
       channel:
-        template: '**${:channel-name}**: ${}.'
-        example: '**Read**: the rules in use, as text.'
+        template: "**${:channel-name}**: ${}."
+        example: "**Read**: the rules in use, as text."
   requirement-evolution:
     patch: true
-    template: '**${:evolution-kind}**: ${:sentence}'
-    example: '**Versioning**: The contract has a version number of its own, and the changelog records what each version changes.'
+    template: "**${:evolution-kind}**: ${:sentence}"
+    example: "**Versioning**: The contract has a version number of its own, and the changelog records what each version changes."
 
 sections:
   - heading: { from: title }
@@ -91,7 +90,7 @@ sections:
       - kind: prose
         each:
           pattern: '^[A-Z].*\[[^\]]+\]\[sokf:([a-z0-9-]+:)?architecture#[a-z0-9_-]+\].*\.$'
-          example: 'The [plumbing files][sokf:architecture#plumbing] in `/mnt/plumb` carry messages between interactive programs, such as the editor `acme` and the image viewer `page`. A program writes a message to `/mnt/plumb/send`, and each program that has opened the destination port reads one copy of it.'
+          example: "The [plumbing files][sokf:architecture#plumbing] in `/mnt/plumb` carry messages between interactive programs, such as the editor `acme` and the image viewer `page`. A program writes a message to `/mnt/plumb/send`, and each program that has opened the destination port reads one copy of it."
       - kind: bullet-list
         only: { scope: [public] }
         guidance: >
@@ -99,12 +98,12 @@ sections:
           contract, in order. Each item links to the section's heading, so that a reader sees
           every section of the contract before reading any of them.
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Interface](#interface)'
-            - '[Qualities](#qualities)'
-            - '[Properties](#properties)'
-            - '[Evolution](#evolution)'
+            - "[Interface](#interface)"
+            - "[Qualities](#qualities)"
+            - "[Properties](#properties)"
+            - "[Evolution](#evolution)"
       - kind: bullet-list
         only: { scope: [internal] }
         guidance: >
@@ -112,11 +111,11 @@ sections:
           contract, in order. Each item links to the section's heading, so that a reader sees
           every section of the contract before reading any of them.
         each:
-          template: '[${}](#${:slug})'
+          template: "[${}](#${:slug})"
           example:
-            - '[Interface](#interface)'
-            - '[Qualities](#qualities)'
-            - '[Properties](#properties)'
+            - "[Interface](#interface)"
+            - "[Qualities](#qualities)"
+            - "[Properties](#properties)"
 
   - heading: Interface
     level: 2
@@ -128,15 +127,19 @@ sections:
       on, so that each key identifies one element or one quality.
     blocks:
       - kind: prose
-        max: { hard: 1, when-at-limit: "Describe each element of the interface in a subsection of its own." }
+        max:
+          {
+            hard: 1,
+            when-at-limit: "Describe each element of the interface in a subsection of its own.",
+          }
         each:
-          text: 'This section fully defines the [interface][sokf:#interface] and its functional behaviour with [acceptance criteria][sokf:#acceptance-criterion]. Where a code file defines the interface, a sokf [include][sokf:#include] copies the code verbatim.'
+          text: "This section fully defines the [interface][sokf:#interface] and its functional behaviour with [acceptance criteria][sokf:#acceptance-criterion]. Where a code file defines the interface, a sokf [include][sokf:#include] copies the code verbatim."
 
   - heading:
-      template: '${id:requirement-id} ${:part-name}'
+      template: "${id:requirement-id} ${:part-name}"
       key: id
       unique: knowledge
-      key-derives-from: { from: code, separator: '-' }
+      key-derives-from: { from: code, separator: "-" }
       example: PLUMB-1 `/mnt/plumb/send`
     level: 3
     repeat: true
@@ -167,8 +170,8 @@ sections:
 
         #### Criteria
 
-        - PLUMB-2_AC-1 [agent] [event]: WHEN the plumber delivers a message to a port, the plumber SHALL give one copy of the message to each program that has the port open.
-        - PLUMB-2_AC-2 [agent] [state]: WHILE a program's queue for the port is empty, the plumber SHALL delay its reply to the program's read until a message arrives.
+        - PLUMB-2_AC-1 [event]: WHEN the plumber delivers a message to a port, the plumber SHALL give one copy of the message to each program that has the port open.
+        - PLUMB-2_AC-2 [state]: WHILE a program's queue for the port is empty, the plumber SHALL delay its reply to the program's read until a message arrives.
       - |
         ### PLUMB-3 `/mnt/plumb/rules`
 
@@ -185,9 +188,9 @@ sections:
 
         #### Criteria
 
-        - PLUMB-3_AC-1 [agent] [event]: WHEN a program opens `/mnt/plumb/rules` with truncation, the plumber SHALL clear the rules in use.
-        - PLUMB-3_AC-2 [agent] [unwanted]: IF the written text has a syntax error, THEN the plumber SHALL fail the write with the error `malformed rule`.
-        - PLUMB-3_AC-3 [agent] [event]: WHEN a program closes `/mnt/plumb/rules`, the plumber SHALL create each port that a rule set names.
+        - PLUMB-3_AC-1 [event]: WHEN a program opens `/mnt/plumb/rules` with truncation, the plumber SHALL clear the rules in use.
+        - PLUMB-3_AC-2 [unwanted]: IF the written text has a syntax error, THEN the plumber SHALL fail the write with the error `malformed rule`.
+        - PLUMB-3_AC-3 [event]: WHEN a program closes `/mnt/plumb/rules`, the plumber SHALL create each port that a rule set names.
     blocks:
       - kind: prose
         guidance: >
@@ -195,7 +198,7 @@ sections:
           Criteria give the detail.
         each:
           format: requirement-summary
-          example: '`/mnt/plumb/send` accepts a message from any program and passes it to the port that the first matching rule set names.'
+          example: "`/mnt/plumb/send` accepts a message from any program and passes it to the port that the first matching rule set names."
 
   - heading: Inputs
     level: 4
@@ -220,8 +223,8 @@ sections:
         each:
           format: requirement-channel
           example:
-            - '**Message**: the six header lines, which give the source application, the destination port, the working directory, the type of the data, the attributes, and the length of the data in bytes, followed by the data.'
-            - '**Rules**: the rule sets in use, as the last write to `/mnt/plumb/rules` left them.'
+            - "**Message**: the six header lines, which give the source application, the destination port, the working directory, the type of the data, the attributes, and the length of the data in bytes, followed by the data."
+            - "**Rules**: the rule sets in use, as the last write to `/mnt/plumb/rules` left them."
       - kind: include
         optional: true
         repeat: true
@@ -232,7 +235,7 @@ sections:
           includes a file written for it, such as a JSON Schema, an OpenAPI file, or a
           protobuf file. When the code does not read that file, a test checks the code
           against it.
-        source-pattern: '^(/|[a-z0-9])'
+        source-pattern: "^(/|[a-z0-9])"
         example: |
           <!-- sokf:include /sys/include/plumb.h#plumbmsg -->
           <!-- /sokf:include -->
@@ -248,7 +251,7 @@ sections:
           - kind: prose
             each:
               pattern: '^Planned: .*\[[^\]]+\]\[sokf:(?:[a-z0-9/-]+:)?issue-[a-z0-9-]+\].*\.$'
-              example: 'Planned: A message can have the attribute `explain=yes`, which asks the plumber to report which pattern failed, as [the issue on failed patterns][sokf:issue-001-feature-report-failed-pattern] describes.'
+              example: "Planned: A message can have the attribute `explain=yes`, which asks the plumber to report which pattern failed, as [the issue on failed patterns][sokf:issue-001-feature-report-failed-pattern] describes."
           - kind: code
             lang: any
             example: |
@@ -279,16 +282,16 @@ sections:
         each:
           format: requirement-channel
           example:
-            - '**Queue**: the message, rewritten as the matching rule set specifies, on the queue of the destination port.'
-            - '**Program**: the program that a `plumb start` or `plumb client` action names, started when no program has the port open.'
-            - '**Error**: `no matching plumb rule` when no rule set matches and the message names no port.'
+            - "**Queue**: the message, rewritten as the matching rule set specifies, on the queue of the destination port."
+            - "**Program**: the program that a `plumb start` or `plumb client` action names, started when no program has the port open."
+            - "**Error**: `no matching plumb rule` when no rule set matches and the message names no port."
       - kind: include
         optional: true
         repeat: true
         guidance: >
           An include of the file that defines each channel follows the list, as for the
           inputs.
-        source-pattern: '^(/|[a-z0-9])'
+        source-pattern: "^(/|[a-z0-9])"
         example: |
           <!-- sokf:include /sys/man/4/plumber#errors -->
           <!-- /sokf:include -->
@@ -304,7 +307,7 @@ sections:
           - kind: prose
             each:
               pattern: '^Planned: .*\[[^\]]+\]\[sokf:(?:[a-z0-9/-]+:)?issue-[a-z0-9-]+\].*\.$'
-              example: 'Planned: With the attribute `explain=yes`, the error also names the failed pattern of the last rule set, as [the issue on failed patterns][sokf:issue-001-feature-report-failed-pattern] describes.'
+              example: "Planned: With the attribute `explain=yes`, the error also names the failed pattern of the last rule set, as [the issue on failed patterns][sokf:issue-001-feature-report-failed-pattern] describes."
           - kind: code
             lang: any
             example: |
@@ -316,7 +319,7 @@ sections:
           An image shows a screen, a wireframe, or a sequence diagram that the included files
           cannot show. The contract embeds the image by the id of its sidecar, the document
           that describes the image.
-        example: '![The path of a message from the editor through the plumber to the image viewer][sokf:plumb-message-path]'
+        example: "![The path of a message from the editor through the plumber to the image viewer][sokf:plumb-message-path]"
 
   - heading: Criteria
     level: 4
@@ -350,18 +353,17 @@ sections:
           where a feature is present (WHERE ... SHALL). [complex] marks a response that
           combines WHILE with WHEN or IF. [ubiquitous] marks a response that always holds and
           needs none of these keywords.
-        label: required
         each:
           format: requirement-ears
           unique: repository
           rule-id: criteria
           key-of: criteria
-          key-derives-from: { rule: parts, separator: '_' }
+          key-derives-from: { rule: parts, separator: "_" }
           example:
-            - 'PLUMB-1_AC-1 [agent] [event]: WHEN a program writes a message to `/mnt/plumb/send`, the plumber SHALL deliver the message to the port that the first matching rule set names.'
-            - 'PLUMB-1_AC-2 [agent] [unwanted]: IF no rule set matches and the message names no port, THEN the plumber SHALL fail the write with the error `no matching plumb rule`.'
-            - 'PLUMB-1_AC-3 [agent] [state]: WHILE no program has the destination port open, the plumber SHALL start the program that the matching rule set''s `plumb start` or `plumb client` action names.'
-            - 'PLUMB-1_AC-4 [agent] [optional]: WHERE the message has a `click` attribute, the plumber SHALL replace the data with the text that the matching rule set''s patterns match around the click position.'
+            - "PLUMB-1_AC-1 [event]: WHEN a program writes a message to `/mnt/plumb/send`, the plumber SHALL deliver the message to the port that the first matching rule set names."
+            - "PLUMB-1_AC-2 [unwanted]: IF no rule set matches and the message names no port, THEN the plumber SHALL fail the write with the error `no matching plumb rule`."
+            - "PLUMB-1_AC-3 [state]: WHILE no program has the destination port open, the plumber SHALL start the program that the matching rule set's `plumb start` or `plumb client` action names."
+            - "PLUMB-1_AC-4 [optional]: WHERE the message has a `click` attribute, the plumber SHALL replace the data with the text that the matching rule set's patterns match around the click position."
 
   - heading: Planned criteria
     level: 4
@@ -377,17 +379,16 @@ sections:
       - kind: prose
         each:
           pattern: '^Planned: .*\[[^\]]+\]\[sokf:(?:[a-z0-9/-]+:)?issue-[a-z0-9-]+\].*\.$'
-          example: 'Planned: The plumber names the failed pattern, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes.'
+          example: "Planned: The plumber names the failed pattern, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes."
       - kind: bullet-list
-        label: required
         each:
           format: requirement-ears
           unique: repository
           rule-id: planned-criteria
           key-of: planned-criteria
-          key-derives-from: { rule: parts, separator: '_' }
+          key-derives-from: { rule: parts, separator: "_" }
           example:
-            - 'PLUMB-1_AC-5 [agent] [optional]: WHERE the message has the attribute `explain=yes` and no rule set matches, the plumber SHALL name the failed pattern of the last rule set in the error of the write.'
+            - "PLUMB-1_AC-5 [optional]: WHERE the message has the attribute `explain=yes` and no rule set matches, the plumber SHALL name the failed pattern of the last rule set in the error of the write."
 
   - heading: Qualities
     level: 2
@@ -402,13 +403,13 @@ sections:
       - kind: prose
         max: { hard: 1, when-at-limit: "Put each quality in the subsection for its kind." }
         each:
-          text: 'This section fully defines the non-functional behaviour of this contract. Each [quality][sokf:#quality] is an acceptance criterion about how well the interface works: its speed, limits, security, availability, or compatibility.'
+          text: "This section fully defines the non-functional behaviour of this contract. Each [quality][sokf:#quality] is an acceptance criterion about how well the interface works: its speed, limits, security, availability, or compatibility."
 
   - heading:
-      template: '${id:requirement-id} ${:quality-kind}'
+      template: "${id:requirement-id} ${:quality-kind}"
       key: id
       unique: knowledge
-      key-derives-from: { from: code, separator: '-' }
+      key-derives-from: { from: code, separator: "-" }
       example: PLUMB-4 Performance
     level: 3
     repeat: true
@@ -425,29 +426,28 @@ sections:
       - |
         ### PLUMB-5 Reliability
 
-        - PLUMB-5_AC-1 [agent] [unwanted]: IF a program exits with messages in its queue for a port, THEN the plumber SHALL discard those messages.
+        - PLUMB-5_AC-1 [unwanted]: IF a program exits with messages in its queue for a port, THEN the plumber SHALL discard those messages.
       - |
         ### PLUMB-6 Compatibility
 
-        - PLUMB-6_AC-1 [agent] [ubiquitous]: the plumber SHALL serve its files over 9P, the Plan 9 file protocol.
+        - PLUMB-6_AC-1 [ubiquitous]: the plumber SHALL serve its files over 9P, the Plan 9 file protocol.
       - |
         ### PLUMB-7 Usability
 
-        - PLUMB-7_AC-1 [agent] [unwanted]: IF the rules file that the plumber reads at startup has a syntax error, THEN the plumber SHALL exit with the error `parse error`.
+        - PLUMB-7_AC-1 [unwanted]: IF the rules file that the plumber reads at startup has a syntax error, THEN the plumber SHALL exit with the error `parse error`.
     blocks:
       - kind: bullet-list
         optional: true
         guidance: >
           A criterion states a number and a unit where the quality has one, such as 50 ms or
           8192 bytes.
-        label: required
         each:
           format: requirement-ears
           unique: repository
           rule-id: quality-criteria
           key-of: quality-criteria
-          key-derives-from: { rule: quality-kinds, separator: '_' }
-          example: 'PLUMB-4_AC-1 [agent] [ubiquitous]: the plumber SHALL return from a write to `/mnt/plumb/send` without waiting for a program to read the message.'
+          key-derives-from: { rule: quality-kinds, separator: "_" }
+          example: "PLUMB-4_AC-1 [ubiquitous]: the plumber SHALL return from a write to `/mnt/plumb/send` without waiting for a program to read the message."
       - kind: prose
         optional: true
         guidance: >
@@ -457,17 +457,16 @@ sections:
           that adds the tests that cite it.
         each:
           pattern: '^Planned: .*\[[^\]]+\]\[sokf:(?:[a-z0-9/-]+:)?issue-[a-z0-9-]+\].*\.$'
-          example: 'Planned: The plumber names the failed pattern within its usual time, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes.'
+          example: "Planned: The plumber names the failed pattern within its usual time, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes."
       - kind: bullet-list
         optional: true
-        label: required
         each:
           format: requirement-ears
           unique: repository
           rule-id: planned-quality-criteria
           key-of: planned-quality-criteria
-          key-derives-from: { rule: quality-kinds, separator: '_' }
-          example: 'PLUMB-4_AC-2 [agent] [ubiquitous]: the plumber SHALL name the failed pattern in the error of a write to `/mnt/plumb/send` within 1 ms of the write.'
+          key-derives-from: { rule: quality-kinds, separator: "_" }
+          example: "PLUMB-4_AC-2 [ubiquitous]: the plumber SHALL name the failed pattern in the error of a write to `/mnt/plumb/send` within 1 ms of the write."
 
   - heading: Properties
     level: 2
@@ -487,7 +486,7 @@ sections:
       - kind: prose
         max: { hard: 1, when-at-limit: "State each property in the list that follows." }
         each:
-          text: 'This section fully defines the [properties][sokf:#property] of this contract. A property is an acceptance criterion that holds for all valid inputs. A property-based test checks it.'
+          text: "This section fully defines the [properties][sokf:#property] of this contract. A property is an acceptance criterion that holds for all valid inputs. A property-based test checks it."
       - kind: bullet-list
         optional: true
         guidance: >
@@ -498,16 +497,15 @@ sections:
           result in any order. [equivalent] marks two methods that give the same result, and
           one of them is often a simple model. [metamorphic] marks a known change to the
           input that gives a known change to the output.
-        label: required
         each:
           format: requirement-property
           unique: repository
           rule-id: properties
           key-of: properties
-          key-derives-from: { from: code, separator: '_' }
+          key-derives-from: { from: code, separator: "_" }
           example:
-            - 'PLUMB_P-1 [agent] [invariant]: FOR ANY message and any set of programs that have its destination port open, the plumber SHALL give each of those programs exactly one copy of the message.'
-            - 'PLUMB_P-2 [agent] [idempotent]: FOR ANY valid rules text, the plumber SHALL have the same rule sets in use after two writes of the text to `/mnt/plumb/rules` as after one.'
+            - "PLUMB_P-1 [invariant]: FOR ANY message and any set of programs that have its destination port open, the plumber SHALL give each of those programs exactly one copy of the message."
+            - "PLUMB_P-2 [idempotent]: FOR ANY valid rules text, the plumber SHALL have the same rule sets in use after two writes of the text to `/mnt/plumb/rules` as after one."
 
   - heading: Planned properties
     level: 3
@@ -523,16 +521,15 @@ sections:
       - kind: prose
         each:
           pattern: '^Planned: .*\[[^\]]+\]\[sokf:(?:[a-z0-9/-]+:)?issue-[a-z0-9-]+\].*\.$'
-          example: 'Planned: The error of a message that matches no rule set names one failed pattern, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes.'
+          example: "Planned: The error of a message that matches no rule set names one failed pattern, as [the issue on the failed pattern][sokf:issue-001-feature-report-failed-pattern] describes."
       - kind: bullet-list
-        label: required
         each:
           format: requirement-property
           unique: repository
           rule-id: planned-properties
           key-of: planned-properties
-          key-derives-from: { from: code, separator: '_' }
-          example: 'PLUMB_P-3 [agent] [invariant]: FOR ANY message that matches no rule set, the plumber SHALL name at most one failed pattern in the error of the write.'
+          key-derives-from: { from: code, separator: "_" }
+          example: "PLUMB_P-3 [invariant]: FOR ANY message that matches no rule set, the plumber SHALL name at most one failed pattern in the error of the write."
 
   - heading: Evolution
     level: 2
@@ -546,15 +543,15 @@ sections:
       - kind: prose
         max: { hard: 1, when-at-limit: "State each rule for a change in the list that follows." }
         each:
-          text: 'This section fully defines how this contract can change. A change that these rules do not allow is a breaking change.'
+          text: "This section fully defines how this contract can change. A change that these rules do not allow is a breaking change."
       - kind: bullet-list
         each:
           format: requirement-evolution
         sequence:
-          - template: '**Versioning**: ${}'
-            example: '**Versioning**: The contract has a version number of its own, and the changelog records what each version changes.'
-          - template: '**Backwards compatibility**: ${}'
-            example: '**Backwards compatibility**: A release keeps the six header lines in their order and adds new information about a message as an attribute. A program written for an earlier release reads every message.'
-          - template: '**Deprecation**: ${}'
-            example: '**Deprecation**: A deprecated verb of the rules language keeps working for one more release, and the plumber prints a warning for each rule set that uses it.'
-````
+          - template: "**Versioning**: ${}"
+            example: "**Versioning**: The contract has a version number of its own, and the changelog records what each version changes."
+          - template: "**Backwards compatibility**: ${}"
+            example: "**Backwards compatibility**: A release keeps the six header lines in their order and adds new information about a message as an attribute. A program written for an earlier release reads every message."
+          - template: "**Deprecation**: ${}"
+            example: "**Deprecation**: A deprecated verb of the rules language keeps working for one more release, and the plumber prints a warning for each rule set that uses it."
+```

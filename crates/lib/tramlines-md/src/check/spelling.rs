@@ -219,7 +219,7 @@ impl Warnings<'_> {
                 Some(line),
                 "TLMD_264",
                 format!(
-                    "the pattern {pattern} names {run}, which reads {reading}; a pattern reads the fixed spelling, so it never matches that text outside a code span", pattern = text::code(pattern), run = text::code(&run), reading = text::code(&reading)),
+                    "the pattern {pattern} names {run}, which reads {reading}; it never matches that text outside a code span", pattern = text::code(pattern), run = text::code(&run), reading = text::code(&reading)),
             )
             .at(&locator);
             self.out.push(finding);

@@ -1,5 +1,6 @@
-//! The engine's own markers in a governed document: a scaffold writes
-//! them, and a document that keeps one has a part it has not decided.
+//! The engine's own markers in a governed document: the scaffold of an
+//! earlier version wrote them, and a document started from it that keeps
+//! one has a part it has not decided.
 
 use super::Checker;
 use crate::{Finding, Severity};
@@ -7,16 +8,12 @@ use crate::{Finding, Severity};
 /// Each `only` or `guidance` marker a governed document keeps is an error;
 /// an `optional` region is a warning, and an end with no partner an error,
 /// which is no region and so no warning too.
-/// A fence and a region interior hold text, not markers. A scaffold carries
-/// them all, so it is not held to this.
+/// A fence and a region interior hold text, not markers.
 // sokf-implements: TLMD_10
 // sokf-implements: TLMD_158
 // sokf-implements: TLMD_11
 // sokf-implements: TLMD_12
 pub(super) fn check(c: &mut Checker<'_>) {
-    if c.options.scaffold {
-        return;
-    }
     // sokf-implements: MD-5_AC-1
     let dialect = c.host.dialect();
     let optional = dialect.spell("optional");
@@ -41,7 +38,7 @@ pub(super) fn check(c: &mut Checker<'_>) {
                 Severity::Error,
                 "TLMD_10",
                 format!(
-                    "a `{}` marker belongs in a scaffold, not a governed document",
+                    "a `{}` marker is left here: keep the part that it marks where it applies, then delete the line",
                     dialect.spell("only")
                 ),
             ));

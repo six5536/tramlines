@@ -26,8 +26,16 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          pattern: '[0-9]+ g'
-          example: 200 g flour
+          pattern: "[0-9]+ g"
+```
+
+**`recipe.example.md`**
+
+```markdown
+# Ingredients
+
+- 200 g flour
+- flour, about 200 g or so
 ```
 
 **`pancakes.md`**
@@ -56,8 +64,15 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          pattern: '^[0-9]+ g [a-z]+$'
-          example: 200 g flour
+          pattern: "^[0-9]+ g [a-z]+$"
+```
+
+**`recipe.example.md`**
+
+```markdown
+# Ingredients
+
+- 200 g flour
 ```
 
 ```console
@@ -83,8 +98,7 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          template: '${:int} g ${}'
-          example: 200 g flour
+          template: "${:int} g ${}"
 ```
 
 ```console
@@ -110,10 +124,17 @@ sections:
     blocks:
       - kind: numbered-list
         rules:
-          - select-pattern: '^Step '
-            template: 'Step ${:int}: ${}'
+          - select-pattern: "^Step "
+            template: "Step ${:int}: ${}"
             min: 1
-            example: 'Step 1: whisk the eggs.'
+```
+
+**`method.example.md`**
+
+```markdown
+# Method
+
+1. Step 1: whisk the eggs.
 ```
 
 **`pancakes.md`**
@@ -127,7 +148,7 @@ sections:
 
 ```console
 $ tramlines validate --schema method.yaml pancakes.md
-pancakes.md:4: error[TLMD_53]: `Fry the batter.` matches no rule of the block; declare it or set `units-open` (schema method, section "Method" block 1)
+pancakes.md:4: error[TLMD_53]: `Fry the batter.` matches no rule of the block (schema method, section "Method" block 1)
 1 error, 0 warnings
 [exit 1]
 ```
@@ -144,14 +165,13 @@ sections:
     blocks:
       - kind: numbered-list
         rules:
-          - template: 'Step ${:int}: ${}'
+          - template: "Step ${:int}: ${}"
             min: 1
-            example: 'Step 1: whisk the eggs.'
 ```
 
 ```console
 $ tramlines validate --schema method.yaml pancakes.md
-pancakes.md:4: error[TLMD_53]: `Fry the batter.` matches no rule of the block; an item of this kind reads `Step 1: whisk the eggs.`; declare it or set `units-open` (schema method, section "Method" block 1)
+pancakes.md:4: error[TLMD_53]: `Fry the batter.` matches no rule of the block; an item of this kind reads `Step 1: whisk the eggs.` (schema method, section "Method" block 1)
 1 error, 0 warnings
 [exit 1]
 ```
@@ -172,8 +192,7 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          pattern: '^(?!TODO).+$'
-          example: 200 g flour
+          pattern: "^(?!TODO).+$"
 ```
 
 ```console
@@ -193,7 +212,7 @@ A key that you leave out never loosens a rule. The rule keeps its strict default
 - A part with no `optional` is required.
 - A table with no `columns-open` contains exactly its declared columns.
 
-A section with no `blocks` causes two errors. One is in a document that has a list in that section. The other is in the schema itself, because the scaffold has no text to write for the prose block:
+A section with no `blocks` holds one prose block, so a document that has a list in that section fails, though the complete example, which holds a paragraph, passes:
 
 **`recipe.yaml`**
 
@@ -202,6 +221,14 @@ line-limit: 0
 sections:
   - heading: Ingredients
     level: 1
+```
+
+**`recipe.example.md`**
+
+```markdown
+# Ingredients
+
+Flour, milk, and two eggs.
 ```
 
 **`pancakes.md`**
@@ -215,20 +242,19 @@ sections:
 ```console
 $ tramlines validate --schema recipe.yaml pancakes.md
 pancakes.md:3: error[TLMD_69]: expected a prose block; found a bullet-list block (schema recipe, section "Ingredients")
-recipe.yaml:3: error[TLMD_116]: the schema derives no scaffold: a section with no `blocks` holds one prose block, and the scaffold writes no text of its own; declare the block and its `example`
-2 errors, 0 warnings
+1 error, 0 warnings
 [exit 1]
 ```
 
-Declare each block and its `example`. [Strict by default][sokf:explanation-strict-by-default] lists every relaxation.
+Declare each block that a section can hold. [Strict by default][sokf:explanation-strict-by-default] lists every relaxation.
 
 ## Overriding a shared format in one schema
 
 A format can come from a file of shared formats, passed with `--formats`, or from a schema's own `formats`. The nearer one wins, and an entry in a schema replaces the shared entry whole, for that schema only. When you write into one schema a change that you meant for every schema, the other schemas keep the old format, and nothing reports the difference. Put a change meant for every schema in the shared file, and keep a schema's own entry for what that schema alone does differently. [Share line formats across schemas][sokf:how-to-share-line-formats] shows the layers.
 
-## Copying markers from a scaffold
+## Keeping markers from an old scaffold
 
-A scaffold is the document that the examples of a schema make together. It contains markers: an `only` marker before each part that some states need, and a `guidance` line before each part that has guidance. A new document starts from its skeleton instead, which holds no marker, and `tramlines new` prints the guidance of each part apart from it. A marker that you copy by hand from a scaffold, or a guidance line that a document started from an older scaffold still holds, stays in the document. The check then fails at the marker's line:
+An earlier version of tramlines started a new document from a scaffold, which marked its parts: an `only` marker before each part that some states need, an `optional` region around each part that the schema doesn't require, and a `guidance` line before each part that had guidance. A new document now starts from its skeleton, which holds no marker, and `tramlines new` prints the guidance apart from it. A marker that a document started from an old scaffold still holds stays in the document until you delete it, and the check fails at the marker's line:
 
 **`meeting.yaml`**
 
@@ -237,16 +263,23 @@ line-limit: 0
 sections:
   - heading: Agenda
     level: 1
-    guidance: One item for each decision the meeting must make.
     blocks:
       - kind: bullet-list
-        example: Pick the release date.
+```
+
+**`meeting.example.md`**
+
+```markdown
+# Agenda
+
+- Pick the release date.
 ```
 
 **`planning.md`**
 
 ```markdown
 <!-- tramlines:guidance One item for each decision the meeting must make. -->
+
 # Agenda
 
 - Pick the release date.
@@ -263,7 +296,7 @@ Write the part that the line guides, then delete the line.
 
 ## An example shaped like a prompt
 
-The `example` of a rule is the text that the scaffold writes, so every new document starts with a copy of it. An example written as a slot (`<ingredient>`), an instruction (`Add an ingredient here.`), or filler (`One item.`) passes a loose rule. The check then reports nothing, even when a document keeps the example word for word:
+A writer learns a type of document from its complete examples, and imitates their wording as well as their parts. A line of an example written as a slot (`<ingredient>`), an instruction (`Add an ingredient here.`), or filler (`One item.`) passes a loose rule. The check then reports nothing, even when a document keeps the line word for word:
 
 **`recipe.yaml`**
 
@@ -275,8 +308,15 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          template: '${}'
-          example: Add an ingredient here.
+          template: "${}"
+```
+
+**`recipe.example.md`**
+
+```markdown
+# Ingredients
+
+- Add an ingredient here.
 ```
 
 **`pancakes.md`**
@@ -292,7 +332,7 @@ $ tramlines validate --schema recipe.yaml pancakes.md
 0 errors, 0 warnings
 ```
 
-A person or an agent who fills the scaffold imitates what it shows, and a prompt-shaped example comes back word for word. Write the line that a real document contains, such as `200 g flour`, and put what an example can't show in `guidance`. [Write examples and guidance][sokf:how-to-write-examples-and-guidance] shows how.
+A person or an agent who writes from the example imitates what it shows, and a prompt-shaped line comes back word for word. Write the line that a real document contains, such as `200 g flour`, and put what an example can't show in the guidance of the schema. [Write examples and guidance][sokf:how-to-write-examples-and-guidance] shows how.
 
 ## See also
 
@@ -300,7 +340,7 @@ A person or an agent who fills the scaffold imitates what it shows, and a prompt
 - [TL_24][sokf:tramlines:tramlines-spec#tl_24] and [TL_26][sokf:tramlines:tramlines-spec#tl_26]: a template is matched whole, and its failure names the column.
 - [TL_36][sokf:tramlines:tramlines-spec#tl_36]: a nearer format replaces a farther one whole.
 - [TLMD_10][sokf:tramlines:tramlines-md-spec#tlmd_10] and [TLMD_158][sokf:tramlines:tramlines-md-spec#tlmd_158]: an `only` or `guidance` marker in a document is an error.
-- [TLMD_40][sokf:tramlines:tramlines-md-spec#tlmd_40] and [TLMD_116][sokf:tramlines:tramlines-md-spec#tlmd_116]: no `blocks` means one prose block, and a scaffold with no text for a part fails the schema.
+- [TLMD_40][sokf:tramlines:tramlines-md-spec#tlmd_40]: no `blocks` means one prose block.
 - [TLMD_55][sokf:tramlines:tramlines-md-spec#tlmd_55]: a rule with a shape and no guard takes the units that its shape matches.
 
 <!-- sokf:links -->
@@ -311,7 +351,6 @@ A person or an agent who fills the scaffold imitates what it shows, and a prompt
 [sokf:how-to-write-examples-and-guidance]: /docs/how-to/write-examples-and-guidance.md
 [sokf:how-to-write-line-shapes]: /docs/how-to/write-line-shapes.md
 [sokf:tramlines:tramlines-md-spec#tlmd_10]: /knowledge/spec/tramlines-md-spec.md#tlmd_10
-[sokf:tramlines:tramlines-md-spec#tlmd_116]: /knowledge/spec/tramlines-md-spec.md#tlmd_116
 [sokf:tramlines:tramlines-md-spec#tlmd_158]: /knowledge/spec/tramlines-md-spec.md#tlmd_158
 [sokf:tramlines:tramlines-md-spec#tlmd_40]: /knowledge/spec/tramlines-md-spec.md#tlmd_40
 [sokf:tramlines:tramlines-md-spec#tlmd_55]: /knowledge/spec/tramlines-md-spec.md#tlmd_55

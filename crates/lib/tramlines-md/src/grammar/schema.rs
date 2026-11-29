@@ -8,16 +8,16 @@ use regex::Regex;
 use tramlines_core::grammar::Scope;
 
 use super::{
-    Condition, CoreSchema, DerivationSource, FormatRegistry, KeyDerivation, KeyText, Label,
-    LifecycleDimension, Limit, Only, RuleCommon, RuleLookup, Shape, States, Words, captured,
-    squash,
+    Condition, CoreSchema, FormatRegistry, KeyDerivation, Label, LifecycleDimension, Limit,
+    RuleCommon, RuleLookup, Shape, States, Taken, captured,
 };
-use crate::{
-    Spanned,
-    markdown::{self, BlockKind},
-};
+use crate::{Spanned, check::GuidanceText, markdown::BlockKind};
 
+mod block;
+mod examples;
 mod unit;
+
+pub use examples::{BodyTaken, ExampleDocument};
 
 /// Grammar `heading`: a section's heading as a unit rule, its shape and
 /// the key it captures (`TLMD_27`).
@@ -34,8 +34,6 @@ pub struct Heading {
     pub unique: Scope,
     /// `key-derives-from`: the prefix the key takes.
     pub key_derives_from: Option<KeyDerivation>,
-    /// `example`: a heading of the kind a template or a regex demands.
-    pub example: Option<String>,
 }
 
 /// Grammar `section`.
@@ -74,11 +72,6 @@ pub struct Section {
     pub blocks: Option<Vec<Block>>,
     /// `blocks-ordered`.
     pub blocks_ordered: bool,
-    /// `guidance`: what the example cannot say, written before the heading.
-    pub guidance: Option<String>,
-    /// `examples`: the further occurrences of a repeating section, each the
-    /// whole markdown text of one occurrence, from its heading line on.
-    pub examples: Vec<String>,
 }
 
 /// Whether a part whose `optional` is `optional` can be absent from a
@@ -86,7 +79,7 @@ pub struct Section {
 /// condition admits the states, as [`Condition::admits_known`] reads them.
 // sokf-implements: TLMD_229
 // sokf-implements: TLMD_230
-fn optional_at(
+pub(super) fn optional_at(
     optional: Option<&Condition>,
     states: &States,
     lifecycle: &[LifecycleDimension],
@@ -122,8 +115,6 @@ pub struct Preamble {
     pub blocks: Option<Vec<Block>>,
     /// `blocks-ordered`.
     pub blocks_ordered: bool,
-    /// `guidance`: what the example cannot say, written before the preamble.
-    pub guidance: Option<String>,
 }
 
 /// `lang` of a code block.
@@ -161,9 +152,6 @@ pub struct Block {
     pub units_open: bool,
     /// `lang`.
     pub lang: Option<Lang>,
-    /// `fence`: the least number of backticks of the fence that a
-    /// scaffold writes, which no check reads; absent means three.
-    pub fence: usize,
     /// `columns`.
     pub columns: Option<Vec<String>>,
     /// The reading of each of `columns`, which the header of a table is
@@ -171,9 +159,6 @@ pub struct Block {
     pub columns_read: Option<Vec<String>>,
     /// `columns-open`.
     pub columns_open: bool,
-    /// `example-columns`: the header row of the scaffold of a table with
-    /// no declared columns.
-    pub example_columns: Option<Vec<String>>,
     /// `source-pattern`.
     pub source_pattern: Option<Regex>,
     /// `inline-html`.
@@ -185,18 +170,16 @@ pub struct Block {
     pub blocks: Option<Vec<Block>>,
     /// `rule-id`.
     pub rule_id: Option<String>,
-    /// `example`: the texts of this block's units, in order. A single string
-    /// is a list of one.
-    pub examples: Vec<String>,
-    /// Whether `example` is written as a list rather than as one string.
-    pub example_list: bool,
-    /// `guidance`: what the example cannot say, written before the block.
-    pub guidance: Option<String>,
     /// The block's position in the `blocks` list that declares it,
     /// one-based, which a finding names where the block has no `rule-id`,
     /// or 0 for the one prose block of a section that declares no
     /// `blocks`, which a finding doesn't name.
     pub pos: usize,
+    /// The block's place among the block rules of its schema, counted from
+    /// zero in the order the schema writes them, as `Unit::index` counts
+    /// the unit rules, or `usize::MAX` for the one prose block of a section
+    /// that declares no `blocks`, which is no rule of the schema.
+    pub index: usize,
 }
 
 /// Grammar `unit`.
@@ -262,11 +245,6 @@ pub struct Unit {
     /// `max`: the limit on the selected units or lines; absent means
     /// unbounded.
     pub max: Option<Limit>,
-    /// `example`: the texts of the units this rule governs, in order. A
-    /// single string is a list of one.
-    pub examples: Vec<String>,
-    /// Whether `example` is written as a list rather than as one string.
-    pub example_list: bool,
     /// The keys a host's extension adds to the rule, as written, for the
     /// host to lower.
     pub extensions: BTreeMap<String, Spanned>,
@@ -285,18 +263,6 @@ pub struct ProhibitedHeading {
     pub heading: String,
     /// The reading of `heading`, which a heading is compared with.
     pub read: String,
-}
-
-/// The scaffold a schema derives, the document a new one starts from: the
-/// only kind of template a schema has.
-#[derive(Debug, Clone)]
-pub struct Scaffold {
-    /// `document`.
-    pub document: String,
-    /// `lifecycle`; absent means every state.
-    pub lifecycle: Option<Only>,
-    /// The line in the schema.
-    pub line: usize,
 }
 
 // sokf:begin schema
@@ -324,6 +290,16 @@ pub struct Schema {
     /// The formats of `core.formats` as a table row reads them, each cell
     /// alone, which a rule of a table row binds (`TLMD_259`).
     pub row_formats: FormatRegistry,
+    /// The complete examples that the host passed to
+    /// `check::check_examples`, in the order of the combinations whose
+    /// states they have, those that have the states of none last.
+    pub examples: Vec<ExampleDocument>,
+    /// The texts that the rules of the body took in `examples`, which a
+    /// finding shows as the example of a rule (`TL_150`).
+    pub taken: BodyTaken,
+    /// The guidance that the host passed to `check::check_guidance`, or
+    /// `None` where it passed none.
+    pub guidance: Option<GuidanceText>,
 }
 // sokf:end schema
 
@@ -355,6 +331,9 @@ impl Schema {
             extensions: BTreeMap::new(),
             read_formats: FormatRegistry::default(),
             row_formats: FormatRegistry::default(),
+            examples: Vec::new(),
+            taken: BodyTaken::default(),
+            guidance: None,
         }
     }
 
@@ -551,118 +530,6 @@ impl Schema {
         ids
     }
 
-    /// The keys that the examples of the rule `id` names capture, owned as
-    /// `rule_captures_key` owns them: the heading example of the section,
-    /// or the example of each unit rule, else its format's, else its
-    /// block's. These are the parents that the example of a key deriving
-    /// from the rule starts with (`TL_127`, `TLMD_205`).
-    pub(crate) fn example_keys(&self, id: &str) -> Vec<KeyText> {
-        let mut out = Vec::new();
-        if let Some(p) = &self.preamble {
-            self.example_keys_in(p.blocks.as_deref(), id, None, None, &mut out);
-        }
-        for s in &self.sections {
-            if s.rule_id.as_deref() == Some(id)
-                && let Some(got) = s.example_key()
-            {
-                out.push(got);
-            }
-            self.example_keys_in(
-                s.blocks.as_deref(),
-                id,
-                None,
-                s.rule_id.as_deref(),
-                &mut out,
-            );
-        }
-        out
-    }
-
-    /// The examples of the parent that `kd` names, which the example of a
-    /// key deriving through it starts with, in schema order and each once:
-    /// the value that the scaffold at the first states writes for the
-    /// frontmatter key from the schema, read through `read`, as written
-    /// where `verbatim`, as the key that derives reads, or the keys of the
-    /// examples of the rule. Empty where the schema states no value of the
-    /// parent, as for a key whose value only the host seeds.
-    // sokf-implements: TL_129
-    pub(crate) fn parent_examples(
-        &self,
-        kd: &KeyDerivation,
-        read: fn(&str) -> markdown::Reading,
-        verbatim: bool,
-    ) -> Vec<KeyText> {
-        let all = match &kd.source {
-            DerivationSource::Rule(r) => self.example_keys(r),
-            DerivationSource::From(k) => self
-                .core
-                .constraint(k)
-                .and_then(|c| c.scaffold_value(&States::default()))
-                .map(|v| KeyText::new(&squash(&read(&v).text), &v, verbatim))
-                .into_iter()
-                .collect(),
-        };
-        let mut out: Vec<KeyText> = Vec::new();
-        for key in all {
-            if !out.contains(&key) {
-                out.push(key);
-            }
-        }
-        out
-    }
-
-    /// `example_keys` under `blocks`, `group` and `section` being the ids
-    /// that own a key no nearer `rule-id` owns.
-    fn example_keys_in(
-        &self,
-        blocks: Option<&[Block]>,
-        id: &str,
-        group: Option<&str>,
-        section: Option<&str>,
-        out: &mut Vec<KeyText>,
-    ) {
-        let words = Words::keys_of(self);
-        for b in blocks.unwrap_or(&[]) {
-            if b.kind == BlockKind::Group {
-                let group = b.rule_id.as_deref().or(group);
-                self.example_keys_in(b.blocks.as_deref(), id, group, section, out);
-                continue;
-            }
-            // The rules in schema order, each rule's line rules after it.
-            let mut units: Vec<&Unit> = b.units().collect();
-            let mut next = 0;
-            while let Some(&u) = units.get(next) {
-                next += 1;
-                units.extend(u.lines.iter().flatten());
-                self.example_keys_in(u.blocks.as_deref(), id, group, section, out);
-                let owner = u.files_under(&[b.rule_id.as_deref(), group, section]);
-                // A rule that derives from the name gives it no parent.
-                let derives_here = u
-                    .key_derives_from
-                    .as_ref()
-                    .is_some_and(|d| matches!(&d.source, DerivationSource::Rule(r) if r == id));
-                if owner != Some(id) || derives_here {
-                    continue;
-                }
-                let formats = self.formats_of(u);
-                let texts: Vec<&str> = if !u.examples.is_empty() {
-                    u.examples.iter().map(String::as_str).collect()
-                } else if let Some(f) = u.format_in(formats) {
-                    vec![f.first_example()]
-                } else {
-                    b.examples.iter().map(String::as_str).collect()
-                };
-                // An example's key is read without its label (TLMD_248), in
-                // the reading of the rule.
-                out.extend(
-                    texts
-                        .into_iter()
-                        .filter_map(|t| self.example_key(&words, b, u, t)),
-                );
-            }
-        }
-    }
-
     /// The rule ids that own a key captured under `blocks`, `group` being
     /// the enclosing group's id and `section` the section's.
     fn key_owners(
@@ -746,55 +613,5 @@ fn each_unit_name<'s>(u: &'s Unit, f: &mut impl FnMut(Name, &str, usize, Option<
     each_block_name(u.blocks.as_deref(), f);
     for line in u.lines.iter().flatten() {
         each_unit_name(line, f);
-    }
-}
-
-impl Block {
-    /// Whether the block can be absent from a document in `states`: where
-    /// the condition of its `optional` admits them.
-    pub fn optional_at(&self, states: &States, lifecycle: &[LifecycleDimension]) -> bool {
-        optional_at(self.optional.as_ref(), states, lifecycle)
-    }
-
-    /// The inner blocks of a group that `states` admit, in order.
-    pub(crate) fn admitted<'a>(
-        &'a self,
-        states: &'a States,
-    ) -> impl DoubleEndedIterator<Item = &'a Block> + 'a {
-        self.blocks
-            .iter()
-            .flatten()
-            .filter(move |b| b.common.only.admits(states))
-    }
-
-    /// The position that the block opens with at `states`: a group's first
-    /// admitted inner position, followed into a group that opens a group,
-    /// else the block itself.
-    pub(crate) fn first_position<'a>(&'a self, states: &'a States) -> Option<&'a Block> {
-        if self.kind != BlockKind::Group {
-            return Some(self);
-        }
-        self.admitted(states).next()?.first_position(states)
-    }
-
-    /// The most units the block may hold: the count of a hard `max`, and
-    /// `None` for a soft `max` or no `max`, neither of which bounds
-    /// anything.
-    pub fn hard_max(&self) -> Option<usize> {
-        self.max.as_ref().and_then(Limit::hard)
-    }
-
-    /// The first text of the block's `example`.
-    pub fn example(&self) -> Option<&str> {
-        self.examples.first().map(String::as_str)
-    }
-
-    /// The block's unit rules: `each`, the positions of `sequence`, and
-    /// `rules`. The rules under a unit's `lines` are the unit's own.
-    pub fn units(&self) -> impl Iterator<Item = &Unit> {
-        self.each
-            .iter()
-            .chain(self.sequence.iter().flatten())
-            .chain(self.rules.iter().flatten())
     }
 }

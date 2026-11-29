@@ -192,8 +192,8 @@ registry:
         template: "${id:criterion-id} [complex]: WHILE ${}, IF ${}, THEN the ${} SHALL ${}."
         example: "PLUMB-3_AC-4 [complex]: WHILE a program has `/mnt/plumb/rules` open for writing, IF a second program opens it for writing, THEN the plumber SHALL fail the open with the error `file already open`."
     prohibited-patterns:
-      - pattern: '\b([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
-        message: "The line uses no weak modal verb, such as should, must, will, may, might, or can."
+      - pattern: '\bSHALL\b.*\b(and|or|but)\s+((it|then|also)\s+)?([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
+        message: "The line joins no weaker requirement to its response, such as `and may` or `or should`: its one requirement is the SHALL."
       - pattern: '\bSHALL\b.*\bSHALL\b'
         message: "The line holds one SHALL."
       - pattern: '\b([Ff]ast|[Qq]uickly|[Ee]asy|[Ee]asily|[Uu]ser-friendly|[Aa]ppropriate|[Aa]s needed)\b'
@@ -209,8 +209,8 @@ registry:
     template: "${id:property-id} [${:property-shape}]: FOR ANY ${}, the ${} SHALL ${}."
     example: "PLUMB_P-2 [idempotent]: FOR ANY rules text, the plumber SHALL have the same rule sets after a program writes the text twice as after it writes the text once."
     prohibited-patterns:
-      - pattern: '\b([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
-        message: "The line uses no weak modal verb, such as should, must, will, may, might, or can."
+      - pattern: '\bSHALL\b.*\b(and|or|but)\s+((it|then|also)\s+)?([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
+        message: "The line joins no weaker requirement to its response, such as `and may` or `or should`: its one requirement is the SHALL."
       - pattern: '\bSHALL\b.*\bSHALL\b'
         message: "The line holds one SHALL."
       - pattern: '\b([Ff]ast|[Qq]uickly|[Ee]asy|[Ee]asily|[Uu]ser-friendly|[Aa]ppropriate|[Aa]s needed)\b'
@@ -227,8 +227,10 @@ registry:
     prohibited-patterns:
       - pattern: '\bSHALL\b'
         message: "The line describes the part, so it holds no SHALL."
-      - pattern: '\b([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
-        message: "The line uses no weak modal verb, such as should, must, will, may, might, or can."
+      - pattern: '^([^:]*: )?([Tt]he|[Aa]n?|[Ee]ach|[Ee]very|[Aa]ny|[Nn]o|[Ii]ts|[Tt]heir|[Tt]his|[Tt]hese|[Tt]hose|[Ii]t|[Tt]hey|`+)(\s+([^\s,tw]|t[^\s,h]|w[^\s,h])[^\s,]*){0,2}\s+([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
+        message: "The line describes the part, so no weak modal verb, such as should, must, will, may, might, or can, follows its subject."
+      - pattern: '\b(and|or|but)\s+((it|then|also)\s+)?([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
+        message: "The line describes the part, so it joins no requirement to its verb, such as `and may` or `or should`."
       - pattern: '\b([Ff]ast|[Qq]uickly|[Ee]asy|[Ee]asily|[Uu]ser-friendly|[Aa]ppropriate|[Aa]s needed|[Ee]ventually)\b'
         message: "The line uses no vague word, such as fast, easy, appropriate, or eventually."
       - pattern: '\betc\.'
@@ -245,8 +247,10 @@ registry:
         message: "The line describes the part, so it holds no SHALL."
       - pattern: '\. '
         message: "A summary is one sentence."
-      - pattern: '\b([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
-        message: "The line uses no weak modal verb, such as should, must, will, may, might, or can."
+      - pattern: '^([^:]*: )?([Tt]he|[Aa]n?|[Ee]ach|[Ee]very|[Aa]ny|[Nn]o|[Ii]ts|[Tt]heir|[Tt]his|[Tt]hese|[Tt]hose|[Ii]t|[Tt]hey|`+)(\s+([^\s,tw]|t[^\s,h]|w[^\s,h])[^\s,]*){0,2}\s+([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
+        message: "The line describes the part, so no weak modal verb, such as should, must, will, may, might, or can, follows its subject."
+      - pattern: '\b(and|or|but)\s+((it|then|also)\s+)?([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
+        message: "The line describes the part, so it joins no requirement to its verb, such as `and may` or `or should`."
       - pattern: '\b([Ff]ast|[Qq]uickly|[Ee]asy|[Ee]asily|[Uu]ser-friendly|[Aa]ppropriate|[Aa]s needed)\b'
         message: "The line uses no vague word, such as fast, easy, appropriate, or as needed."
       - pattern: '\betc\.'
@@ -264,8 +268,10 @@ registry:
     prohibited-patterns:
       - pattern: '\bSHALL\b'
         message: "The line describes the part, so it holds no SHALL."
-      - pattern: '\b([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
-        message: "The line uses no weak modal verb, such as should, must, will, may, might, or can."
+      - pattern: '^([^:]*: )?([Tt]he|[Aa]n?|[Ee]ach|[Ee]very|[Aa]ny|[Nn]o|[Ii]ts|[Tt]heir|[Tt]his|[Tt]hese|[Tt]hose|[Ii]t|[Tt]hey|`+)(\s+([^\s,tw]|t[^\s,h]|w[^\s,h])[^\s,]*){0,2}\s+([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
+        message: "The line describes the part, so no weak modal verb, such as should, must, will, may, might, or can, follows its subject."
+      - pattern: '\b(and|or|but)\s+((it|then|also)\s+)?([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
+        message: "The line describes the part, so it joins no requirement to its verb, such as `and may` or `or should`."
       - pattern: '\b([Ff]ast|[Qq]uickly|[Ee]asy|[Ee]asily|[Uu]ser-friendly|[Aa]ppropriate|[Aa]s needed)\b'
         message: "The line uses no vague word, such as fast, easy, appropriate, or as needed."
       - pattern: '\betc\.'

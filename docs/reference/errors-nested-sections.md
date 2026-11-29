@@ -1,7 +1,7 @@
 ---
 type: ErrorReference
 id: errors-nested-sections
-title: 'Errors: sections inside sections'
+title: "Errors: sections inside sections"
 description: The errors that tramlines reports for a section that declares a parent section, and how to fix each one.
 order: 45
 ---
@@ -17,7 +17,7 @@ A heading of a section that declares `parent` doesn't lie inside a heading of it
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_31]: heading `<heading>` lies outside every `<parent heading>` section; it belongs inside one (schema <id>, <place of the rule>)
+<file>:<line>: error[TLMD_31]: heading `<heading>` lies outside every `<parent heading>` section (schema <id>, <place of the rule>)
 ```
 
 ### Cause
@@ -52,6 +52,16 @@ sections:
     blocks: []
 ```
 
+**`bug.example.md`**
+
+```markdown
+# Bug
+
+# Outcome
+
+## Lessons
+```
+
 This document places `Lessons` under `Bug`:
 
 **`bug.md`**
@@ -64,7 +74,7 @@ This document places `Lessons` under `Bug`:
 
 ```console
 $ tramlines validate --schema bug.yaml bug.md
-bug.md:3: error[TLMD_31]: heading `## Lessons` lies outside every `# Outcome` section; it belongs inside one (schema bug, section "Lessons")
+bug.md:3: error[TLMD_31]: heading `## Lessons` lies outside every `# Outcome` section (schema bug, section "Lessons")
 1 error, 0 warnings
 [exit 1]
 ```
@@ -108,7 +118,7 @@ Remove the heading from the document, or move the document to a state in which t
 
 In this schema, `Outcome` applies only to a closed bug, and `Lessons` lies inside it:
 
-**`bug.yaml`**
+**`issue.yaml`**
 
 ```yaml
 line-limit: 0
@@ -130,9 +140,33 @@ sections:
     blocks: []
 ```
 
+**`issue.open.example.md`**
+
+```markdown
+---
+state: open
+---
+
+# Bug
+```
+
+**`issue.closed.example.md`**
+
+```markdown
+---
+state: closed
+---
+
+# Bug
+
+# Outcome
+
+## Lessons
+```
+
 This bug is open and contains a `Lessons` heading:
 
-**`bug.md`**
+**`issue.md`**
 
 ```markdown
 ---
@@ -145,15 +179,15 @@ state: open
 ```
 
 ```console
-$ tramlines validate --schema bug.yaml bug.md
-bug.md:7: error[TLMD_166]: heading `## Lessons` lies inside `outcome`, which does not apply in this document's states (schema bug, section "Lessons")
+$ tramlines validate --schema issue.yaml issue.md
+issue.md:7: error[TLMD_166]: heading `## Lessons` lies inside `outcome`, which does not apply in this document's states (schema issue, section "Lessons")
 1 error, 0 warnings
 [exit 1]
 ```
 
 Close the bug and add its outcome:
 
-**`bug.md`**
+**`issue.md`**
 
 ```markdown
 ---
@@ -168,7 +202,7 @@ state: closed
 ```
 
 ```console
-$ tramlines validate --schema bug.yaml bug.md
+$ tramlines validate --schema issue.yaml issue.md
 0 errors, 0 warnings
 ```
 
@@ -200,7 +234,7 @@ In this schema, `parent` names `steps`, but the `rule-id` of the section is `ste
 ```yaml
 line-limit: 0
 sections:
-  - heading: { template: "Step ${:int}", example: Step 1 }
+  - heading: { template: "Step ${:int}" }
     level: 1
     repeat: true
     rule-id: step
@@ -233,7 +267,7 @@ Name the `rule-id` of the parent:
 ```yaml
 line-limit: 0
 sections:
-  - heading: { template: "Step ${:int}", example: Step 1 }
+  - heading: { template: "Step ${:int}" }
     level: 1
     repeat: true
     rule-id: step
@@ -242,6 +276,14 @@ sections:
     level: 2
     parent: step
     blocks: []
+```
+
+**`guide.example.md`**
+
+```markdown
+# Step 1
+
+## Check
 ```
 
 ```console
@@ -276,7 +318,7 @@ In this schema, `Check` and its parent `Step` are both level 1:
 ```yaml
 line-limit: 0
 sections:
-  - heading: { template: "Step ${:int}", example: Step 1 }
+  - heading: { template: "Step ${:int}" }
     level: 1
     repeat: true
     rule-id: step
@@ -309,7 +351,7 @@ Make `Check` level 2:
 ```yaml
 line-limit: 0
 sections:
-  - heading: { template: "Step ${:int}", example: Step 1 }
+  - heading: { template: "Step ${:int}" }
     level: 1
     repeat: true
     rule-id: step
@@ -356,7 +398,7 @@ sections:
     level: 2
     parent: step
     blocks: []
-  - heading: { template: "Step ${:int}", example: Step 1 }
+  - heading: { template: "Step ${:int}" }
     level: 1
     repeat: true
     rule-id: step
@@ -385,7 +427,7 @@ List `Check` after `Step`:
 ```yaml
 line-limit: 0
 sections:
-  - heading: { template: "Step ${:int}", example: Step 1 }
+  - heading: { template: "Step ${:int}" }
     level: 1
     repeat: true
     rule-id: step
@@ -428,16 +470,28 @@ In this schema, each `Check` extends the number of its step:
 ```yaml
 line-limit: 0
 sections:
-  - heading: { template: "${:int} Step", example: 1 Step }
+  - heading: { template: "${:int} Step" }
     level: 1
     repeat: true
     rule-id: step
     blocks: []
-  - heading: { template: "${:int}.${:int} Check", example: 1.1 Check }
+  - heading: { template: "${:int}.${:int} Check" }
     level: 2
     parent: step
     number-from-parent: true
     blocks: []
+```
+
+**`guide.example.md`**
+
+```markdown
+# 1 Step
+
+## 1.1 Check
+
+# 2 Step
+
+## 2.1 Check
 ```
 
 This document numbers the second `Check` from the first step:
@@ -507,12 +561,12 @@ In this schema, the heading of a step can begin with any text:
 ```yaml
 line-limit: 0
 sections:
-  - heading: { template: "${} Step", example: 1 Step }
+  - heading: { template: "${} Step" }
     level: 1
     repeat: true
     rule-id: step
     blocks: []
-  - heading: { template: "${:int}.${:int} Check", example: 1.1 Check }
+  - heading: { template: "${:int}.${:int} Check" }
     level: 2
     parent: step
     number-from-parent: true

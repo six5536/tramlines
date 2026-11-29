@@ -14,7 +14,7 @@ A schema is strict. What it declares is required, what it doesn't declare is ref
 
 A schema exists to keep documents of one kind alike, so that a reader, a script, or an agent can rely on their shape. A lenient checker passes a document with an extra section, a misspelled frontmatter key, or a missing part. The documents then drift apart unnoticed until someone depends on their shape. A strict checker reports each fault at the line where it occurs.
 
-Strictness also keeps a schema complete. Every part that a document can contain is written in the schema. The schema is therefore the full description of the kind, and the scaffold derived from it contains every part that the schema declares.
+Strictness also keeps a schema complete. Every part that a document can contain is written in the schema. The schema is therefore the full description of the kind, and its complete examples, which the command checks against it, show every part that a document of the kind holds.
 
 ## The three rules
 
@@ -31,8 +31,7 @@ This schema describes a shopping list with a title and one list:
 ```yaml
 line-limit: 0
 frontmatter:
-  title:
-    example: Groceries
+  title: {}
 sections:
   - heading: { from: title }
     level: 1
@@ -41,7 +40,20 @@ sections:
     level: 2
     blocks:
       - kind: bullet-list
-        example: Milk
+```
+
+**`list.example.md`**
+
+```markdown
+---
+title: Groceries
+---
+
+# Groceries
+
+## Items
+
+- Milk
 ```
 
 This document adds a frontmatter key and a section that the schema doesn't declare:
@@ -80,18 +92,18 @@ The command reports each undeclared part as one error, at the line of that part.
 
 Each relaxation is a key, and each loosens one rule for one part of the schema. Nothing loosens by default, so a reader of the schema sees every exception where it applies.
 
-| Key | Loosens | Where |
-| --- | ------- | ----- |
-| `optional: true` | A declared part can be absent. | A section, a block, a frontmatter key, a position in a `sequence`. |
-| `repeat: true` | A declared part can occur more than once. | A section, a block, a position in a `sequence`. |
-| `frontmatter-open: true` | Undeclared frontmatter keys are accepted. | The schema. |
-| `headings-open: true` | Undeclared headings of the section's level or deeper can follow it, up to a heading of a higher level. | A section. |
-| `subheadings-open: true` | Undeclared headings deeper than the section can follow it, up to a heading of its level or higher. | A section. |
-| `columns-open: true` | Further columns after the declared ones are accepted. | A `table` block. |
-| `units-open: true` | A unit that no rule under `rules` takes is accepted. | A block. |
-| `lines-open: true` | A line that no rule under `lines` takes is accepted. | A unit rule with `lines`. |
-| `sections-ordered: false` | Sections can come in any order. | The schema. |
-| `blocks-ordered: false` | Blocks can come in any order. | A section. |
+| Key                       | Loosens                                                                                                | Where                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `optional: true`          | A declared part can be absent.                                                                         | A section, a block, a frontmatter key, a position in a `sequence`. |
+| `repeat: true`            | A declared part can occur more than once.                                                              | A section, a block, a position in a `sequence`.                    |
+| `frontmatter-open: true`  | Undeclared frontmatter keys are accepted.                                                              | The schema.                                                        |
+| `headings-open: true`     | Undeclared headings of the section's level or deeper can follow it, up to a heading of a higher level. | A section.                                                         |
+| `subheadings-open: true`  | Undeclared headings deeper than the section can follow it, up to a heading of its level or higher.     | A section.                                                         |
+| `columns-open: true`      | Further columns after the declared ones are accepted.                                                  | A `table` block.                                                   |
+| `units-open: true`        | A unit that no rule under `rules` takes is accepted.                                                   | A block.                                                           |
+| `lines-open: true`        | A line that no rule under `lines` takes is accepted.                                                   | A unit rule with `lines`.                                          |
+| `sections-ordered: false` | Sections can come in any order.                                                                        | The schema.                                                        |
+| `blocks-ordered: false`   | Blocks can come in any order.                                                                          | A section.                                                         |
 
 The core grammar defines `frontmatter-open`, and the Markdown grammar defines the rest. A host extension can add `-open` keys of its own. [The schema-keys reference][sokf:reference-schema-keys] describes each key in full.
 
@@ -107,8 +119,7 @@ To accept the extra key and section, the schema relaxes the two rules that the d
 line-limit: 0
 frontmatter-open: true
 frontmatter:
-  title:
-    example: Groceries
+  title: {}
 sections:
   - heading: { from: title }
     level: 1
@@ -117,13 +128,11 @@ sections:
     level: 2
     blocks:
       - kind: bullet-list
-        example: Milk
   - heading: Notes
     level: 2
     optional: true
     blocks:
       - kind: prose
-        example: Pay by card.
 ```
 
 ```console

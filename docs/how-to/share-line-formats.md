@@ -19,7 +19,7 @@ In this guide, a meeting note and a project plan share the line of an action. An
 
 ## Steps
 
-1. Write the formats file. It contains a `registry` map of formats and an optional `types` map of the types that the formats use. A format defines one shape and an `example`, as a rule does. For a line that comes in more than one form, a format declares `variants` instead: named shapes, each with its own `example`. The command tries the variants on a line in order, and the line conforms when one variant matches it.
+1. Write the formats file. It contains a `registry` map of formats and an optional `types` map of the types that the formats use. A format defines one shape and an `example` of a line that it accepts, which a line that fails the shape shows. A format keeps an example of its own, though a rule doesn't, because several schemas share it. For a line that comes in more than one form, a format declares `variants` instead: named shapes, each with its own `example`. The command tries the variants on a line in order, and the line conforms when one variant matches it.
 
    Write the example of each variant so that it matches only its own variant. Put a word that distinguishes the variants in each shape, such as `[open]` and `[done]` in the following file.
 
@@ -33,11 +33,11 @@ registry:
   action:
     variants:
       open:
-        template: '${:action-id} [open]: ${}'
-        example: 'A-1 [open]: book the venue'
+        template: "${:action-id} [open]: ${}"
+        example: "A-1 [open]: book the venue"
       done:
-        template: '${:action-id} [done] ${:date}: ${}'
-        example: 'A-2 [done] 2026-09-30: send the invitations'
+        template: "${:action-id} [done] ${:date}: ${}"
+        example: "A-2 [done] 2026-09-30: send the invitations"
 ```
 
 2. Bind the format from a rule of each schema with `format: <name>`. The rule takes its shape and example from the format, so it declares no shape of its own.
@@ -54,6 +54,15 @@ sections:
         each: { format: action }
 ```
 
+**`meeting.example.md`**
+
+```markdown
+## Actions
+
+- A-1 [open]: book the venue
+- A-2 [done] 2026-09-30: send the invitations
+```
+
 **`plan.yaml`**
 
 ```yaml
@@ -64,6 +73,15 @@ sections:
     blocks:
       - kind: numbered-list
         each: { format: action }
+```
+
+**`plan.example.md`**
+
+```markdown
+# Plan
+
+1. A-3 [open]: draft the budget
+2. A-4 [open]: ask the speakers
 ```
 
 3. Pass the formats file with `--formats` when you check a document.
@@ -135,8 +153,8 @@ formats:
     patch: true
     variants:
       done:
-        template: '${:action-id} [done]: ${}'
-        example: 'A-2 [done]: send the invitations'
+        template: "${:action-id} [done]: ${}"
+        example: "A-2 [done]: send the invitations"
 sections:
   - heading: Plan
     level: 1
@@ -172,15 +190,24 @@ formats:
     patch: true
     variants:
       open:
-        example: 'ACT-1 [open]: book the venue'
+        example: "ACT-1 [open]: book the venue"
       done:
-        example: 'ACT-2 [done] 2026-09-30: send the invitations'
+        example: "ACT-2 [done] 2026-09-30: send the invitations"
 sections:
   - heading: Actions
     level: 2
     blocks:
       - kind: bullet-list
         each: { format: action }
+```
+
+**`renumbered.example.md`**
+
+```markdown
+## Actions
+
+- ACT-1 [open]: book the venue
+- ACT-2 [done] 2026-09-30: send the invitations
 ```
 
 **`renumbered.md`**
@@ -210,11 +237,20 @@ registry:
     key: id
     variants:
       open:
-        template: '${id:action-id} [open]: ${}'
-        example: 'A-1 [open]: book the venue'
+        template: "${id:action-id} [open]: ${}"
+        example: "A-1 [open]: book the venue"
       done:
-        template: '${id:action-id} [done] ${:date}: ${}'
-        example: 'A-2 [done] 2026-09-30: send the invitations'
+        template: "${id:action-id} [done] ${:date}: ${}"
+        example: "A-2 [done] 2026-09-30: send the invitations"
+```
+
+**`meeting.example.md`**
+
+```markdown
+## Actions
+
+- <a id="a-1"></a>A-1 [open]: book the venue
+- <a id="a-2"></a>A-2 [done] 2026-09-30: send the invitations
 ```
 
 **`meeting.md`**
@@ -240,7 +276,7 @@ registry:
   note:
     key: id
     pattern: '^(?:(?P<id>A-\d+): )?[A-Z].*$'
-    example: 'A-1: Book the venue'
+    example: "A-1: Book the venue"
 ```
 
 **`notes.yaml`**
@@ -253,6 +289,14 @@ sections:
     blocks:
       - kind: bullet-list
         each: { format: note }
+```
+
+**`notes.example.md`**
+
+```markdown
+## Notes
+
+- <a id="a-1"></a>A-1: Book the venue
 ```
 
 **`notes.md`**

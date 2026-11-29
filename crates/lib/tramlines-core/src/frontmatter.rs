@@ -4,7 +4,9 @@
 
 use crate::{
     Spanned, Yaml,
-    grammar::{Condition, CoreSchema, FmFormat, FrontmatterConstraint, RuleCommon, States, squash},
+    grammar::{
+        Condition, CoreSchema, FmFormat, FrontmatterConstraint, RuleCommon, States, Taken, squash,
+    },
     text::{self, is_slug, is_url},
 };
 
@@ -65,6 +67,9 @@ pub enum Event {
 struct Fm<'a> {
     states: &'a States,
     host: &'a dyn Host,
+    /// The value of each key in the complete examples, which a failure
+    /// shows.
+    taken: &'a Taken<String>,
     /// The key whose constraint is being checked.
     key: String,
     events: Vec<Event>,
@@ -133,6 +138,7 @@ pub fn check(
     let mut c = Fm {
         states,
         host,
+        taken: &schema.taken,
         key: String::new(),
         events: Vec::new(),
     };
@@ -207,17 +213,23 @@ pub fn check(
                 format!("lifecycle key `{}` is missing", dim.key),
             ),
             Some(v) => {
-                let text = v.scalar_text().unwrap_or_default();
+                let state = v.scalar_text();
                 // sokf-implements: TL_108
-                if !dim.states.contains(&text) {
+                if !state.as_ref().is_some_and(|s| dim.states.contains(s)) {
+                    // An empty value, a list, and a map have no text to
+                    // quote, so the finding names what the key holds.
+                    let shown = match state {
+                        Some(s) if s.trim().is_empty() => "an empty value".to_string(),
+                        Some(s) => text::code(&s),
+                        None => format!("{} {}", text::article(v.type_name()), v.type_name()),
+                    };
                     c.error(
                         Some(v.line),
                         "TL_108",
                         format!(
-                            "`{}` must be one of {}; {text} is not",
+                            "`{}` must be one of {}; {shown} is not",
                             dim.key,
                             text::code_list(&dim.states, ", "),
-                            text = text::code(&text)
                         ),
                     );
                 }
@@ -323,7 +335,10 @@ fn check_scalar(c: &mut Fm<'_>, key: &str, constraint: &FrontmatterConstraint, v
         );
     }
     // The `id` template is also the one a new document is filled with, and fixes the
-    // width of its sequence, so it answers for the `id` key alone.
+    // width of its sequence, so it answers for the `id` key alone. A value
+    // that fails the shape shows the value of a complete example, never the
+    // `example` of the constraint.
+    // sokf-implements: CORE-7_AC-13
     let squashed = squash(&text);
     if let Some(shape) = &constraint.shape
         && constraint.id_template.is_none()
@@ -336,7 +351,7 @@ fn check_scalar(c: &mut Fm<'_>, key: &str, constraint: &FrontmatterConstraint, v
             format!(
                 "`{key}` {shown} {}{}",
                 shape.failure(&squashed),
-                crate::grammar::reads("value", constraint.example.as_deref(), " or ")
+                crate::grammar::reads("value", c.taken.at(key, c.states), " or ")
             ),
         );
     }

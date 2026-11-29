@@ -1,14 +1,14 @@
 ---
 type: ErrorReference
 id: errors-schema-shapes
-title: 'Errors: shapes and templates'
+title: "Errors: shapes and templates"
 description: The errors that tramlines reports for the shapes of the rules of a schema and for the holes of its templates, and the warning on a pattern that names a spelling of markup that the engine never reads.
 order: 11
 ---
 
 # Errors: shapes and templates
 
-These errors come from the shapes of the rules of a schema: the one shape that each rule declares, and the holes of a template. Section 4 of the core specification defines these errors, and section 8 of the markdown specification the warning on a pattern that names a spelling of markup that the engine never reads. For a template or a pattern of a format, a message starts with ``format `<format>`: ``, and for a variant, with ``format `<format>`: variant `<variant>`: ``.
+These errors come from the shapes of the rules of a schema: the one shape that each rule declares, the holes of a template, and a heading written as a string that holds a hole. Section 4 of the core specification defines these errors, and the markdown specification defines the error on a heading, in its section 4, and the warning on a pattern that names a spelling of markup that the engine never reads, in its section 8. For a template or a pattern of a format, a message starts with ``format `<format>`: ``, and for a variant, with ``format `<format>`: variant `<variant>`: ``.
 
 ## TL_22
 
@@ -40,9 +40,8 @@ This frontmatter constraint declares both a `template` and a `pattern`:
 line-limit: 0
 frontmatter:
   title:
-    template: '${}'
-    pattern: '.+'
-    example: Groceries
+    template: "${}"
+    pattern: ".+"
 sections:
   - heading: Note
     level: 1
@@ -74,12 +73,21 @@ Keep the `pattern`:
 line-limit: 0
 frontmatter:
   title:
-    pattern: '.+'
-    example: Groceries
+    pattern: ".+"
 sections:
   - heading: Note
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+---
+title: Groceries
+---
+
+# Note
 ```
 
 ```console
@@ -143,12 +151,18 @@ Add a pattern:
 line-limit: 0
 formats:
   day:
-    pattern: '^[A-Z][a-z]+day$'
+    pattern: "^[A-Z][a-z]+day$"
     example: Monday
 sections:
   - heading: Note
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+# Note
 ```
 
 ```console
@@ -183,7 +197,7 @@ This heading template contains fixed text only:
 ```yaml
 line-limit: 0
 sections:
-  - heading: { template: Note, example: Note }
+  - heading: { template: Note }
     level: 1
     blocks: []
 ```
@@ -218,6 +232,72 @@ $ tramlines validate --schema note.yaml note.md
 0 errors, 0 warnings
 ```
 
+## TLMD_321
+
+The heading of a section is a string that holds a hole ([TLMD_321][sokf:tramlines:tramlines-md-spec#tlmd_321]).
+
+### Message
+
+```text
+<file>:<line>: error[TLMD_321]: heading `<heading>` holds a hole: write `heading: { template: … }`
+```
+
+### Cause
+
+A heading written as a string is fixed text, which a heading of the document must equal. A hole, written `${name:type}`, belongs to a template, so a string that holds one is a template written in the wrong place: as text, it would match only a heading that holds the hole itself.
+
+### Fix
+
+Change the schema. Write the heading as a `heading` rule with a `template`, such as `heading: { template: "Step ${:int}" }`.
+
+### Example
+
+This heading of a step is written as a string:
+
+**`steps.yaml`**
+
+```yaml
+line-limit: 0
+sections:
+  - heading: "Step ${:int}"
+    level: 1
+    repeat: true
+    blocks: []
+```
+
+**`steps.example.md`**
+
+```markdown
+# Step 1
+
+# Step 2
+```
+
+```console
+$ tramlines validate --schema steps.yaml
+steps.yaml:3: error[TLMD_321]: heading `Step ${:int}` holds a hole: write `heading: { template: … }`
+1 error, 0 warnings
+[exit 1]
+```
+
+Write the heading as a template:
+
+**`steps.yaml`**
+
+```yaml
+line-limit: 0
+sections:
+  - heading: { template: "Step ${:int}" }
+    level: 1
+    repeat: true
+    blocks: []
+```
+
+```console
+$ tramlines validate --schema steps.yaml
+0 errors, 0 warnings
+```
+
 ## TL_119
 
 A template of the schema uses one hole name twice ([TL_119][sokf:tramlines:tramlines-spec#tl_119]).
@@ -246,8 +326,7 @@ This template names the hole `w` twice:
 line-limit: 0
 frontmatter:
   title:
-    template: '${w:word} ${w:word}'
-    example: Weekly groceries
+    template: "${w:word} ${w:word}"
 sections:
   - heading: Note
     level: 1
@@ -279,12 +358,21 @@ Give each hole its own name:
 line-limit: 0
 frontmatter:
   title:
-    template: '${first:word} ${rest:word}'
-    example: Weekly groceries
+    template: "${first:word} ${rest:word}"
 sections:
   - heading: Note
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+---
+title: Weekly groceries
+---
+
+# Note
 ```
 
 ```console
@@ -320,8 +408,7 @@ This template uses a type `name` that the schema doesn't declare:
 line-limit: 0
 frontmatter:
   title:
-    template: '${:name}'
-    example: Groceries
+    template: "${:name}"
 sections:
   - heading: Note
     level: 1
@@ -352,15 +439,24 @@ Declare the type:
 ```yaml
 line-limit: 0
 types:
-  name: '[A-Z][a-z]+'
+  name: "[A-Z][a-z]+"
 frontmatter:
   title:
-    template: '${:name}'
-    example: Groceries
+    template: "${:name}"
 sections:
   - heading: Note
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+---
+title: Groceries
+---
+
+# Note
 ```
 
 ```console
@@ -397,8 +493,7 @@ This hole name contains a hyphen:
 line-limit: 0
 frontmatter:
   title:
-    template: '${first-word} ${}'
-    example: Weekly groceries
+    template: "${first-word} ${}"
 sections:
   - heading: Note
     level: 1
@@ -430,12 +525,21 @@ Use an underscore:
 line-limit: 0
 frontmatter:
   title:
-    template: '${first_word} ${}'
-    example: Weekly groceries
+    template: "${first_word} ${}"
 sections:
   - heading: Note
     level: 1
     blocks: []
+```
+
+**`note.example.md`**
+
+```markdown
+---
+title: Weekly groceries
+---
+
+# Note
 ```
 
 ```console
@@ -450,7 +554,7 @@ A pattern of the schema names a spelling of markup that the engine never reads, 
 ### Message
 
 ```text
-<file>:<line>: warning[TLMD_264]: the pattern `<pattern>` names `<text>`, which reads `<reading>`; a pattern reads the fixed spelling, so it never matches that text outside a code span (schema <id>, <place of the rule>)
+<file>:<line>: warning[TLMD_264]: the pattern `<pattern>` names `<text>`, which reads `<reading>`; it never matches that text outside a code span (schema <id>, <place of the rule>)
 ```
 
 ### Cause
@@ -463,9 +567,9 @@ Change the schema. Write the run of the pattern in the fixed spelling, such as `
 
 ### Example
 
-This schema matches a note by its emphasis, written with asterisks, and the run lists the warning with `--warnings`. The example of the rule fails its pattern for the same reason:
+This schema matches a note by its emphasis, written with asterisks, and the run lists the warning with `--warnings`. No document passes the schema, so it has no example beside it either:
 
-**`note.yaml`**
+**`memo.yaml`**
 
 ```yaml
 line-limit: 0
@@ -476,10 +580,9 @@ sections:
       - kind: bullet-list
         each:
           pattern: '^\*Note\*: '
-          example: '*Note*: the end.'
 ```
 
-**`note.md`**
+**`memo.md`**
 
 ```markdown
 # Notes
@@ -488,17 +591,17 @@ sections:
 ```
 
 ```console
-$ tramlines validate --warnings --schema note.yaml note.md
-note.md:3: error[TL_74]: `_Note_: the end.` does not match `^\*Note\*: `; an item of this kind reads `*Note*: the end.` (schema note, section "Notes" block 1)
-note.yaml:8: error[TL_64]: the example `*Note*: the end.` does not match `^\*Note\*: ` (schema note, section "Notes" block 1)
-note.yaml:8: warning[TLMD_264]: the pattern `^\*Note\*: ` names `*Note*: `, which reads `_Note_: `; a pattern reads the fixed spelling, so it never matches that text outside a code span (schema note, section "Notes" block 1)
+$ tramlines validate --warnings --schema memo.yaml memo.md
+memo.md:3: error[TL_74]: `_Note_: the end.` does not match `^\*Note\*: ` (schema memo, section "Notes" block 1)
+memo.yaml:1: error[TL_145]: the schema has no example
+memo.yaml:8: warning[TLMD_264]: the pattern `^\*Note\*: ` names `*Note*: `, which reads `_Note_: `; it never matches that text outside a code span (schema memo, section "Notes" block 1)
 2 errors, 1 warning
 [exit 1]
 ```
 
 Write the emphasis in the fixed spelling:
 
-**`note.yaml`**
+**`memo.yaml`**
 
 ```yaml
 line-limit: 0
@@ -508,18 +611,26 @@ sections:
     blocks:
       - kind: bullet-list
         each:
-          pattern: '^_Note_: '
-          example: '*Note*: the end.'
+          pattern: "^_Note_: "
+```
+
+**`memo.example.md`**
+
+```markdown
+# Notes
+
+- _Note_: the end.
 ```
 
 ```console
-$ tramlines validate --warnings --schema note.yaml note.md
+$ tramlines validate --warnings --schema memo.yaml memo.md
 0 errors, 0 warnings
 ```
 
 <!-- sokf:links -->
 
 [sokf:tramlines:tramlines-md-spec#tlmd_264]: /knowledge/spec/tramlines-md-spec.md#tlmd_264
+[sokf:tramlines:tramlines-md-spec#tlmd_321]: /knowledge/spec/tramlines-md-spec.md#tlmd_321
 [sokf:tramlines:tramlines-spec#tl_105]: /knowledge/spec/tramlines-spec.md#tl_105
 [sokf:tramlines:tramlines-spec#tl_119]: /knowledge/spec/tramlines-spec.md#tl_119
 [sokf:tramlines:tramlines-spec#tl_120]: /knowledge/spec/tramlines-spec.md#tl_120

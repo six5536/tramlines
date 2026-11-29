@@ -23,8 +23,8 @@ pub use body::{
 };
 pub use dialect::{Dialect, Marker};
 pub use link::host_ref;
+pub(crate) use parse::code_spans_in;
 pub use parse::parse;
-pub(crate) use parse::{atx_text, code_spans_in};
 pub(crate) use reading::{Change, apply, changes};
 pub use reading::{Reading, plain_text, reading};
 pub use segments::{DefinitionBlock, Region, Segments, ref_def, segments};

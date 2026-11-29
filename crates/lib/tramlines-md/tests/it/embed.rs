@@ -7,7 +7,7 @@ use tramlines_md::{
         CheckOptions, MatchedBy, NullHost, check_against, check_schema, example::check_formats,
         match_headings, respelt,
     },
-    derive::{derive, guide_for, skeleton},
+    derive::skeleton,
     document::Document,
     edit::{AnchorEdit, apply, line_edits},
     grammar::{
@@ -32,7 +32,8 @@ fn compile_schema(grammar: &Grammar, text: &str) -> Result<Schema, Vec<Finding>>
         "list",
         &Dialect::default(),
     )?;
-    // A schema is checked against its own examples and scaffolds too.
+    // A schema is checked against itself too: the examples of its formats,
+    // and the texts that its rules fix.
     let findings = check_schema(&schema, &NullHost, &RepoPath::root(), "list");
     if findings.is_empty() {
         Ok(schema)
@@ -107,7 +108,7 @@ fn repair(schema: &Schema, text: &str) -> String {
 }
 // sokf:end repair
 
-const SCHEMA: &str = "line-limit: 50\nfrontmatter:\n  title:\n    example: Groceries\nsections:\n  - heading: { from: title }\n    level: 1\n    blocks:\n      - kind: bullet-list\n        each: { template: \"${item:word} x${n:int}\", example: Milk x2 }\n";
+const SCHEMA: &str = "line-limit: 50\nfrontmatter:\n  title: {}\nsections:\n  - heading: { from: title }\n    level: 1\n    blocks:\n      - kind: bullet-list\n        each: { template: \"${item:word} x${n:int}\" }\n";
 
 #[test]
 fn a_host_compiles_checks_repairs_and_derives() {
@@ -133,27 +134,14 @@ fn a_host_compiles_checks_repairs_and_derives() {
         "---\ntitle: Groceries\n---\n\n# Groceries\n\n- Milk x2\n"
     );
 
-    // sokf:begin derive
-    // The scaffold a new document starts from: one for each combination
-    // of lifecycle states, each with its frontmatter and its examples.
-    let derived = derive(&schema, &NullHost).expect("the schema derives");
-    let scaffold = &derived.scaffolds[0].document;
-    // sokf:end derive
-    assert!(scaffold.contains("title: Groceries"), "{scaffold}");
-    assert!(scaffold.contains("- Milk x2"), "{scaffold}");
-
     // sokf:begin skeleton
     // A new document holds only what is true of it: the values that the
-    // host gives it, and what the schema fixes. The guide gives each part
-    // its guidance and its example, with the document's values in it.
+    // host gives it, and what the schema fixes, and no example.
     let states = States::default();
     let values = [("title".to_string(), "Shopping".to_string())].into();
     let new = skeleton(&schema, &states, &NullHost, &values).expect("the schema derives");
-    let parts = guide_for(&schema, &states, &NullHost, &values);
-    let example = parts.sections[0].blocks[0].example.as_deref();
     // sokf:end skeleton
     assert_eq!(new, "---\ntitle: Shopping\n---\n\n# Shopping\n");
-    assert_eq!(example, Some("- Milk x2"));
 }
 
 #[test]

@@ -107,9 +107,9 @@ impl Dialect {
     }
 
     /// Whether a line is a `guidance` marker: one HTML comment line, or one
-    /// YAML comment line, whose text starts `<ns>:guidance`. A scaffold
-    /// writes one before the part it guides; a governed document that keeps
-    /// one still has that part to write.
+    /// YAML comment line, whose text starts `<ns>:guidance`. The scaffold of
+    /// an earlier version wrote one before the part it guided; a governed
+    /// document that keeps one still has that part to write.
     // sokf-implements: TLMD_158
     pub fn is_guidance_marker(&self, line: &str) -> bool {
         if let Some(inner) = comment(line) {
@@ -121,10 +121,9 @@ impl Dialect {
     }
 
     /// Whether a line opens an `optional` region: what lies between it and
-    /// its close is a part the schema does not demand, so a reader of the
-    /// scaffold keeps the part and drops the markers, or drops both. The
-    /// region is written open and closed, because its reader is a person
-    /// and nothing else tells them where it ends.
+    /// its close is a part the schema does not demand, which the scaffold of
+    /// an earlier version wrote, so a reader keeps the part and drops the
+    /// markers, or drops both.
     pub fn is_optional_marker(&self, line: &str) -> bool {
         comment(line) == Some(self.spell("optional").as_str())
     }
@@ -246,7 +245,6 @@ mod tests {
 
     // A condition of more than one map joins its maps with ` | `, and a
     // marker with an empty map is malformed.
-    // sokf-tests: TLMD_121
     // sokf-tests: MD-3_AC-12
     #[test]
     fn an_only_marker_joins_the_maps_of_a_condition() {

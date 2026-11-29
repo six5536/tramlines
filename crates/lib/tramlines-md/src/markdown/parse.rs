@@ -744,24 +744,36 @@ fn images_of<'b>(
     lines: &[&str],
     defined: &Defined,
 ) -> Option<Vec<(String, usize)>> {
-    let mut images = Vec::new();
-    for child in paragraph.children() {
-        let ast = child.data();
-        match &ast.value {
+    if !images_only(paragraph) {
+        return None;
+    }
+    let images = paragraph
+        .children()
+        .filter_map(|child| match &child.data().value {
             NodeValue::Image(link) => {
                 let line = written_pos(child, lines, defined).start.line;
-                images.push((link.url.clone(), line));
+                Some((link.url.clone(), line))
             }
+            _ => None,
+        })
+        .collect();
+    Some(images)
+}
+
+/// Whether `paragraph` holds at least one image and nothing else but
+/// spaces and line breaks, which the parser reads as an image block, and
+/// so does the probe of the text that a repair writes.
+pub(super) fn images_only<'b>(paragraph: &'b AstNode<'b>) -> bool {
+    let mut images = false;
+    for child in paragraph.children() {
+        match &child.data().value {
+            NodeValue::Image(_) => images = true,
             NodeValue::SoftBreak | NodeValue::LineBreak => {}
             NodeValue::Text(t) if t.trim().is_empty() => {}
-            _ => return None,
+            _ => return false,
         }
     }
-    if images.is_empty() {
-        None
-    } else {
-        Some(images)
-    }
+    images
 }
 
 /// An inline link's destination as written, `](…)`, when the link ends

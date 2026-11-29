@@ -1,32 +1,32 @@
 ---
 type: ErrorReference
 id: errors-keys-markers-scaffolds
-title: 'Errors: markers'
-description: The errors that tramlines reports for the markers of a scaffold that a document keeps.
+title: "Errors: markers"
+description: The errors that tramlines reports for a marker that a document keeps from the scaffold of an earlier version of tramlines.
 order: 70
 ---
 
 # Errors: markers
 
-These errors come from a marker that a scaffold leaves in a document. Section 3 of the Markdown specification defines these errors. [A separate page][sokf:errors-scaffolds] lists the errors for the scaffolds that a schema derives.
+These errors come from a marker that a document keeps from the scaffold of an earlier version of tramlines, which started a new document from the examples of its schema and marked its parts. No command writes these markers now, but a document started from such a scaffold can still hold one. Section 3 of the Markdown specification defines these errors.
 
 ## TLMD_10
 
-A document still contains an `only` marker, which belongs only in a scaffold ([TLMD_10][sokf:tramlines:tramlines-md-spec#tlmd_10]).
+A document still contains an `only` marker of an earlier scaffold ([TLMD_10][sokf:tramlines:tramlines-md-spec#tlmd_10]).
 
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_10]: a `tramlines:only` marker belongs in a scaffold, not a governed document
+<file>:<line>: error[TLMD_10]: a `tramlines:only` marker is left here: keep the part that it marks where it applies, then delete the line
 ```
 
 ### Cause
 
-A scaffold marks each part that applies only in some lifecycle states with a `<!-- tramlines:only … -->` line, or with a `# tramlines:only …` comment after a frontmatter key. A document written from the scaffold still contains one of these markers outside a code block.
+The scaffold of an earlier version of tramlines marked each part that applied only in some lifecycle states with a `<!-- tramlines:only … -->` line, or with a `# tramlines:only …` comment after a frontmatter key. A document written from that scaffold still contains one of these markers outside a code block.
 
 ### Fix
 
-Delete the `only` marker from the document: the whole line for an HTML comment, or only the `# tramlines:only …` comment after a frontmatter key. The schema already states when the part applies.
+Keep the part that the marker marks where it applies at the states of the document, and delete it otherwise. Then delete the `only` marker: the whole line for an HTML comment, or only the `# tramlines:only …` comment after a frontmatter key. The schema already states when the part applies.
 
 ### Example
 
@@ -48,7 +48,29 @@ sections:
     blocks: []
 ```
 
-This document still contains the `only` line of its scaffold:
+**`bug.open.example.md`**
+
+```markdown
+---
+state: open
+---
+
+# Bug
+```
+
+**`bug.closed.example.md`**
+
+```markdown
+---
+state: closed
+---
+
+# Bug
+
+# Outcome
+```
+
+This document still contains the `only` line of the scaffold that it started from:
 
 **`bug.md`**
 
@@ -66,7 +88,7 @@ state: closed
 
 ```console
 $ tramlines validate --schema bug.yaml bug.md
-bug.md:7: error[TLMD_10]: a `tramlines:only` marker belongs in a scaffold, not a governed document
+bug.md:7: error[TLMD_10]: a `tramlines:only` marker is left here: keep the part that it marks where it applies, then delete the line
 1 error, 0 warnings
 [exit 1]
 ```
@@ -92,7 +114,7 @@ $ tramlines validate --schema bug.yaml bug.md
 
 ## TLMD_158
 
-A document still contains a `guidance` line of its scaffold ([TLMD_158][sokf:tramlines:tramlines-md-spec#tlmd_158]).
+A document still contains a `guidance` line of an earlier scaffold ([TLMD_158][sokf:tramlines:tramlines-md-spec#tlmd_158]).
 
 ### Message
 
@@ -102,7 +124,7 @@ A document still contains a `guidance` line of its scaffold ([TLMD_158][sokf:tra
 
 ### Cause
 
-A scaffold explains each part with a `<!-- tramlines:guidance … -->` line before it, or a `# tramlines:guidance …` line before a frontmatter key. A document written from the scaffold still contains one of these lines outside a code block.
+The scaffold of an earlier version of tramlines explained each part with a `<!-- tramlines:guidance … -->` line before it, or a `# tramlines:guidance …` line before a frontmatter key. No command writes these lines now, but a document written from that scaffold still contains one outside a code block.
 
 ### Fix
 
@@ -121,10 +143,17 @@ sections:
     level: 1
     blocks:
       - kind: prose
-        example: Buy milk.
 ```
 
-This document still contains the `guidance` line of its scaffold:
+**`note.example.md`**
+
+```markdown
+# Note
+
+Buy milk.
+```
+
+This document still contains the `guidance` line of an earlier scaffold:
 
 **`note.md`**
 
@@ -160,7 +189,7 @@ $ tramlines validate --schema note.yaml note.md
 
 ## TLMD_11
 
-A document still contains an `optional` region of its scaffold ([TLMD_11][sokf:tramlines:tramlines-md-spec#tlmd_11]).
+A document still contains an `optional` region of an earlier scaffold ([TLMD_11][sokf:tramlines:tramlines-md-spec#tlmd_11]).
 
 ### Message
 
@@ -170,7 +199,7 @@ A document still contains an `optional` region of its scaffold ([TLMD_11][sokf:t
 
 ### Cause
 
-A scaffold puts each part that the schema doesn't require between `<!-- tramlines:optional -->` and `<!-- /tramlines:optional -->`. The document still contains the opening marker. The finding is a warning, so the command still exits with 0.
+The scaffold of an earlier version of tramlines put each part that the schema didn't require between `<!-- tramlines:optional -->` and `<!-- /tramlines:optional -->`. The document still contains the opening marker. The finding is a warning, so the command still exits with 0.
 
 ### Fix
 
@@ -270,7 +299,6 @@ $ tramlines validate --schema note.yaml note.md
 
 <!-- sokf:links -->
 
-[sokf:errors-scaffolds]: /docs/reference/errors-scaffolds.md
 [sokf:tramlines:tramlines-md-spec#tlmd_10]: /knowledge/spec/tramlines-md-spec.md#tlmd_10
 [sokf:tramlines:tramlines-md-spec#tlmd_11]: /knowledge/spec/tramlines-md-spec.md#tlmd_11
 [sokf:tramlines:tramlines-md-spec#tlmd_12]: /knowledge/spec/tramlines-md-spec.md#tlmd_12
