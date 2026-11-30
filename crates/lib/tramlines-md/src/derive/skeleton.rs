@@ -24,8 +24,9 @@ pub struct Refusal {
     pub line: usize,
     /// The key of the criterion that refuses the skeleton: `TLMD_277`, for
     /// a text that the schema fixes, or a value that the host gives, which
-    /// no unit of its kind can hold, or `TLMD_324`, for a value that a unit
-    /// bound to it refuses for its inline HTML or a ban of the unit's rule.
+    /// the heading or the unit bound to it reads back otherwise, or
+    /// `TLMD_324`, for a value that a unit bound to it refuses for its
+    /// inline HTML or a ban of the unit's rule.
     pub criterion: &'static str,
     /// What the rule asked for that the skeleton can't write.
     pub what: String,
@@ -54,10 +55,11 @@ pub fn no_template(type_name: &str, schema: Option<&RepoPath>, refusals: &[Refus
 /// The skeleton of a new document at one state combination, whose
 /// frontmatter holds `values`: what the schema prescribes and the values,
 /// and no example. It is refused only where it can't write a text of its
-/// own: a value that no paragraph or item bound to it can hold, or that
-/// such a unit refuses for its inline HTML or a ban of its rule, in any part
-/// that the states admit, whether or not the skeleton writes that part, or
-/// a text that the schema fixes and no such unit can hold.
+/// own: a value that a heading, a paragraph, or an item bound to it reads
+/// back otherwise, or that such a unit refuses for its inline HTML or a ban
+/// of its rule, in any part that the states admit, whether or not the
+/// skeleton writes that part, or a text that the schema fixes and such a
+/// unit reads back otherwise.
 // sokf-implements: MD-17_AC-1
 // sokf:begin skeleton
 pub fn skeleton(

@@ -761,9 +761,8 @@ fn images_of<'b>(
 }
 
 /// Whether `paragraph` holds at least one image and nothing else but
-/// spaces and line breaks, which the parser reads as an image block, and
-/// so does the probe of the text that a repair writes.
-pub(super) fn images_only<'b>(paragraph: &'b AstNode<'b>) -> bool {
+/// spaces and line breaks, which the parser reads as an image block.
+fn images_only<'b>(paragraph: &'b AstNode<'b>) -> bool {
     let mut images = false;
     for child in paragraph.children() {
         match &child.data().value {

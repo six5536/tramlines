@@ -32,6 +32,10 @@ pub struct Capture {
     /// The `rule-id` that names the capturing rule in a finding: the
     /// rule's own, else its block's, its group's, or its section's.
     pub rule_name: Option<String>,
+    /// The line in the schema of the rule that captured the key: the unit
+    /// rule, or the section whose heading captured it, which a finding on
+    /// the key records as its rule line (`MD-4_AC-25`).
+    pub rule_line: usize,
     /// The declared section the capture lies in.
     pub section: Option<usize>,
     /// The pairing the capturing rule declares, where it declares one.

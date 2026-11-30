@@ -32,7 +32,7 @@ Every error and warning that tramlines prints contains a key, such as `TL_54` in
 - [Units][sokf:errors-units]: the paragraphs and items that the rules of a block take, select, and count.
 - [Lines and pairings][sokf:errors-lines-and-pairings]: the lines of a code block, and the items and sections that pair with the keys of another rule.
 - [Markers][sokf:errors-keys-markers-scaffolds]: the markers that a document keeps from the scaffold of an earlier version.
-- [Texts that no unit holds][sokf:errors-scaffolds]: a text that a rule fixes, or a title or an id of a new document, that no paragraph or item can hold, or that the unit bound to it refuses.
+- [Texts that no unit holds][sokf:errors-scaffolds]: a title or an id of a new document, or a text that a rule fixes, that the heading or the unit bound to it reads back otherwise, or refuses.
 - [Keys and repairs][sokf:errors-keys-and-repairs]: keys and their anchors, and the text that a repair rewrites.
 - [The command][sokf:errors-command]: errors that stop `tramlines validate` before it checks a document.
 

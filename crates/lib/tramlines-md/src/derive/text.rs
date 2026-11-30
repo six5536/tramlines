@@ -1,7 +1,10 @@
 //! Where the text of a unit of a skeleton comes from, the keys that it
-//! captures, and the texts that no unit of their kind can hold.
+//! captures, and the texts that a unit or a heading reads back otherwise.
 
-use std::{collections::BTreeMap, ops::Range};
+use std::{
+    collections::{BTreeMap, HashSet},
+    ops::Range,
+};
 
 use regex::Regex;
 
@@ -86,45 +89,96 @@ impl KeyReader {
 }
 
 impl Deriver<'_> {
-    /// The text of a unit of `block` that `rule` fixes: its `text`, or the
-    /// frontmatter value that it binds, which `keeps` has found written.
-    pub(super) fn unit_text(&mut self, block: &Block, rule: Option<&Unit>) -> String {
-        let line = rule.map_or(block.common.line, |r| r.common.line);
+    /// The text of a unit of `block` that `rule` fixes, squashed, as the
+    /// check reads it: its `text`, or the frontmatter value that it binds.
+    pub(super) fn unit_text(&self, rule: Option<&Unit>) -> String {
         match rule.and_then(|r| r.shape.as_ref()) {
-            Some(Shape::Text(Text::Literal(t))) => {
-                self.bound_text(block, line, t, "the `text` of a unit rule")
-            }
+            Some(Shape::Text(Text::Literal(t))) => squash(t),
             Some(Shape::Text(Text::From(key))) => {
-                let value = self.values.get(key).cloned().unwrap_or_default();
-                let subject =
-                    format!("the value that the skeleton writes for the frontmatter `{key}`");
-                self.bound_text(block, line, &value, &subject)
+                squash(self.values.get(key).map_or("", String::as_str))
             }
             _ => String::new(),
         }
     }
 
-    /// `text`, the text that a rule of `block` fixes, as the skeleton writes
-    /// it: squashed, as the check reads it, and written to read as a unit of
-    /// its kind (`TLMD_275`), or refused where no unit of its kind holds it
-    /// (`TLMD_277`). `subject` names the text.
+    /// The text of a unit of `block` that `rule` fixes, without the label
+    /// that its `text` carries, and the unit's text as the skeleton writes
+    /// it, with the label that the skeleton writes, read back: the text, or
+    /// the first escape of it, that reads back as the text, or `None` where
+    /// none does, which refuses the skeleton at the rule (`TLMD_275`,
+    /// `TLMD_277`). A unit whose rule fixes no text, a row, and a line of a
+    /// fence or of an HTML block are written as they stand.
     // sokf-implements: TLMD_275
     // sokf-implements: TLMD_277
-    fn bound_text(&mut self, block: &Block, line: usize, text: &str, subject: &str) -> String {
-        match unwritable(block.kind, text, subject) {
-            Ok(written) => written,
-            Err(why) => {
-                self.refuse_on(line, "TLMD_277", why);
-                squash(text)
+    pub(super) fn written_unit(
+        &mut self,
+        block: &Block,
+        rule: Option<&Unit>,
+    ) -> (String, Option<String>) {
+        let raw = self.unit_text(rule);
+        // The rule reads the text without its label, which the skeleton
+        // writes again in the words of the host.
+        let (bare, carried) = self.unlabel(block, rule, raw.clone());
+        let labelled = self.relabel(block, rule, bare.clone(), &carried);
+        let (Some(rule), Some(marker)) = (rule, marker_of(block.kind)) else {
+            return (bare, Some(labelled));
+        };
+        let (fixed, subject) = match &rule.shape {
+            Some(Shape::Text(Text::Literal(t))) => {
+                (t.clone(), "the `text` of a unit rule".to_string())
+            }
+            Some(Shape::Text(Text::From(key))) => (
+                self.values.get(key).cloned().unwrap_or_default(),
+                format!("the value that the skeleton writes for the frontmatter `{key}`"),
+            ),
+            _ => return (bare, Some(labelled)),
+        };
+        let dialect = self.host.dialect();
+        let links = HashSet::new();
+        let probe = check::Probe {
+            schema: self.schema,
+            labels: &self.labels,
+            links: &links,
+            block,
+            rule,
+            dialect: &dialect,
+        };
+        let expected = squash(&rule.read_text(&fixed));
+        match probe.written(marker, &labelled, &expected) {
+            Ok(written) => (bare, Some(written)),
+            Err(back) => {
+                let what = back.said(&subject, &raw, check::unit_of(block.kind), &dialect);
+                self.refuse_on(rule.common.line, "TLMD_277", what);
+                (bare, None)
             }
         }
     }
 
+    /// Refuse the value that the skeleton writes for the frontmatter key
+    /// that the heading of `section` is bound to, where the heading, written
+    /// with it, reads it back otherwise (`TLMD_277`).
+    // sokf-implements: TLMD_277
+    fn heading_refused(&mut self, section: &Section) {
+        let Shape::Text(Text::From(key)) = &section.heading.shape else {
+            return;
+        };
+        let Some(value) = self.values.get(key) else {
+            return;
+        };
+        let text = markdown::heading_text_of(value);
+        let dialect = self.host.dialect();
+        if let Err(back) = markdown::heading_written(section.level, &text, &dialect) {
+            let subject = format!("the value that the skeleton writes for the frontmatter `{key}`");
+            let what = back.said(&subject, &text, "heading", &dialect);
+            self.refuse_on(section.common.line, "TLMD_277", what);
+        }
+    }
+
     /// Refuse each text that the schema fixes, and each value that the
-    /// skeleton writes for a frontmatter key, where a paragraph or an item
-    /// bound to it in a part that the states admit can't hold it, whether or
-    /// not the skeleton writes that part: no document at these states holds
-    /// the value, so none can start from it.
+    /// skeleton writes for a frontmatter key, where a heading, a paragraph,
+    /// or an item bound to it in a part that the states admit reads it back
+    /// otherwise, whether or not the skeleton writes that part: no document
+    /// at these states holds the value, so none can start from it.
     // sokf-implements: TLMD_277
     // sokf-implements: MD-17_AC-8
     pub(super) fn bound_elsewhere(&mut self) {
@@ -173,6 +227,7 @@ impl Deriver<'_> {
         if !section.common.only.admits(self.states) {
             return;
         }
+        self.heading_refused(section);
         self.bound_in(section.blocks.as_deref());
         let Some(id) = &section.rule_id else {
             return;
@@ -204,9 +259,10 @@ impl Deriver<'_> {
                 if !rule.common.only.admits(self.states) || rule.hard_max() == Some(0) {
                     continue;
                 }
-                if self.keeps(Some(rule)) {
-                    self.unit_text(block, Some(rule));
-                    let (ban, of_html) = self.value_refused(block, rule);
+                if self.keeps(Some(rule))
+                    && let (_, Some(written)) = self.written_unit(block, Some(rule))
+                {
+                    let (ban, of_html) = self.value_refused(block, rule, &written);
                     self.value_faults.extend(ban);
                     html.extend(of_html);
                 }
@@ -217,14 +273,16 @@ impl Deriver<'_> {
     }
 
     /// The faults for which the paragraph or the item that `rule` binds to
-    /// a value that the skeleton writes refuses the value: a ban of the
-    /// rule, and inline HTML that `block` doesn't accept, as the check of a
-    /// document reports them on the value. A value that no unit of the kind
-    /// can hold is `TLMD_277`'s.
+    /// a value that the skeleton writes refuses the value, where `written`
+    /// is the unit's text as the skeleton writes it, label and all: a ban of
+    /// the rule, and inline HTML that `block` doesn't accept, as the check of
+    /// a document reports them on the value. A value that the unit reads
+    /// back otherwise is `TLMD_277`'s.
     fn value_refused(
         &self,
         block: &Block,
         rule: &Unit,
+        written: &str,
     ) -> (Option<ValueFault>, Option<ValueFault>) {
         let Some(Shape::Text(Text::From(key))) = &rule.shape else {
             return (None, None);
@@ -233,9 +291,6 @@ impl Deriver<'_> {
             return (None, None);
         };
         let subject = format!("the value that the skeleton writes for the frontmatter `{key}`");
-        let Ok(written) = unwritable(block.kind, value, &subject) else {
-            return (None, None);
-        };
         let example = self
             .schema
             .taken
@@ -243,7 +298,15 @@ impl Deriver<'_> {
             .at(&rule.index, self.states)
             .filter(|e| !e.is_empty());
         let line = format!("{marker}{written}\n");
-        let refused = check::refused_value(block, rule, &line, &self.host.dialect(), example);
+        let dialect = self.host.dialect();
+        let refused = check::refused_value(
+            (self.schema, &self.labels),
+            block,
+            rule,
+            &line,
+            &dialect,
+            example,
+        );
         let shown = crate::text::code(&squash(value));
         let noun = check::unit_of(block.kind);
         let fault = |(why, error): (String, bool)| ValueFault {
@@ -326,27 +389,6 @@ impl Deriver<'_> {
             .iter()
             .map(|(k, v)| (k.clone(), v.len()))
             .collect()
-    }
-}
-
-/// `text`, a text that a rule of a block of `kind` fixes, as a unit of that
-/// kind writes it: squashed, as the check reads it, and written to read as
-/// a unit of its kind (`TLMD_275`), or, where no unit of its kind holds it,
-/// why, with `subject` naming the text (`TLMD_277`). A line of a fence or of
-/// an HTML block, a row, and any unit other than a paragraph, an item or a
-/// quote's paragraph reads as written.
-pub(crate) fn unwritable(
-    kind: BlockKind,
-    text: &str,
-    subject: &str,
-) -> std::result::Result<String, String> {
-    let Some(marker) = marker_of(kind) else {
-        return Ok(text.to_string());
-    };
-    let text = squash(text);
-    match markdown::unit_written(marker, &text) {
-        Ok(written) => Ok(written.into_owned()),
-        Err(why) => Err(why.said(subject, &text, check::unit_of(kind))),
     }
 }
 

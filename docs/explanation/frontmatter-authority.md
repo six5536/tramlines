@@ -218,13 +218,13 @@ A document doesn't have to open with frontmatter. When it doesn't, the check rea
 
 ```console
 $ tramlines validate --schema meeting.yaml notes.md
-notes.md:1: error[TL_54]: frontmatter key `title` is missing (schema meeting, key `title`)
 notes.md:1: error[TL_62]: lifecycle key `state` is missing (schema meeting)
+notes.md:1: error[TL_54]: frontmatter key `title` is missing (schema meeting, key `title`)
 2 errors, 0 warnings
 [exit 1]
 ```
 
-Each missing key causes one error: the key `title` and the lifecycle key `state`. When you add the frontmatter, both errors go away.
+Each missing key causes one error: the lifecycle key `state` and the key `title`. When you add the frontmatter, both errors go away.
 
 A schema that declares no frontmatter key and no lifecycle accepts a document with no frontmatter, because an empty map breaks none of its rules.
 

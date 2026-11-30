@@ -213,7 +213,7 @@ The schema declares `heading: { from: <key> }` on a section, or `text: { from: <
 
 ### Fix
 
-In the document, change the heading or the text to the value of the frontmatter key, or run `tramlines validate --fix`, which makes the change. A heading whose value ends in a space and `#` is written with that `#` escaped, as `# Notes \#`, because `# Notes #` reads as `Notes`. A heading holds the value without the spaces at its ends, so `title: "Notes "` matches `# Notes` ([TLMD_282][sokf:tramlines:tramlines-md-spec#tlmd_282]). A paragraph or an item whose value would start another block, such as `# x`, `- x`, or `1. x`, is written with a backslash before the punctuation character that starts the block, as `\# x`, `\- x`, or `1\. x`. On the line after a link reference definition, a value that the definition would read as its title, such as `(Right)`, or that would make a table of the definition's line, such as `|---|`, is written with the first backslash that keeps it the unit's text, as `\(Right)` or `|\---|` ([TLMD_291][sokf:tramlines:tramlines-md-spec#tlmd_291]). `--fix` leaves the text as it stands where no backslash does, and where an empty value would make the first item of a list after a paragraph or a definition part of it, or leave out of the item what it holds after a blank line. If the value is wrong, change the frontmatter instead. `--fix` leaves the text as it stands where the check can't be sure that the unit belongs to the bound rule: where the blocks under the same heading hold another error that decides which position takes a block, such as an item that breaks the pattern of its list, or where the unit has the shape of another rule of the section ([TLMD_279][sokf:tramlines:tramlines-md-spec#tlmd_279], [TLMD_280][sokf:tramlines:tramlines-md-spec#tlmd_280]). Correct that error first, and run `--fix` again. It leaves a heading as it stands where an open region of the section before it admits the heading, or where another heading of the document already reads as the value ([TLMD_285][sokf:tramlines:tramlines-md-spec#tlmd_285]): rename or delete the heading that you don't mean.
+In the document, change the heading or the text to the value of the frontmatter key, or run `tramlines validate --fix`, which makes the change. The repair writes the heading or the unit with the value, reads it back as tramlines reads a document, and writes it only where it reads as the value: where it doesn't, the error is TLMD_276 on the value instead. A heading whose value ends in a space and `#` is written with that `#` escaped, as `# Notes \#`, because `# Notes #` reads as `Notes`. A heading holds the value without the spaces at its ends, so `title: "Notes "` matches `# Notes` ([TLMD_282][sokf:tramlines:tramlines-md-spec#tlmd_282]). A paragraph or an item whose value would start another block, such as `# x`, `- x`, or `1. x`, is written with a backslash before the punctuation character that starts the block, as `\# x`, `\- x`, or `1\. x`. On the line after a link reference definition, a value that the definition would read as its title, such as `(Right)`, or that would make a table of the definition's line, such as `|---|`, is written with the first backslash that keeps it the unit's text, as `\(Right)` or `|\---|` ([TLMD_291][sokf:tramlines:tramlines-md-spec#tlmd_291]). `--fix` leaves the text as it stands where no backslash does, and where an empty value would make the first item of a list after a paragraph or a definition part of it, or leave out of the item what it holds after a blank line. If the value is wrong, change the frontmatter instead. `--fix` leaves the text as it stands where the check can't be sure that the unit belongs to the bound rule: where the blocks under the same heading hold another error that decides which position takes a block, such as an item that breaks the pattern of its list, or where the unit has the shape of another rule of the section ([TLMD_279][sokf:tramlines:tramlines-md-spec#tlmd_279], [TLMD_280][sokf:tramlines:tramlines-md-spec#tlmd_280]). Correct that error first, and run `--fix` again. It leaves a heading as it stands where an open region of the section before it admits the heading, or where another heading of the document already reads as the value ([TLMD_285][sokf:tramlines:tramlines-md-spec#tlmd_285]): rename or delete the heading that you don't mean.
 
 ### Example
 
@@ -280,22 +280,24 @@ $ tramlines validate --schema list.yaml list.md
 
 ## TLMD_276
 
-A paragraph or an item is bound to a frontmatter value that no paragraph or item can hold, so the repair can't write it ([TLMD_276][sokf:tramlines:tramlines-md-spec#tlmd_276]).
+A heading, a paragraph, or an item is bound to a frontmatter value that it reads back otherwise when the repair writes it, so the repair leaves it as it stands ([TLMD_276][sokf:tramlines:tramlines-md-spec#tlmd_276]).
 
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_276]: the frontmatter `<key>` is empty, which no <unit> can hold (schema <id>, key `<key>`)
-<file>:<line>: error[TLMD_276]: the frontmatter `<key>` holds `<value>`, which no <unit> can hold: it starts <block> (schema <id>, key `<key>`)
+<file>:<line>: error[TLMD_276]: the frontmatter `<key>` is empty, which the <unit> bound to it can't hold: it reads back as <what> (schema <id>, key `<key>`)
+<file>:<line>: error[TLMD_276]: the frontmatter `<key>` holds `<value>`, which the <unit> bound to it can't hold: it reads back as <what> (schema <id>, key `<key>`)
 ```
 
 ### Cause
 
-The schema declares `text: { from: <key> }` on the rule of a paragraph or an item, and no text of that kind reads as the value of the key. A paragraph holds some text, so an empty value has none. A line that starts with an HTML tag, such as `<div>`, starts an HTML block, and an escaped `\<div>` reads as other text. A value of images alone, such as `![a](b)`, makes an image block, and an escape that would make a paragraph of it turns the image into other text. The error is on the line of the key in the frontmatter, and `tramlines validate --fix` leaves the unit as it stands. A value that starts another block, such as `# x` or `- x`, is no error: the repair writes it with a backslash before the punctuation character that starts the block.
+The schema declares `heading: { from: <key> }` on a section, or `text: { from: <key> }` on the rule of a paragraph or an item. Before the repair rewrites the heading or the unit to the value, it writes the line, with the unit's prefix and the label that the unit carries, reads it as tramlines reads a document, and compares it with the value, as it stands and with each backslash that the repair can write before one of its first punctuation characters. None of them reads back as the value, and the message says what the first read back as. A value that is empty, or holds only an anchor of the form that tramlines generates, such as `<a id="x"></a>`, reads back as `nothing` or as `no text`, because tramlines removes such an anchor from every heading and unit before it reads them. A paragraph that starts with a tag, such as `<div>`, reads back as `an html block`, one of images alone, such as `![a](b)`, as `an image block`, and a value that opens a fence as `a code block`. A value can also read back as another text: `x <a id="y"></a>` as `` `x` ``, without its anchor, and `[agent] x`, in a unit whose rule declares `label`, as `` `x` ``, because the unit reads `[agent]` as its label.
+
+The error is on the line of the key in the frontmatter, once for each value however many headings and units it binds, and `tramlines validate --fix` leaves them as they stand. A value that starts another block, such as `# x` or `- x`, is no error: the repair writes it with a backslash before the punctuation character that starts the block, which reads back as the value.
 
 ### Fix
 
-In the frontmatter, give the key a value that a paragraph or an item can hold, such as text before the tag or beside the image.
+In the frontmatter, give the key a value that reads back, such as text before the tag or beside the image, with no generated anchor. A label before the value keeps the line a paragraph, so where the unit's rule declares `label`, you can give the unit one of the schema's labels instead, as in `[human] Other.`, and `tramlines validate --fix` then writes the value after it: the repair can't choose the label, because a label says who wrote the unit.
 
 ### Example
 
@@ -344,7 +346,7 @@ What to buy this week.
 
 ```console
 $ tramlines validate --schema list.yaml list.md
-list.md:2: error[TLMD_276]: the frontmatter `description` holds `<div>`, which no paragraph can hold: it starts an HTML block (schema list, key `description`)
+list.md:2: error[TLMD_276]: the frontmatter `description` holds `<div>`, which the paragraph bound to it can't hold: it reads back as an html block (schema list, key `description`)
 1 error, 0 warnings
 [exit 1]
 ```

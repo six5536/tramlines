@@ -69,7 +69,19 @@ impl Checker<'_> {
     /// Record that the repair about to be written settles `finding`, the
     /// finding of the fixed text that it rewrites.
     pub(super) fn settles(&mut self, finding: &Finding) {
-        self.settled.push((finding.line, finding.message.clone()));
+        self.settled
+            .push((finding.line, finding.message.clone(), false));
+    }
+
+    /// Record that `finding`, the finding of a fixed text that the unit,
+    /// written with it, reads back otherwise, is settled without a repair:
+    /// the repair can't write the text there, so the writer gives the unit
+    /// what it lacks, such as a label, and the finding holds no claim in
+    /// doubt, as a value that its unit reads back otherwise holds none
+    /// (`TLMD_276`).
+    pub(super) fn settles_unwritten(&mut self, finding: &Finding) {
+        self.settled
+            .push((finding.line, finding.message.clone(), true));
     }
 
     /// Drop each repair of a fixed text written since `at`, the start of the
@@ -79,8 +91,10 @@ impl Checker<'_> {
     /// `doubt` says that the heading above them is not surely the one whose
     /// blocks they are (`TLMD_285`). The findings stay. A repair settles the
     /// finding of the text that it rewrites, which `settles` records, on the
-    /// line where the repair starts, and a value that no unit of its kind
-    /// holds (`TLMD_276`) or a key that the document doesn't set
+    /// line where the repair starts, a fixed text that its unit reads back
+    /// otherwise, which `settles_unwritten` records, is settled without a
+    /// repair, and a value that its heading or unit reads back otherwise
+    /// (`TLMD_276`) or a key that the document doesn't set
     /// (`TLMD_168`) is a fault of the frontmatter, whose unit the repair
     /// leaves as it stands, as is what the unit's block refuses in a text
     /// that is the value's own, where the unit's position took its block
@@ -95,11 +109,10 @@ impl Checker<'_> {
         let values = self.claimed_tags_since(at);
         let settled = |f: &Finding| match f.criterion.as_str() {
             "TL_74" | "TLMD_165" => {
-                repairs.iter().any(|r| Some(r.line) == f.line)
-                    && self
-                        .settled
-                        .iter()
-                        .any(|(line, message)| *line == f.line && *message == f.message)
+                let repaired = repairs.iter().any(|r| Some(r.line) == f.line);
+                self.settled.iter().any(|(line, message, unwritten)| {
+                    *line == f.line && *message == f.message && (repaired || *unwritten)
+                })
             }
             "TLMD_168" | "TLMD_276" => true,
             // The inline HTML or the ban of a unit that reads as its bound

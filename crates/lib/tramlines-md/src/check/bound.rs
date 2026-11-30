@@ -2,15 +2,19 @@
 //! must read, the finding where it reads otherwise, and the repair that
 //! rewrites it whole.
 
-use std::{
-    borrow::Cow,
-    collections::{HashMap, HashSet},
-};
+use std::collections::{HashMap, HashSet};
 
-use super::{At, Checker, Repair, blocks, label::Read, quoted};
+use super::{
+    At, Checker, Repair, blocks,
+    label::{Read, read_unit},
+    quoted, reads_back,
+};
 use crate::{
     Finding, Severity,
-    grammar::{self, Block as Rule, Shape, Text, Unit as UnitRule, squash, task_box},
+    grammar::{
+        self, Block as Rule, RuleCommon, Schema, Shape, Text, Unit as UnitRule, Words, squash,
+        task_box,
+    },
     markdown::{self, Block, BlockKind, Unit},
     text,
 };
@@ -62,21 +66,9 @@ pub(super) fn check_text(
         return;
     };
     let Some(expected) = expected_text(c, text) else {
-        let Text::From(key) = text else {
-            return;
-        };
-        if !c.unbound_is_own_fault(key) {
-            return;
+        if let Text::From(key) = text {
+            report_absent(c, unit, rule, key);
         }
-        c.emit(
-            &rule.common,
-            Some(unit.line),
-            "TLMD_168",
-            format!(
-                "{} is bound to the frontmatter `{key}`, which is absent",
-                quoted(&unit.text)
-            ),
-        );
         return;
     };
     // The label is no part of the text that the rule fixes (TLMD_248), and
@@ -88,7 +80,7 @@ pub(super) fn check_text(
         // The unit's text is the value's own, so what its block refuses in
         // it is the value's fault (`TLMD_312`).
         if let Text::From(key) = text {
-            record(c, unit, block, key, expected);
+            record(c, unit, (block, rule), key, expected);
         }
         return;
     }
@@ -101,57 +93,39 @@ pub(super) fn check_text(
     {
         return;
     }
-    // The repair rewrites the unit whole, so it writes the unit's label
-    // before the text, after the box of a task, in the host's words. A
-    // label that the rule doesn't allow goes, so that the repaired unit
-    // passes.
     let prefix = repair_prefix(c, unit);
-    let at = match block.kind {
-        BlockKind::BulletList | BlockKind::NumberedList => task_box(&expected),
-        _ => 0,
-    };
-    let label = match block.label_of(Some(rule)) {
-        Some(_) => c.label_kept(read),
-        None => String::new(),
-    };
-    let full = format!("{}{label}{}", &expected[..at], &expected[at..]);
-    // The text reads back as a unit of its kind (`TLMD_275`), or no unit of
-    // its kind holds it, which a value of the frontmatter reports where it
-    // stands and the rule's own `text` the check of the schema (`TLMD_276`,
-    // `TLMD_277`).
-    // A line of a fence or of an HTML block reads as written.
-    let written = match c.lines_block {
-        Some(_) => Ok(Cow::Borrowed(full.as_str())),
-        None => markdown::unit_written(prefix.as_deref().unwrap_or_default(), &full),
+    let full = labelled(c, block, rule, read, &expected);
+    let reading = reading.unwrap_or_default();
+    // The repair writes the text only where the unit, written with it, reads
+    // it back, or else a value of the frontmatter is reported where it
+    // stands, and the rule's own `text` on the unit, which keeps its text
+    // (`TLMD_275`, `TLMD_276`). A line of a fence or of an HTML block, and a
+    // row, read as written.
+    let dialect = c.host.dialect();
+    let unit_prefix = prefix.as_deref().unwrap_or_default();
+    let written = if c.lines_block.is_some() || !reads_back(block.kind) {
+        Ok(full.clone())
+    } else {
+        c.probe(block, rule, &dialect)
+            .written(unit_prefix, &full, &reading)
     };
     let (criterion, message) = match (text, &written) {
-        (Text::From(key), Err(why)) => {
-            let line = c.doc.frontmatter.and_then(|f| f.get(key)).map(|v| v.line);
-            let at = At {
-                named: Some(format!("key `{key}`")),
-                ..At::default()
-            };
-            let said = why.said(
+        (Text::From(key), Err(back)) => {
+            let noun = blocks::unit_of(block.kind);
+            let said = back.said(
                 &format!("the frontmatter `{key}`"),
                 &expected,
-                blocks::unit_of(block.kind),
+                noun,
+                &dialect,
             );
-            // One value is one fault, however many units it binds.
-            let subject = format!("the frontmatter `{key}` ");
-            let reported = c.out.findings.iter().any(|f| {
-                f.criterion == "TLMD_276" && f.line == line && f.message.starts_with(&subject)
-            });
-            if !reported {
-                // sokf-implements: TLMD_276
-                c.located(at, |c| c.emit(&rule.common, line, "TLMD_276", said));
-            }
+            report_unheld(c, &rule.common, key, said);
             return;
         }
         (Text::Literal(_), _) => (
             "TL_74",
             format!("{} must read {}", quoted(&unit.text), text::code(&expected)),
         ),
-        (Text::From(key), Ok(_)) => (
+        (Text::From(key), _) => (
             "TLMD_165",
             format!(
                 "{} must equal the frontmatter `{key}`: {}",
@@ -167,7 +141,28 @@ pub(super) fn check_text(
     if c.has_other_shape(unit, rule, block) {
         return;
     }
-    let written = sure_text(c, unit, block.kind, prefix.as_deref(), written.ok(), &full);
+    // A fixed text that the unit reads back otherwise is the writer's to
+    // give the unit what it lacks, such as a label, and no repair can.
+    if written.is_err() {
+        if let Some(finding) = c.out.findings.last().cloned() {
+            c.settles_unwritten(&finding);
+        }
+        return;
+    }
+    let alone = |e: &str| {
+        c.probe(block, rule, &dialect)
+            .back(unit_prefix, e, &reading)
+            .is_ok()
+    };
+    let written = sure_text(
+        c,
+        unit,
+        block.kind,
+        prefix.as_deref(),
+        written.ok(),
+        &full,
+        &alone,
+    );
     if let (Some(prefix), Some(text)) = (prefix, written) {
         if let Some(finding) = c.out.findings.last().cloned() {
             c.settles(&finding);
@@ -181,6 +176,61 @@ pub(super) fn check_text(
     }
 }
 
+/// Report that `unit`, of `rule`, is bound to the frontmatter `key`, which
+/// the document doesn't set, where that is the unit's own fault.
+fn report_absent(c: &mut Checker<'_>, unit: &Unit, rule: &UnitRule, key: &str) {
+    if !c.unbound_is_own_fault(key) {
+        return;
+    }
+    c.emit(
+        &rule.common,
+        Some(unit.line),
+        "TLMD_168",
+        format!(
+            "{} is bound to the frontmatter `{key}`, which is absent",
+            quoted(&unit.text)
+        ),
+    );
+}
+
+/// `expected`, the text of a unit of `block` that `rule` fixes, as the
+/// repair that rewrites the unit whole writes it: with the label that the
+/// unit, read as `read`, carries, before the text and after the box of a
+/// task, in the host's words. A label that the rule doesn't allow goes, so
+/// that the repaired unit passes.
+fn labelled(c: &Checker<'_>, block: &Rule, rule: &UnitRule, read: &Read, expected: &str) -> String {
+    let at = match block.kind {
+        BlockKind::BulletList | BlockKind::NumberedList => task_box(expected),
+        _ => 0,
+    };
+    let label = match block.label_of(Some(rule)) {
+        Some(_) => c.label_kept(read),
+        None => String::new(),
+    };
+    format!("{}{label}{}", &expected[..at], &expected[at..])
+}
+
+/// Report `said`, that a heading or a unit, of a rule whose `common` it
+/// is, bound to the value of the frontmatter `key` reads it back otherwise,
+/// on the line of the key, once for each value, however many headings and
+/// units it binds (`TLMD_276`).
+// sokf-implements: TLMD_276
+pub(super) fn report_unheld(c: &mut Checker<'_>, common: &RuleCommon, key: &str, said: String) {
+    let line = c.doc.frontmatter.and_then(|f| f.get(key)).map(|v| v.line);
+    let at = At {
+        named: Some(format!("key `{key}`")),
+        ..At::default()
+    };
+    let subject = format!("the frontmatter `{key}` ");
+    let reported =
+        c.out.findings.iter().any(|f| {
+            f.criterion == "TLMD_276" && f.line == line && f.message.starts_with(&subject)
+        });
+    if !reported {
+        c.located(at, |c| c.emit(common, line, "TLMD_276", said));
+    }
+}
+
 /// The text that the repair of `unit` writes after `prefix`: `text`, or
 /// `text` with one of the escapes of `markdown::escapes`, whichever reads
 /// back as the unit's text with the lines above it in its container
@@ -189,16 +239,18 @@ pub(super) fn check_text(
 /// `(Right)` would give a title, or make a table of, and, where `below`,
 /// the marker of an item whose text starts below it (`TLMD_290`,
 /// `TLMD_291`). A unit after a blank line, or after a line of no
-/// definition, reads as `markdown::unit_written` judged it alone.
+/// definition, reads as it read back alone. The escapes are those of
+/// `full`, the text as the rule fixes it, that read back alone, as `alone`
+/// says, so the text takes one backslash.
 // sokf-implements: TLMD_290
 // sokf-implements: TLMD_291
 fn read_back(
     c: &Checker<'_>,
     unit: &Unit,
     prefix: &str,
-    text: &str,
-    full: &str,
+    (text, full): (&str, &str),
     below: bool,
+    alone: &dyn Fn(&str) -> bool,
 ) -> Option<String> {
     let last = unit.line.checked_sub(1)?;
     let lines: Vec<&str> = c.doc.text.lines().take(last).collect();
@@ -246,7 +298,6 @@ fn read_back(
         .map(|l| unindent(l))
         .collect::<Vec<_>>()
         .join("\n");
-    let original = prefix;
     let prefix = unindent(prefix);
     let prefix = prefix.as_str();
     let at = last - first + 1;
@@ -264,12 +315,8 @@ fn read_back(
         before.ref_defs == after.ref_defs
             && unit_at(&after.blocks, at).is_some_and(|u| u.text == written.trim())
     };
-    // Each escape of the text as the rule fixes it that reads alone as a
-    // unit of its kind, so the text takes one backslash.
-    let alone =
-        |e: &String| markdown::unit_written(original, e).is_ok_and(|w| w.as_ref() == e.as_str());
     std::iter::once(text.to_string())
-        .chain(markdown::escapes(full).filter(alone))
+        .chain(markdown::escapes(full).filter(|e| alone(e)))
         .find(|t| reads(t))
 }
 
@@ -289,6 +336,9 @@ pub(super) struct Bound {
     /// The address of the block rule that checks the unit, which tells the
     /// unit's own block from a block nested in it.
     rule: usize,
+    /// The line in the schema of the unit rule that binds the unit to the
+    /// value, which the finding on the value records (`MD-4_AC-25`).
+    rule_line: usize,
     /// Whether the unit's position took its block, so that the claims
     /// around it read as they would if the block accepted the value.
     claimed: bool,
@@ -311,8 +361,15 @@ fn tag_of(f: &Finding) -> TagOf<'_> {
 }
 
 /// Record `unit`, of `block`, as one that reads as `value`, the value of
-/// `key`, where it is a unit of prose, of a quote, or of a list.
-fn record(c: &mut Checker<'_>, unit: &Unit, block: &Rule, key: &str, value: String) {
+/// `key` that `rule` binds it to, where it is a unit of prose, of a quote,
+/// or of a list.
+fn record(
+    c: &mut Checker<'_>,
+    unit: &Unit,
+    (block, rule): (&Rule, &UnitRule),
+    key: &str,
+    value: String,
+) {
     let prose = matches!(
         block.kind,
         BlockKind::Prose | BlockKind::Blockquote | BlockKind::BulletList | BlockKind::NumberedList
@@ -325,6 +382,7 @@ fn record(c: &mut Checker<'_>, unit: &Unit, block: &Rule, key: &str, value: Stri
             value,
             noun: blocks::unit_of(block.kind),
             rule: std::ptr::from_ref(block) as usize,
+            rule_line: rule.common.line,
             claimed: true,
             moved: Vec::new(),
         });
@@ -490,8 +548,10 @@ pub(super) fn report_values(c: &mut Checker<'_>) {
             .frontmatter
             .and_then(|f| f.get(&b.key))
             .map(|v| v.line);
+        // sokf-implements: MD-4_AC-25
         let at = At {
             named: Some(format!("key `{}`", b.key)),
+            line: Some(b.rule_line),
             ..At::default()
         };
         let message = format!(
@@ -507,15 +567,17 @@ pub(super) fn report_values(c: &mut Checker<'_>) {
     }
 }
 
-/// Why a paragraph or an item of `block` that `rule` binds to a frontmatter
-/// value refuses the value, where `line` writes the unit with the value as
-/// its text, in `dialect`: the reason of a ban of the rule that matches the
-/// text, and the reason of inline HTML that the block doesn't accept, each
-/// with whether it is an error, read as the check of a document reads the
-/// unit, which reports them on the value (`TLMD_312`). `example` is the text
-/// that a failure of the ban shows.
+/// Why a paragraph or an item of `block`, of `schema`, that `rule` binds to
+/// a frontmatter value refuses the value, where `line` writes the unit with
+/// the value as its text, after any label in the words of `labels`, in
+/// `dialect`: the reason of a ban of the rule that matches the text, and the
+/// reason of inline HTML that the block doesn't accept, each with whether
+/// it is an error, read as the check of a document reads the unit, without
+/// its label, which reports them on the value (`TLMD_312`). `example` is the
+/// text that a failure of the ban shows.
 // sokf-implements: TLMD_324
 pub(crate) fn refused_value(
+    (schema, labels): (&Schema, &Words),
     block: &Rule,
     rule: &UnitRule,
     line: &str,
@@ -532,7 +594,7 @@ pub(crate) fn refused_value(
         return refused;
     };
     if !rule.prohibited_patterns.is_empty() {
-        let read = Read::unlabelled(unit);
+        let read = read_unit(schema, labels, &HashSet::new(), unit, block, Some(rule));
         let masked = markdown::mask_code(
             &read.squashed.text,
             &blocks::code_of(&body, unit, &read.squashed),
@@ -581,16 +643,17 @@ fn fault<'b>(faults: &mut Vec<(&'b Bound, String, bool)>, b: &'b Bound, why: Str
 }
 
 /// The text that the repair of `unit`, of a block of `kind`, writes after
-/// `prefix`, from `written`, the text that `markdown::unit_written` writes
-/// alone for `full`, the text as the rule fixes it: the text, read back
-/// where a line around it can take it as its own, or none.
+/// `prefix`, from `written`, the text that reads back alone for `full`, the
+/// text as the rule fixes it, as `alone` tells of each escape: the text,
+/// read back where a line around it can take it as its own, or none.
 fn sure_text(
     c: &Checker<'_>,
     unit: &Unit,
     kind: BlockKind,
     prefix: Option<&str>,
-    written: Option<Cow<'_, str>>,
+    written: Option<String>,
     full: &str,
+    alone: &dyn Fn(&str) -> bool,
 ) -> Option<String> {
     let list = matches!(kind, BlockKind::BulletList | BlockKind::NumberedList);
     let below = list && prefix.is_some_and(|p| p.trim().is_empty());
@@ -600,11 +663,11 @@ fn sure_text(
         // line, so the lines around it can take its marker or what it holds.
         Some(text) if list && text.trim().is_empty() => emptied(c, unit, prefix_or_none),
         // An item's text on its marker's line follows nothing that takes it.
-        Some(text) if list && !below => Some(text.into_owned()),
+        Some(text) if list && !below => Some(text),
         Some(text) if c.lines_block.is_none() => {
-            read_back(c, unit, prefix_or_none, &text, full, below)
+            read_back(c, unit, prefix_or_none, (&text, full), below, alone)
         }
-        other => other.map(Cow::into_owned),
+        other => other,
     }
 }
 

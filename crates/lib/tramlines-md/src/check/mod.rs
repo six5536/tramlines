@@ -29,6 +29,7 @@ mod sections;
 mod spelling;
 mod sure;
 mod trial;
+mod written;
 
 pub use anchors::{heading_col, placements};
 pub(crate) use checker::{At, Broken, Checker, Occurrence, Took, TookBy, check_taking, quoted};
@@ -44,3 +45,4 @@ pub use output::{
 };
 pub use schema::check_schema;
 pub use spelling::respelt;
+pub(crate) use written::{Probe, reads_back};

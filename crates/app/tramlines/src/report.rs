@@ -41,13 +41,22 @@ impl Report {
         self.fixes.push(path.to_string());
     }
 
-    /// Sort the findings by path, then line, then message, a finding with
-    /// no line first, and the fixes by path.
+    /// Sort the findings by path, then line, a finding with no line first,
+    /// then the line of the rule in the schema, a finding with none first,
+    /// so that the findings of one line follow the schema, then message,
+    /// then key, and the fixes by path.
     // sokf-implements: CLI-4_AC-5
     // sokf-implements: CLI-4_AC-6
     pub fn finish(&mut self) {
-        self.findings
-            .sort_by(|(a, f), (b, g)| (a, f.line, &f.message).cmp(&(b, g.line, &g.message)));
+        self.findings.sort_by(|(a, f), (b, g)| {
+            (a, f.line, f.rule_line, &f.message, &f.criterion).cmp(&(
+                b,
+                g.line,
+                g.rule_line,
+                &g.message,
+                &g.criterion,
+            ))
+        });
         self.fixes.sort();
     }
 
@@ -273,6 +282,41 @@ mod tests {
         assert!(
             r.text(true)
                 .ends_with("2 errors, 1 warning\n2 fixable with `--fix`\n")
+        );
+    }
+
+    // sokf-tests: CLI-4_AC-5
+    #[test]
+    fn the_findings_of_one_line_follow_the_schema() {
+        let mut r = Report::default();
+        r.add(
+            "a.md",
+            [
+                finding(Some(7), Severity::Error, "a block (block 10)").of_rule(30),
+                finding(Some(7), Severity::Error, "b block (block 2)").of_rule(22),
+                finding(Some(7), Severity::Error, "z no rule"),
+                finding(Some(7), Severity::Error, "a also block 2").of_rule(22),
+                Finding {
+                    criterion: "TL_73".into(),
+                    ..finding(Some(7), Severity::Error, "a also block 2").of_rule(22)
+                },
+            ],
+        );
+        r.finish();
+        let shown: Vec<(&str, &str)> = r
+            .findings
+            .iter()
+            .map(|(_, f)| (f.message.as_str(), f.criterion.as_str()))
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                ("z no rule", "TL_74"),
+                ("a also block 2", "TL_73"),
+                ("a also block 2", "TL_74"),
+                ("b block (block 2)", "TL_74"),
+                ("a block (block 10)", "TL_74"),
+            ]
         );
     }
 

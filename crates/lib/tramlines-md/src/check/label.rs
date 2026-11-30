@@ -2,6 +2,8 @@
 //! the unit's text without it, and the check holds it to what the rule
 //! declares and to the words that the host gives.
 
+use std::collections::HashSet;
+
 use super::{Checker, Host, LabelFacts, LabelRepair, quoted};
 use crate::{
     grammar::{
@@ -96,49 +98,10 @@ impl Checker<'_> {
     }
 
     /// The squashed text of `unit` as `rule`, a unit rule of `block`, reads
-    /// it: without the label that it holds (`TLMD_248`). `rule` is `None` for
-    /// a unit of a block with no unit rule. A line of a fence holds no
-    /// label.
-    // sokf-implements: TLMD_248
-    // sokf-implements: TLMD_258
+    /// it, as `read_unit` reads it with the labels and the links of the
+    /// document.
     pub(crate) fn read(&self, unit: &Unit, block: &Rule, rule: Option<&UnitRule>) -> Read {
-        // Every rule reads the reading of the unit, mapped to its text.
-        let plain = Read::unlabelled(unit);
-        if !self.reads_labels(block) {
-            return plain;
-        }
-        let Read {
-            squashed,
-            shown: written,
-            ..
-        } = plain;
-        // Words in brackets that a link reference definition of the
-        // document names are a link, and no label.
-        let link = |words: &str| self.links.contains(&squash(words).to_lowercase());
-        match self
-            .schema
-            .label_in(&self.labels, block, rule, &squashed.text)
-            .filter(|found| !link(&found.words))
-        {
-            Some(found) => {
-                // The label as written covers the bytes of the unit's text
-                // that the label of the reading stands for.
-                let start = squashed.original(found.at.start);
-                let end = squashed.original(found.at.end);
-                let lo = written.map.partition_point(|&o| o < start);
-                let hi = written.map.partition_point(|&o| o < end);
-                Read {
-                    squashed: without(&squashed, &found.at),
-                    label: Some((found.clone(), start)),
-                    shown: without(&written, &(lo..hi)),
-                }
-            }
-            None => Read {
-                squashed,
-                label: None,
-                shown: written,
-            },
-        }
+        read_unit(self.schema, &self.labels, &self.links, unit, block, rule)
     }
 
     /// The label of `unit` against what its rule declares: a label that
@@ -234,5 +197,61 @@ impl Checker<'_> {
             _ => found.words.as_str(),
         };
         format!("[{words}] ")
+    }
+}
+
+/// The squashed text of `unit` as `rule`, a unit rule of `block` of
+/// `schema`, reads it: without the label that it holds, in the words of
+/// `labels` (`TLMD_248`). `rule` is `None` for a unit of a block with no unit
+/// rule. A line of a fence holds no label, and words in brackets that
+/// `links` names, the labels of the link reference definitions of the
+/// document, lowercased, are a link and no label. The check of a document
+/// reads each unit so, and a repair and a skeleton read back so each unit
+/// that they write (`TLMD_275`).
+// sokf-implements: TLMD_248
+// sokf-implements: TLMD_258
+pub(crate) fn read_unit(
+    schema: &Schema,
+    labels: &Words,
+    links: &HashSet<String>,
+    unit: &Unit,
+    block: &Rule,
+    rule: Option<&UnitRule>,
+) -> Read {
+    // Every rule reads the reading of the unit, mapped to its text.
+    let plain = Read::unlabelled(unit);
+    if labels.is_empty() || !carries_labels(block.kind) {
+        return plain;
+    }
+    let Read {
+        squashed,
+        shown: written,
+        ..
+    } = plain;
+    // Words in brackets that a link reference definition of the
+    // document names are a link, and no label.
+    let link = |words: &str| links.contains(&squash(words).to_lowercase());
+    match schema
+        .label_in(labels, block, rule, &squashed.text)
+        .filter(|found| !link(&found.words))
+    {
+        Some(found) => {
+            // The label as written covers the bytes of the unit's text
+            // that the label of the reading stands for.
+            let start = squashed.original(found.at.start);
+            let end = squashed.original(found.at.end);
+            let lo = written.map.partition_point(|&o| o < start);
+            let hi = written.map.partition_point(|&o| o < end);
+            Read {
+                squashed: without(&squashed, &found.at),
+                label: Some((found.clone(), start)),
+                shown: without(&written, &(lo..hi)),
+            }
+        }
+        None => Read {
+            squashed,
+            label: None,
+            shown: written,
+        },
     }
 }

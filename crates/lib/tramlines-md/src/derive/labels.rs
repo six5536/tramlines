@@ -1,12 +1,13 @@
 //! The label of each unit that a skeleton writes (`TLMD_255`, `TLMD_256`):
 //! the label that the host names, else the one that the rule's `text`
 //! carries, else the first of the schema, in the words of the host, where
-//! the unit's rule requires one or its `text` carries one.
+//! the unit's rule requires one, or allows one and its `text` carries one.
 
 use super::Deriver;
 use crate::{
     grammar::{
-        Block, Found, Label, Squashed, Unit, begins_with_key, carries_labels, cut, squash, task_box,
+        Block, Found, Label, Shape, Squashed, Text, Unit, begins_with_key, carries_labels, cut,
+        squash, task_box,
     },
     markdown::{BlockKind, Reading},
 };
@@ -30,15 +31,21 @@ impl Deriver<'_> {
     }
 
     /// `text`, the text of a unit of `block` that `rule` governs, without
-    /// the label that it carries, and what it says of that label. A unit
-    /// whose rule declares no `label` keeps its text as the rule fixes it.
+    /// the label that it carries, and what it says of that label. Only a
+    /// rule's `text` carries a label (`TLMD_256`): a frontmatter value keeps
+    /// its words, which the label of the unit goes before, and so does a
+    /// unit whose rule declares no `label`.
     pub(super) fn unlabel(
         &self,
         block: &Block,
         rule: Option<&Unit>,
         text: String,
     ) -> (String, Carried) {
-        if !self.writes_labels(block, rule) {
+        let fixed = matches!(
+            rule.and_then(|r| r.shape.as_ref()),
+            Some(Shape::Text(Text::Literal(_)))
+        );
+        if !fixed || !self.writes_labels(block, rule) {
             return (text, Carried::default());
         }
         let (bare, found) = self.cut_label(block, rule, &text);

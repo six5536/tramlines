@@ -2,13 +2,13 @@
 //! regions, prohibited headings, bound headings, `renamed-from`, setext.
 
 use super::{
-    At, Capture, Checker, Occurrence, Paired, Repair, Spot, claim,
+    At, Capture, Checker, Occurrence, Paired, Repair, Spot, bound, claim,
     headings::{Kind, inside, walk},
     keys,
 };
 use crate::{
     grammar::{Section, Shape, Squashed, Text, captured, read},
-    markdown::{Block, Heading},
+    markdown::{self, Block, Heading},
     text,
 };
 
@@ -417,12 +417,47 @@ pub(super) fn check(c: &mut Checker<'_>) {
         match kind {
             Kind::Exact(_) | Kind::Shaped => {}
             Kind::Renamed(current) => {
-                let message = format!(
-                    "heading {} was renamed; it is now {}",
-                    text::code(&h.text),
-                    text::code(&current)
-                );
-                corrected = rewrite_heading(c, section, h, level, ("TLMD_137", message), current);
+                // A heading bound to a value is rewritten to it only where it
+                // reads it back (`TLMD_276`).
+                // A value that is missing or absent gives the heading no
+                // text to take (`TLMD_300`, `TLMD_168`).
+                let dialect = c.host.dialect();
+                let bound = match &section.heading.shape {
+                    Shape::Text(Text::From(key)) => Some(key.clone()),
+                    _ => None,
+                };
+                let unheld = bound.as_ref().and_then(|key| {
+                    markdown::heading_written(section.level, &current, &dialect)
+                        .err()
+                        .map(|back| (key.clone(), back))
+                });
+                if let Some(key) =
+                    bound.filter(|k| c.value_missing(k) || c.front_value(k).is_none())
+                {
+                    if c.front_value(&key).is_none() && c.unbound_is_own_fault(&key) {
+                        c.emit(
+                            &section.common,
+                            Some(h.line),
+                            "TLMD_168",
+                            format!(
+                                "heading {} is bound to the frontmatter `{key}`, which is absent",
+                                text::code(&label(h.level, &h.text))
+                            ),
+                        );
+                    }
+                } else if let Some((key, back)) = unheld {
+                    let subject = format!("the frontmatter `{key}`");
+                    let said = back.said(&subject, &current, "heading", &dialect);
+                    bound::report_unheld(c, &section.common, &key, said);
+                } else {
+                    let message = format!(
+                        "heading {} was renamed; it is now {}",
+                        text::code(&h.text),
+                        text::code(&current)
+                    );
+                    corrected =
+                        rewrite_heading(c, section, h, level, ("TLMD_137", message), current);
+                }
             }
             Kind::From(expected) => {
                 let key = match &section.heading.shape {
@@ -454,7 +489,20 @@ pub(super) fn check(c: &mut Checker<'_>) {
                     .iter()
                     .any(|o| o.line != h.line && o.reading.or_written(&o.text).text == value);
                 doubtful = admitted || elsewhere;
-                if doubtful && !missing {
+                // The repair writes the heading only where it reads back as
+                // the value, and else the value is reported where it stands,
+                // whatever heading stands in its place (`TLMD_276`).
+                let dialect = c.host.dialect();
+                let back = markdown::heading_written(section.level, &expected, &dialect).err();
+                if let (false, Some(back)) = (missing, back) {
+                    let said = back.said(
+                        &format!("the frontmatter `{key}`"),
+                        &expected,
+                        "heading",
+                        &dialect,
+                    );
+                    bound::report_unheld(c, &section.common, &key, said);
+                } else if doubtful && !missing {
                     // sokf-implements: TLMD_165
                     c.emit(&section.common, Some(h.line), "TLMD_165", message);
                 } else if !missing {
@@ -495,6 +543,7 @@ pub(super) fn check(c: &mut Checker<'_>) {
             let at = keys::key_at(&section.heading.read, name, &squashed.text);
             // sokf-implements: MD-4_AC-11
             // sokf-implements: MD-4_AC-18
+            // sokf-implements: MD-4_AC-24
             c.out.captures.push(Capture {
                 written: crate::grammar::written_key(&h.text, &reading, &squashed, at, &got.key),
                 key: got.key,
@@ -504,6 +553,7 @@ pub(super) fn check(c: &mut Checker<'_>) {
                 scope: section.heading.unique.clone(),
                 rule_id: section.rule_id.clone(),
                 rule_name: section.rule_id.clone(),
+                rule_line: section.common.line,
                 section: Some(j),
                 pairs: section.for_each_key_of.clone().map(|with| Paired {
                     with,

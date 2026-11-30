@@ -80,6 +80,9 @@ impl Locator {
 // Each finding names the criterion of its one fault, which the
 // specification keeps to one fault with one fix.
 // sokf-implements: TL_100
+// The line of the rule serialises, so that a host's cache keeps the order
+// of the findings of one line.
+// sokf-implements: CORE-10_AC-3
 // sokf:begin finding
 /// One line of the report.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -96,9 +99,10 @@ pub struct Finding {
     /// when a schema rule raised it.
     pub message: String,
     /// The line in the schema of the rule that raised it, where the check
-    /// knows one, which tells the rule of a finding apart from its message.
-    /// The report does not print it.
-    #[serde(skip)]
+    /// knows one, which tells the rule of a finding apart from its message
+    /// and orders the findings of one line as the schema does. The report
+    /// does not print it.
+    #[serde(default)]
     pub rule_line: Option<usize>,
 }
 // sokf:end finding
@@ -280,11 +284,24 @@ mod tests {
 
     // sokf-tests: CORE_P-1
     // sokf-tests: CORE-10_AC-2
+    // sokf-tests: CORE-10_AC-3
     #[test]
     fn findings_round_trip_through_serde() {
-        let f = Finding::error(p("/a.md"), Some(3), "TL_53", "bad");
-        let json = serde_json::to_string(&f).unwrap();
-        let back: Finding = serde_json::from_str(&json).unwrap();
-        assert_eq!(back, f);
+        let plain = Finding::error(p("/a.md"), Some(3), "TL_53", "bad");
+        let ruled = plain.clone().of_rule(12);
+        for f in [&plain, &ruled] {
+            let json = serde_json::to_string(f).unwrap();
+            let back: Finding = serde_json::from_str(&json).unwrap();
+            assert_eq!(&back, f);
+        }
+        assert!(
+            serde_json::to_string(&ruled)
+                .unwrap()
+                .contains("\"rule_line\":12")
+        );
+        let before =
+            r#"{"path":"/a.md","line":3,"severity":"Error","criterion":"TL_53","message":"bad"}"#;
+        let read: Finding = serde_json::from_str(before).unwrap();
+        assert_eq!(read, plain);
     }
 }

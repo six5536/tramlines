@@ -16,10 +16,12 @@ use crate::{
 /// The warnings on the patterns of `schema` that read prose: the patterns,
 /// the guards, the bans, and the types of the templates of each rule of
 /// prose and of each heading, the bans of the document, and the formats of
-/// the schema itself, each at the line of its rule. A rule of the lines of
-/// a fence reads each line as written, so it draws none.
+/// the schema itself, each at the line of its rule or its format, and each
+/// ban at the line of its own entry. A rule of the lines of a fence reads
+/// each line as written, so it draws none.
 // sokf-implements: TLMD_264
 // sokf-implements: MD-6_AC-11
+// sokf-implements: MD-6_AC-13
 pub(super) fn check(schema: &Schema, path: &RepoPath, id: &str) -> Vec<Finding> {
     let mut w = Warnings {
         path,
@@ -31,7 +33,7 @@ pub(super) fn check(schema: &Schema, path: &RepoPath, id: &str) -> Vec<Finding> 
     };
     w.at.named = Some("prohibited-patterns".to_string());
     for ban in &schema.core.prohibited_patterns {
-        w.pattern(ban.pattern.as_str(), schema.core.line);
+        w.pattern(ban.pattern.as_str(), ban.line);
     }
     for section in &schema.sections {
         w.at = At::section(section);
@@ -81,6 +83,7 @@ pub(super) fn check(schema: &Schema, path: &RepoPath, id: &str) -> Vec<Finding> 
 /// file, on `path`: a format names no kind of block, so it reads prose.
 // sokf-implements: TLMD_264
 // sokf-implements: MD-6_AC-11
+// sokf-implements: MD-6_AC-13
 pub(super) fn check_formats(
     registry: &FormatRegistry,
     source: &FormatSource,
@@ -161,7 +164,7 @@ impl Warnings<'_> {
                 self.pattern(select.as_str(), line);
             }
             for ban in &rule.prohibited_patterns {
-                self.pattern(ban.pattern.as_str(), line);
+                self.pattern(ban.pattern.as_str(), ban.line);
             }
             self.row = row;
         }
@@ -193,6 +196,12 @@ impl Warnings<'_> {
         }
     }
 
+    /// The shapes of a format at its line, and each of its bans at the
+    /// line of the ban's entry. A format that patches a farther entry
+    /// holds the farther entry's bans where the patch writes none, whose
+    /// lines are in another file, and the lowered format doesn't say which
+    /// layer wrote them, so the bans of every patched format stand at its
+    /// own line.
     fn format(&mut self, name: &str, format: &Format, line: usize) {
         let held = self.at.clone();
         self.at.named = Some(format!("format `{name}`"));
@@ -203,7 +212,8 @@ impl Warnings<'_> {
             self.shape(&v.shape, line);
         }
         for ban in &format.prohibited {
-            self.pattern(ban.pattern.as_str(), line);
+            let at = if format.patched { line } else { ban.line };
+            self.pattern(ban.pattern.as_str(), at);
         }
         self.at = held;
     }

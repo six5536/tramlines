@@ -81,14 +81,11 @@ impl Deriver<'_> {
     /// The text of a unit that `rule` fixes, with its key recorded and its
     /// nested blocks written where the kind carries them.
     fn unit_of(&mut self, block: &Block, rule: Option<&Unit>) -> String {
-        // The rule reads the text without its label, which the skeleton
-        // writes again in the words of the host.
-        let text = self.unit_text(block, rule);
-        let (mut text, carried) = self.unlabel(block, rule, text);
+        let (bare, written) = self.written_unit(block, rule);
         if let Some(r) = rule {
-            self.record_capture(block, r, &text);
+            self.record_capture(block, r, &bare);
         }
-        text = self.relabel(block, rule, text, &carried);
+        let mut text = written.unwrap_or(bare);
         // A list item carries its nested blocks beyond its own text,
         // indented to the column of that text.
         // sokf-implements: TLMD_131

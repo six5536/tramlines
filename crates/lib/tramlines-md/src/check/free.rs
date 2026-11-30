@@ -12,20 +12,22 @@ use crate::{grammar::Block as Rule, markdown::BlockKind};
 
 /// Blocks in any order: every admitting rule is tried, and where none is
 /// clean the rule whose refusal the walk keeps claims the block and reports.
+/// A required rule that claims no block is missing at `end`, after the last
+/// block of the body.
 // sokf-implements: TLMD_62
 pub(super) fn match_free(
     c: &mut Checker<'_>,
     rules: &[&Rule],
     docs: &mut Docs<'_>,
     section: Option<usize>,
-    at: usize,
+    end: usize,
 ) {
     // How many claims each rule made, how many repetitions each group
     // holds, which its `min` counts at its next claim, and the line of each
     // rule's first claim.
     let mut used = vec![0usize; rules.len()];
     let mut held = vec![0usize; rules.len()];
-    let mut first = vec![at; rules.len()];
+    let mut first = vec![end; rules.len()];
     let mut di = 0;
     while di < docs.len() {
         let free: Vec<usize> = (0..rules.len())
@@ -129,7 +131,7 @@ pub(super) fn match_free(
                 // sokf-implements: TLMD_152
                 c.emit(
                     &rule.common,
-                    Some(at),
+                    Some(end),
                     "TLMD_152",
                     format!(
                         "{} block is missing",

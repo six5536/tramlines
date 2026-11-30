@@ -41,34 +41,34 @@ registry:
         message: A caption contains no quotation mark and no angle bracket.
       - pattern: '^Planned: '
         message: A caption describes what exists, not a planned change.
-    example: "The file server passes each message that a program writes to the matcher."
+    example: "The thumbnail handler reads the thumbnail from the object store."
   acc-title:
     template: "accTitle: ${:capitalised}"
     prohibited-patterns:
       - pattern: '["<]'
         message: The title of a diagram contains no quotation mark and no angle bracket, because Mermaid reads them as markup.
-    example: "accTitle: The subsystems of the plumbing system"
+    example: "accTitle: The subsystems of the thumbnailer"
   acc-descr:
     template: "accDescr: ${:capitalised}"
     prohibited-patterns:
       - pattern: '["<]'
         message: The description of a diagram contains no quotation mark and no angle bracket, because Mermaid reads them as markup.
-    example: "accDescr: The plumber passes messages between the window system, the editor, and the image viewer."
+    example: "accDescr: The command and the worker make thumbnails with the library. The API server and the worker share the job table and the object store."
   canvas:
     text: 'subgraph canvas[" "]'
     example: '  subgraph canvas[" "]'
   boundary:
     template: 'subgraph ${id:word}["${:phrase}<br/><i>[${:boundary-kind}]</i>"]'
-    example: '    subgraph plumbing["Plumbing system<br/><i>[System]</i>"]'
+    example: '    subgraph system["Thumbnailer<br/><i>[System]</i>"]'
   boundary-style:
     template: "style ${:word} fill:#f6f8fa,stroke:#999999,stroke-dasharray: 5 5"
-    example: "  style plumbing fill:#f6f8fa,stroke:#999999,stroke-dasharray: 5 5"
+    example: "  style system fill:#f6f8fa,stroke:#999999,stroke-dasharray: 5 5"
   box:
     text: "box rgb(246, 248, 250)"
     example: "  box rgb(246, 248, 250)"
   participant:
     template: "participant ${:word} as ${:label}"
-    example: "  participant fsys as File server"
+    example: "  participant runner as Job runner"
   ground-end:
     text: end
     example: "  end"
@@ -95,52 +95,52 @@ registry:
         example: '    user(["User<br/><i>a person</i>"]):::user'
       block:
         template: '${id:word}["${name:label}<br/><i>${what:label}</i>"]:::block'
-        example: '    plumber["Plumber<br/><i>C</i>"]:::block'
+        example: '    worker["Worker<br/><i>crate thumbnailer-worker</i>"]:::block'
       neighbour:
         template: '${id:word}["${name:label}<br/><i>${what:label}</i>"]:::neighbour'
-        example: '    reader["Rules reader<br/><i>C</i>"]:::neighbour'
+        example: '    maker["Thumbnail maker<br/><i>library</i>"]:::neighbour'
       external:
         template: '${id:word}["${name:label}<br/><i>${what:label}</i>"]:::external'
-        example: '    editor["Editor<br/><i>acme</i>"]:::external'
+        example: '    client["Client<br/><i>an HTTP client</i>"]:::external'
       store:
         template: '${id:word}[("${name:label}<br/><i>${what:label}</i>")]:::store'
-        example: '    rules[("Rule sets<br/><i>in memory</i>")]:::store'
+        example: '    jobs[("Job table<br/><i>PostgreSQL</i>")]:::store'
       contract:
         template: '${id:word}{{"${name:label}<br/><i>${what:scope}</i>"}}:::contract'
-        example: '    plumbing{{"Plumbing<br/><i>public</i>"}}:::contract'
+        example: '    service{{"Thumbnail service<br/><i>public</i>"}}:::contract'
       group:
         template: '${id:word}[["${name:label}<br/><i>${what:label}</i>"]]:::group'
-        example: '    fsys[["File server<br/><i>C</i>"]]:::group'
+        example: '    pipeline[["Image pipeline<br/><i>four stages</i>"]]:::group'
   arrow:
     template: '${from:word} ${:flow}|"${:verb-line}<i>${what:label}</i>"| ${to:word}'
     prohibited-patterns:
       - pattern: '\|"[^"<]*(, and |\b(is|are) [a-z]+ by\b)'
-        message: "An arrow's label says what the node at its tail does: draw what the node at its head does as an arrow of its own."
-    example: '    matcher -->|"Reads<br/><i>rule sets</i>"| rules'
+        message: "An arrow's label says only what the node at its tail does to start the exchange. The answer travels back along the same arrow, and an arrow the other way means that the node at its head starts an exchange of its own."
+    example: '    runner -->|"Calls<br/><i>make_thumbnail</i>"| maker'
   class-style:
     template: "classDef ${:class} fill:#${:hex},stroke:#${:hex},color:#${:hex}"
     example: "  classDef block fill:#dae8fc,stroke:#6c8ebf,color:#1a1a1a"
   class-namespace:
     template: "namespace ${:identifier} {"
-    example: "  namespace plumber {"
+    example: "  namespace claim {"
   class-open:
     template: "class ${name:word} {"
-    example: "    class Ruleset {"
+    example: "    class Job {"
   class-declare:
     template: "class ${name:word}"
-    example: "    class Ruleset"
+    example: "    class JobState"
   class-close:
     text: "}"
     example: "  }"
   class-relation:
     template: "${:word} ${:class-relation} ${:word}"
-    example: "  Exec ..> Plumbmsg"
+    example: "  Lease ..> Job"
   class-box-style:
     template: "style ${name:word} fill:#dae8fc,stroke:#6c8ebf,color:#1a1a1a"
-    example: "  style Ruleset fill:#dae8fc,stroke:#6c8ebf,color:#1a1a1a"
+    example: "  style Job fill:#dae8fc,stroke:#6c8ebf,color:#1a1a1a"
   sequence-message:
     template: "${:word}${:message-arrow}${:word}: ${}"
-    example: "  fsys->>matcher: matchruleset(message, rule set)"
+    example: "  runner->>library: make_thumbnail(original, size, format)"
   er-type:
     text: erDiagram
     example: erDiagram
@@ -152,10 +152,10 @@ registry:
     example: flowchart TD
   planned:
     template: "Planned: ${:sentence}"
-    example: "Planned: The matcher reports which pattern failed, so that the `plumb` command can say why a message matched no rule set."
+    example: "Planned: A preset reader will load the presets from the API server's configuration file, as [the issue on size presets][sokf:issue-005-feature-size-presets] describes."
   decision:
     template: "`${:topic}` - ${}. Why: ${}."
-    example: "`File server` - Programs send and receive messages by writing and reading files. Why: a program needs no new mechanism to use the plumber."
+    example: "`Job table, not a message broker` - The worker claims jobs from a PostgreSQL table with `SELECT … FOR UPDATE SKIP LOCKED`. Why: the thumbnailer then needs only its database, with no second service to operate."
   user-story:
     key: id
     template: "${id:requirement-id}: AS ${:indefinite-article} ${}, I WANT ${}, SO THAT ${}."
@@ -166,31 +166,31 @@ registry:
           message: "A user story states a need, so it holds no SHALL, SHOULD, or MUST.",
         },
       ]
-    example: "ST-1: AS A user, I WANT a click on a file name to open the file in the editor, SO THAT I go from a compiler error to the code in one click."
+    example: "ST-1: AS A user, I WANT to make a thumbnail of an image with one command, SO THAT I can get a smaller version of a photo without opening an image editor."
   requirement-ears:
     key: id
     variants:
       ubiquitous:
         template: "${id:criterion-id} [ubiquitous]: the ${} SHALL ${}."
-        example: "PLUMB-4_AC-1 [ubiquitous]: the plumber SHALL queue a message on an open port within 1 ms of the write to `send`."
+        example: "THUMB-6_AC-3 [ubiquitous]: the service SHALL give each thumbnail a random 128-bit key."
       event:
         template: "${id:criterion-id} [event]: WHEN ${}, the ${} SHALL ${}."
-        example: "PLUMB-1_AC-1 [event]: WHEN a program writes a message to `/mnt/plumb/send`, the plumber SHALL deliver the message to the port that the first matching rule set names."
+        example: "THUMB-1_AC-1 [event]: WHEN a client sends an original and a size that the service accepts, the service SHALL respond with `202 Accepted` and the id of a new job in the `queued` state."
       state:
         template: "${id:criterion-id} [state]: WHILE ${}, the ${} SHALL ${}."
-        example: "PLUMB-2_AC-2 [state]: WHILE a program's queue for the port is empty, the plumber SHALL delay its reply to the program's read until a message arrives."
+        example: "THUMB-2_AC-2 [state]: WHILE a job is `done`, the service SHALL include the key of its thumbnail in the response."
       unwanted:
         template: "${id:criterion-id} [unwanted]: IF ${}, THEN the ${} SHALL ${}."
-        example: "PLUMB-1_AC-2 [unwanted]: IF no rule set matches and the message names no port, THEN the plumber SHALL fail the write with the error `no matching plumb rule`."
+        example: "THUMB-1_AC-2 [unwanted]: IF the body is larger than 50 MB, THEN the service SHALL respond with `413 Content Too Large`."
       optional:
         template: "${id:criterion-id} [optional]: WHERE ${}, the ${} SHALL ${}."
-        example: "PLUMB-1_AC-4 [optional]: WHERE the message has a `click` attribute, the plumber SHALL replace the data with the text that the matching rule set's patterns match around the click position."
+        example: "THUMB-1_AC-5 [optional]: WHERE the query includes `format=avif`, the service SHALL add a job for an AVIF thumbnail."
       complex-event:
         template: "${id:criterion-id} [complex]: WHILE ${}, WHEN ${}, the ${} SHALL ${}."
-        example: "PLUMB-1_AC-3 [complex]: WHILE no program has the destination port open, WHEN a message for that port arrives, the plumber SHALL start the program that the rule set's `plumb client` action names."
+        example: "WORK-3_AC-1 [complex]: WHILE the job runner works on a job, WHEN a lease renewal finds that another worker has claimed it, the lease keeper SHALL tell the main loop to stop the job."
       complex-unwanted:
         template: "${id:criterion-id} [complex]: WHILE ${}, IF ${}, THEN the ${} SHALL ${}."
-        example: "PLUMB-3_AC-4 [complex]: WHILE a program has `/mnt/plumb/rules` open for writing, IF a second program opens it for writing, THEN the plumber SHALL fail the open with the error `file already open`."
+        example: "THUMB-6_AC-4 [complex]: WHILE the database can't be reached, IF a request to `POST /jobs` or `GET /jobs/ID` has an API key, THEN the service SHALL respond with `503 Service Unavailable` rather than `401 Unauthorized`."
     prohibited-patterns:
       - pattern: '\bSHALL\b.*\b(and|or|but)\s+((it|then|also)\s+)?([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
         message: "The line joins no weaker requirement to its response, such as `and may` or `or should`: its one requirement is the SHALL."
@@ -207,7 +207,7 @@ registry:
   requirement-property:
     key: id
     template: "${id:property-id} [${:property-shape}]: FOR ANY ${}, the ${} SHALL ${}."
-    example: "PLUMB_P-2 [idempotent]: FOR ANY rules text, the plumber SHALL have the same rule sets after a program writes the text twice as after it writes the text once."
+    example: "LIB_P-5 [idempotent]: FOR ANY original, size, and format, the library SHALL return the same bytes from a second call to `make_thumbnail` as from the first."
     prohibited-patterns:
       - pattern: '\bSHALL\b.*\b(and|or|but)\s+((it|then|also)\s+)?([Ss]hould|[Mm]ust|[Ww]ill|[Mm]ay|[Mm]ight|[Cc]an)\b'
         message: "The line joins no weaker requirement to its response, such as `and may` or `or should`: its one requirement is the SHALL."
@@ -223,7 +223,7 @@ registry:
         message: "A criterion states its response in the active voice."
   requirement-evolution:
     template: "${:evolution-kind}: ${:sentence}"
-    example: "Versioning: The contract has a version number of its own, and the changelog records what each version changes."
+    example: "Deprecation: A deprecated query parameter keeps working for 6 months, and the service sends a `Deprecation` header in each response to a request that uses it."
     prohibited-patterns:
       - pattern: '\bSHALL\b'
         message: "The line describes the part, so it holds no SHALL."
@@ -241,7 +241,7 @@ registry:
         message: "An entry states its change in the active voice."
   requirement-summary:
     pattern: '^[A-Za-z`].*\.$'
-    example: "A write to `/mnt/plumb/send` delivers the message to the port that the first matching rule set names."
+    example: "`POST /jobs` takes an original and a size, creates a job, and responds with the job's id."
     prohibited-patterns:
       - pattern: '\bSHALL\b'
         message: "The line describes the part, so it holds no SHALL."
@@ -264,7 +264,7 @@ registry:
         example: None.
       channel:
         template: "${:channel-name}: ${}."
-        example: "stdout: the rules in use, as text."
+        example: "Return value: a `Thumbnail`, with the encoded bytes, their format, and the thumbnail's width and height in pixels."
     prohibited-patterns:
       - pattern: '\bSHALL\b'
         message: "The line describes the part, so it holds no SHALL."

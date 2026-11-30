@@ -172,7 +172,9 @@ fn uniqueness(c: &mut Checker<'_>, captures: &[Capture], firsts: &[usize]) {
             // sokf-implements: TLMD_198
             let caps: Vec<&Capture> = all.iter().filter(|cap| !cap.repeats).copied().collect();
             if caps.len() > 1 {
-                let at = at_capture(all[0]);
+                // The finding names the rule of the first capture that
+                // clashes, the one whose line its message gives.
+                let at = at_capture(caps[0]);
                 // A body that repeats with its heading (TLMD_151) captures
                 // again the keys of the body it repeats: that is the
                 // heading's fault, and any other repeat is the key's own.
@@ -522,6 +524,7 @@ pub(super) fn key_at(shape: &Shape, name: &str, text: &str) -> Option<Range<usiz
 /// `got`, captured from `squashed`, whose bytes `at` hold the key.
 // sokf-implements: MD-4_AC-11
 // sokf-implements: MD-4_AC-18
+// sokf-implements: MD-4_AC-24
 pub(super) fn capture(
     c: &Checker<'_>,
     unit: &Unit,
@@ -546,6 +549,7 @@ pub(super) fn capture(
         rule_name: rule
             .named_by(&[block.rule_id.as_deref(), c.group_rule.as_deref()])
             .map(str::to_string),
+        rule_line: rule.common.line,
         section,
         pairs: rule.for_each_key_of.clone().map(|with| Paired {
             with,

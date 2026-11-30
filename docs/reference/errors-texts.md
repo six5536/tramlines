@@ -2,97 +2,38 @@
 type: ErrorReference
 id: errors-scaffolds
 title: "Errors: texts that no unit holds"
-description: The errors that tramlines reports for a text that a rule fixes, or a title or an id that a new document takes, where no paragraph or item can hold it or the unit bound to it refuses it.
+description: The errors that tramlines new reports for a title or an id that a new document takes, or a text that a rule fixes, where the heading or the unit bound to it reads it back otherwise or refuses it.
 order: 71
 ---
 
 # Errors: texts that no unit holds
 
-These errors come from a text that a paragraph or an item must read as, and that it can't hold: the `text` that a rule fixes, or the value of a frontmatter key that a rule binds when `tramlines new` writes it into a new document, where no paragraph or item can hold it, or where the unit bound to it refuses it. Section 10 of the Markdown specification defines these errors.
+These errors come from a text that `tramlines new` writes into a new document: the title or the id that you give it, the `const` of a frontmatter key, or the `text` that a rule fixes, where the heading, the paragraph, or the item bound to it reads it back otherwise, or refuses it. Section 10 of the Markdown specification defines these errors.
 
 ## TLMD_277
 
-A paragraph or an item must read as a text that no paragraph or item can hold ([TLMD_277][sokf:tramlines:tramlines-md-spec#tlmd_277]).
+A heading, a paragraph, or an item of a new document reads back otherwise than the text that it must read as ([TLMD_277][sokf:tramlines:tramlines-md-spec#tlmd_277]).
 
 ### Message
 
 ```text
-<file>:<line>: error[TLMD_277]: the `text` of a unit rule holds `<text>`, which no <unit> can hold: it starts <block>
-<file>:<line>: error[TLMD_277]: the `text` of a unit rule is empty, which no <unit> can hold
-<file>:<line>: error[TLMD_277]: the `const` of the frontmatter `<key>` holds `<value>`, which no <unit> can hold: it starts <block>
-error: the new document fails the schema at line <line> of the schema: [TLMD_277] the value that the skeleton writes for the frontmatter `<key>` holds `<value>`, which no <unit> can hold: it starts <block>
+error: the new document fails the schema at line <line> of the schema: [TLMD_277] the value that the skeleton writes for the frontmatter `<key>` holds `<value>`, which the <unit> bound to it can't hold: it reads back as <what>
+error: the new document fails the schema at line <line> of the schema: [TLMD_277] the `text` of a unit rule holds `<text>`, which the <unit> bound to it can't hold: it reads back as <what>
 ```
 
 ### Cause
 
-A paragraph or an item whose rule declares `text` must read as that text, and one whose rule declares `text: { from: <key> }` must read as the value of the frontmatter key. No paragraph or item reads as an empty text, as a text that starts an HTML block, such as `<div>`, or as a text of images alone, such as `![logo](logo.png)`, because the text would make that block instead. A text that starts another kind of block, such as `# x`, is no error: tramlines writes it with a backslash before the character that starts the block.
+`tramlines new` writes each heading, paragraph, and item that the schema binds to a frontmatter value, or whose rule fixes a `text`, with the label that the skeleton writes on the unit, reads the line back as tramlines reads a document, and compares it with the text. Where the text doesn't read back, the message says what it read back as, and an empty text reads `is empty` in place of `holds <value>`. A text that is empty, or holds only an anchor of the form that tramlines generates, such as `<a id="x"></a>`, reads back as `nothing` or as `no text`, because tramlines removes such an anchor from every heading and unit before it reads them. A paragraph that starts with a tag, such as `<div>`, reads back as `an html block`, and one of images alone, such as `![logo](logo.png)`, as `an image block`. A text can also read back as another text: `x <a id="y"></a>` as `` `x` ``, without its anchor, and a value such as `[agent] x`, in a unit whose rule only allows a label, as `` `x` ``, because the unit reads `[agent]` as its label.
 
-`tramlines validate` reports the `text` of a rule, and the `const` of a frontmatter key that a rule binds, as an error on the schema file, at the line of the rule, because no document can pass the rule. A block or a rule whose hard `max` of 0 bans each unit is no such rule, because a document holds none of its units. `tramlines new` reports the title or the id that you give it, and stops with exit code 2, where a paragraph or an item of the new document's states takes its text from that value, whether or not the new document writes that paragraph, because no document with that value can pass.
+A text that starts another kind of block, such as `# x`, is no error: tramlines writes it with a backslash before the character that starts the block. Where the rule declares `label: required`, the skeleton writes the schema's first label before the text, as in `[human] <div>`, which keeps the line a paragraph, so such a text reads back. Where the rule declares `label: optional`, the skeleton writes no label, because a label says who wrote the unit, and a document can leave it out.
+
+The command reads the value back in every heading and unit of the new document's states that is bound to it, whether or not the new document writes that part, because no document with that value can pass, and stops with exit code 2. `tramlines validate` doesn't judge the `text` of a rule or the `const` of a key by how it might read, because a paragraph can start with anything. A text that no document can hold shows in the complete examples beside the schema, which fail with [TL_74][sokf:errors-lines#tl_74] where none of their paragraphs reads as it.
 
 ### Fix
 
-For the `text` of a rule or the `const` of a key, change the schema: write a text that a paragraph or an item can hold, or declare a block of the kind `html` where the part is HTML, or of the kind `image` where it is an image. For a value of `tramlines new`, give another title or id.
+For a value of `tramlines new`, give another title or id. For the `text` of a rule or the `const` of a key, change the schema: write a text that a paragraph or an item reads back, require a label on the rule where the schema declares `labels`, or declare a block of the kind `html` where the part is HTML, or of the kind `image` where it is an image.
 
 ### Example
-
-The fixed notice of this schema is an HTML element:
-
-**`memo.yaml`**
-
-```yaml
-line-limit: 0
-frontmatter:
-  title: {}
-sections:
-  - heading: { from: title }
-    level: 1
-    blocks:
-      - kind: prose
-        each:
-          text: "<div>Internal: do not forward.</div>"
-```
-
-**`memo.example.md`**
-
-```markdown
----
-title: Office move
----
-
-# Office move
-
-Internal: do not forward.
-```
-
-```console
-$ tramlines validate --schema memo.yaml
-memo.example.md:7: error[TL_74]: `Internal: do not forward.` must read `<div>Internal: do not forward.</div>` (schema memo, section "<title>" block 1)
-memo.yaml:10: error[TLMD_277]: the `text` of a unit rule holds `<div>Internal: do not forward.</div>`, which no paragraph can hold: it starts an HTML block
-2 errors, 0 warnings
-[exit 1]
-```
-
-The complete example fails the rule too, because none of its paragraphs can read as the notice. Write the notice as text that a paragraph holds:
-
-**`memo.yaml`**
-
-```yaml
-line-limit: 0
-frontmatter:
-  title: {}
-sections:
-  - heading: { from: title }
-    level: 1
-    blocks:
-      - kind: prose
-        each:
-          text: "Internal: do not forward."
-```
-
-```console
-$ tramlines validate --schema memo.yaml
-0 errors, 0 warnings
-```
 
 In this schema, the first paragraph of each step repeats the title, and the steps have headings that vary, so a new document holds no step:
 
@@ -126,11 +67,11 @@ Lemon cake
 
 ```console
 $ tramlines new --schema recipe.yaml --title '<div>'
-error: the new document fails the schema at line 11 of the schema: [TLMD_277] the value that the skeleton writes for the frontmatter `title` holds `<div>`, which no paragraph can hold: it starts an HTML block
+error: the new document fails the schema at line 11 of the schema: [TLMD_277] the value that the skeleton writes for the frontmatter `title` holds `<div>`, which the paragraph bound to it can't hold: it reads back as an html block
 [exit 2]
 ```
 
-Give the document a title that a paragraph can hold:
+Give the document a title that a paragraph reads back:
 
 ```console
 $ tramlines new --schema recipe.yaml --title 'Lemon cake'
@@ -210,5 +151,6 @@ Example: note.example.md
 <!-- sokf:links -->
 
 [sokf:errors-keys-and-repairs#tlmd_312]: /docs/reference/errors-keys-and-repairs.md#tlmd_312
+[sokf:errors-lines#tl_74]: /docs/reference/errors-lines.md#tl_74
 [sokf:tramlines:tramlines-md-spec#tlmd_277]: /knowledge/spec/tramlines-md-spec.md#tlmd_277
 [sokf:tramlines:tramlines-md-spec#tlmd_324]: /knowledge/spec/tramlines-md-spec.md#tlmd_324

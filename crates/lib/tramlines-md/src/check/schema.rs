@@ -1,14 +1,11 @@
 //! A compiled schema held to itself: the examples of its formats, the
-//! spellings of its regexes, the words of its labels, the texts that its
-//! rules fix, and the entries of the deprecated key `examples`.
+//! spellings of its regexes, the words of its labels, and the entries of the
+//! deprecated key `examples`. The texts that its rules fix are judged where
+//! a skeleton or a repair writes them, by what they read back as.
 
 use super::{Host, example, label, spelling};
 use crate::{
-    Finding, Locator, RepoPath, Severity,
-    derive::unwritable,
-    document::Document,
-    grammar::{Block, Schema, Shape, Text},
-    markdown::Dialect,
+    Finding, Locator, RepoPath, Severity, document::Document, grammar::Schema, markdown::Dialect,
     text,
 };
 
@@ -30,8 +27,6 @@ pub fn check_schema(schema: &Schema, host: &dyn Host, path: &RepoPath, id: &str)
     // sokf-implements: MD-6_AC-11
     findings.extend(spelling::check(schema, path, id));
     findings.extend(same_words(schema, host, path));
-    // sokf-implements: MD-6_AC-12
-    findings.extend(fixed_texts(schema, path));
     // The complete examples live in files of their own, which the host
     // passes to `check_examples`.
     // sokf-implements: TL_147
@@ -45,59 +40,6 @@ pub fn check_schema(schema: &Schema, host: &dyn Host, path: &RepoPath, id: &str)
     }
     findings.extend(entries(schema, host, path, id, &dialect));
     findings
-}
-
-/// A finding for each `text` of a unit rule that no unit of its kind can
-/// hold, such as `<div>` for a paragraph, which starts an HTML block, and
-/// for each `const` of a frontmatter key that such a unit is bound to: no
-/// document passes the rule, so the fault is the schema's. A block or a
-/// rule whose hard `max` of zero bans each unit demands none, so its text
-/// is no fault.
-// sokf-implements: TLMD_277
-fn fixed_texts(schema: &Schema, path: &RepoPath) -> Vec<Finding> {
-    fn walk(schema: &Schema, blocks: Option<&[Block]>, path: &RepoPath, out: &mut Vec<Finding>) {
-        for block in blocks.unwrap_or(&[]) {
-            if block.hard_max() == Some(0) {
-                continue;
-            }
-            walk(schema, block.blocks.as_deref(), path, out);
-            for rule in block.units() {
-                if rule.hard_max() == Some(0) {
-                    continue;
-                }
-                let fixed = match &rule.shape {
-                    Some(Shape::Text(Text::Literal(t))) => {
-                        Some((t.clone(), "the `text` of a unit rule".to_string()))
-                    }
-                    Some(Shape::Text(Text::From(key))) => schema
-                        .core
-                        .constraint(key)
-                        .and_then(|c| c.const_.clone())
-                        .map(|v| (v, format!("the `const` of the frontmatter `{key}`"))),
-                    _ => None,
-                };
-                if let Some((text, subject)) = fixed
-                    && let Err(why) = unwritable(block.kind, &text, &subject)
-                {
-                    out.push(Finding::error(
-                        path.clone(),
-                        Some(rule.common.line),
-                        "TLMD_277",
-                        why,
-                    ));
-                }
-                walk(schema, rule.blocks.as_deref(), path, out);
-            }
-        }
-    }
-    let mut out = Vec::new();
-    if let Some(p) = &schema.preamble {
-        walk(schema, p.blocks.as_deref(), path, &mut out);
-    }
-    for section in &schema.sections {
-        walk(schema, section.blocks.as_deref(), path, &mut out);
-    }
-    out
 }
 
 /// A finding on the schema for each error of each entry of the deprecated

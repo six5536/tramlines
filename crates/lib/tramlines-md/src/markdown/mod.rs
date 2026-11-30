@@ -32,4 +32,4 @@ pub(crate) use slug::id_of;
 pub use slug::slug;
 pub use split::{Split, split_frontmatter};
 pub use tramlines_core::text::{is_slug, is_url};
-pub(crate) use written::{atx_written, escapes, heading_text_of, unit_written};
+pub(crate) use written::{Back, atx_written, escapes, heading_text_of, heading_written};

@@ -23,7 +23,7 @@
 - [Errors: schema types and keys][sokf:errors-schema-types-keys-lifecycle] - The errors that tramlines reports for the types, the keys, and the key derivations of a schema, and how to fix each one.
 - [Errors: the schema][sokf:errors-schema] - The errors that tramlines reports for the YAML, the keys, the values and the regular expressions of a schema file, and how to fix each one.
 - [Errors: headings and sections][sokf:errors-sections] - The errors that tramlines reports for the headings of a document and the sections they open, and how to fix each one.
-- [Errors: texts that no unit holds][sokf:errors-scaffolds] - The errors that tramlines reports for a text that a rule fixes, or a title or an id that a new document takes, where no paragraph or item can hold it or the unit bound to it refuses it.
+- [Errors: texts that no unit holds][sokf:errors-scaffolds] - The errors that tramlines new reports for a title or an id that a new document takes, or a text that a rule fixes, where the heading or the unit bound to it reads it back otherwise or refuses it.
 - [Errors: units][sokf:errors-units] - The errors that tramlines reports for the paragraphs, items, and rows that the rules of a block select and count, and how to fix each one.
 - [Errors][sokf:reference-errors] - How to read an error from tramlines, and where each error is explained.
 - [Schema keys][sokf:reference-schema-keys] - Every key that a markdown schema can use, by the part of the schema that it belongs to.

@@ -75,8 +75,8 @@ code: CART
 ```console
 $ tramlines validate --schema requirements.yaml cart.md
 cart.md:8: error[TLMD_109]: key `CART-2` has no anchor `<a id="cart-2"></a>`
-cart.md:9: error[TL_33]: key `SHOP-1` derives from `SHOP`, which is not `CART`, the value of the frontmatter `code` (schema requirements, rule `reqs`)
 cart.md:9: error[TLMD_109]: key `SHOP-1` has no anchor `<a id="shop-1"></a>`
+cart.md:9: error[TL_33]: key `SHOP-1` derives from `SHOP`, which is not `CART`, the value of the frontmatter `code` (schema requirements, rule `reqs`)
 cart.md:10: error[TLMD_148]: key `CART-2` is captured more than once; it was first captured at line 8 (schema requirements, rule `reqs`)
 4 errors, 0 warnings
 2 fixable with `--fix`

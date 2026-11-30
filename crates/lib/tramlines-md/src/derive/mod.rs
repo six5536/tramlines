@@ -21,4 +21,3 @@ mod units;
 use deriver::Deriver;
 pub use guide::{Guide, guide};
 pub use skeleton::{Refusal, SKELETON_GAPS, derived_title, no_template, skeleton};
-pub(crate) use text::unwritable;

@@ -124,13 +124,14 @@ impl At {
     }
 
     /// The locator of the rule that made a capture, in the section that
-    /// holds it among `sections`.
+    /// holds it among `sections`, at the line of that rule.
+    // sokf-implements: MD-4_AC-25
     pub(crate) fn capture(cap: &Capture, sections: &[&Section]) -> At {
         let section = cap.section.and_then(|j| sections.get(j));
         At {
             region: section.map(|s| format!("section \"{}\"", s.label())),
             rule_id: cap.rule_name.clone(),
-            line: section.map(|s| s.common.line),
+            line: Some(cap.rule_line),
             ..At::default()
         }
     }
@@ -221,8 +222,9 @@ pub(crate) struct Checker<'a> {
     /// text reads (`TLMD_280`).
     pub body: &'a [Rule],
     /// The line and the message of each finding of a fixed text that a
-    /// repair settles (`TLMD_279`).
-    pub settled: Vec<(Option<usize>, String)>,
+    /// repair settles (`TLMD_279`), and whether it is settled without one,
+    /// because the unit reads the text back otherwise.
+    pub settled: Vec<(Option<usize>, String, bool)>,
     /// Each unit that reads as the frontmatter value that its rule binds it
     /// to, whose text is then the value's own (`TLMD_312`).
     pub(super) bound: Vec<Bound>,
@@ -232,7 +234,8 @@ pub(crate) struct Checker<'a> {
     /// (`TLMD_286`).
     pub deferred: Vec<usize>,
     /// How many groups the walk is inside: the repairs that a repetition
-    /// holds back wait for the outermost group to end.
+    /// holds back wait for the outermost group to end, and a block missing
+    /// inside a group stays on the line where its body starts (`TLMD_152`).
     pub group_depth: usize,
 }
 
@@ -641,13 +644,14 @@ pub(crate) fn check_taking(
         .check(&c.doc, c.states, c.options, &c.locator, &mut c.out);
     // A check after the rule's own, such as of a pairing or of the host,
     // can still report on a text that the rule took, which is then no
-    // model either.
+    // model either. A missing block stands after the last block of its
+    // body (TLMD_152) and reports nothing about that block's text.
     // sokf-implements: TL_151
     let findings = &c.out.findings;
     c.taken.retain(|t| {
-        !findings
-            .iter()
-            .any(|f| f.line.is_some_and(|l| (t.line..=t.end_line).contains(&l)))
+        !findings.iter().any(|f| {
+            f.criterion != "TLMD_152" && f.line.is_some_and(|l| (t.line..=t.end_line).contains(&l))
+        })
     });
     (c.out, c.taken)
 }

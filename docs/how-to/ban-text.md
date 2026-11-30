@@ -107,7 +107,7 @@ A ban reads the text in the fixed spelling of its markup, as a shape does: each 
 ## Troubleshooting
 
 - `TL_75`: a line of the document matches a banned pattern. Rewrite the span that the message quotes. If the span is a name, not prose, quote it as code instead. See [TL_75][sokf:errors-lines#tl_75].
-- `TLMD_264`: a pattern names a spelling of markup that the engine never reads. Write it in the fixed spelling. See [TLMD_264][sokf:errors-schema-shapes#tlmd_264].
+- `TLMD_264`: a pattern names a spelling of markup that the engine never reads. The warning stands at the line of the ban's entry, or, for a format that patches a farther one, at the line of the format. Write the pattern in the fixed spelling. See [TLMD_264][sokf:errors-schema-shapes#tlmd_264].
 - `TL_118`: a pattern isn't a valid regular expression in the Rust dialect. For example, the dialect has no lookarounds and no backreferences. See [TL_118][sokf:errors-schema#tl_118].
 
 ## See also

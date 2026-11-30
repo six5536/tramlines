@@ -57,7 +57,9 @@ pub(super) fn schema_formats(schema: &Schema, path: &RepoPath) -> Vec<Finding> {
 }
 
 /// The example of each format of `registry` that `source` wrote, against
-/// its format, reported on `path` at the line of the format or its variant.
+/// its format, reported on `path` at the line of the format or its variant,
+/// and the warnings on its patterns, at the line of the format or of a
+/// ban's entry.
 // sokf-implements: TL_43
 // sokf-implements: TL_65
 pub fn check_formats(

@@ -139,8 +139,8 @@ A list item indented with a tab is read as a code block.
 
 ```console
 $ tramlines validate --schema issue.yaml tab.md
-tab.md: error[TLMD_18]: section `## Review` is missing (schema issue, section "Review")
 tab.md: error[TLMD_18]: section `## Workaround` is missing (schema issue, section "Workaround")
+tab.md: error[TLMD_18]: section `## Review` is missing (schema issue, section "Review")
 2 errors, 0 warnings
 [exit 1]
 ```

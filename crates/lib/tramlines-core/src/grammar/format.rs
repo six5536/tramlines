@@ -389,14 +389,16 @@ pub fn refused_quoting(
 }
 
 /// `Prohibition` is one entry of `prohibited-patterns`: a pattern that no
-/// governed text may match, and the message that states the rule as a fact
-/// about the part.
+/// governed text may match, the message that states the rule as a fact
+/// about the part, and the line of the entry.
 #[derive(Debug, Clone)]
 pub struct Prohibition {
     /// `pattern`: the regex.
     pub pattern: Regex,
     /// `message`: the rule, in one sentence.
     pub message: String,
+    /// The 1-based line of the entry in the file that wrote it.
+    pub line: usize,
 }
 
 /// `prohibitions` reads the entries of `prohibited-patterns` under `node`.
@@ -410,7 +412,11 @@ pub fn prohibitions(node: &Spanned, regexes: &RegexCache) -> Vec<Prohibition> {
         .filter_map(|ban| {
             let pattern = regexes.get(ban.get("pattern")?.as_str()?).ok()?;
             let message = ban.get("message")?.as_str()?.to_string();
-            Some(Prohibition { pattern, message })
+            Some(Prohibition {
+                pattern,
+                message,
+                line: ban.line,
+            })
         })
         .collect()
 }

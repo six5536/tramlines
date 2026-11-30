@@ -1238,7 +1238,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tramlines"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "assert_cmd",
  "boon",
@@ -1254,7 +1254,7 @@ dependencies = [
 
 [[package]]
 name = "tramlines-core"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "proptest",
  "regex",
@@ -1268,7 +1268,7 @@ dependencies = [
 
 [[package]]
 name = "tramlines-md"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "comrak",
  "proptest",

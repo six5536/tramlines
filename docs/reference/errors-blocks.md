@@ -174,6 +174,8 @@ The body of a section lacks a block that the schema requires ([TLMD_152][sokf:tr
 
 The section declares a block that doesn't set `optional: true`, and no block of the document is left to fill it. Either the body contains no block of that kind, or the blocks before it took them all. The first message reports that the body ends before the block. The second reports the same fault in a section that sets `blocks-ordered: false`. Where a block of another kind stands in its place, the engine reports [TLMD_69](#tlmd_69) instead.
 
+The error stands where the missing block goes: on the last line of the last block that the body holds, or on the heading where the body holds no block. A list item that holds no nested block has it on the item's line, and a preamble that holds no block has it on the first line of the body. Inside a `group`, the error stands on the first line of the repetition that lacks the block, or of the item that lacks it, as [the explanation of groups][sokf:explanation-block-matching#groups] shows.
+
 ### Fix
 
 Add the missing block to the document. If the section can leave the block out, set `optional: true` on the block in the schema.
@@ -214,7 +216,7 @@ For the week.
 
 ```console
 $ tramlines validate --schema note.yaml note.md
-note.md:1: error[TLMD_152]: expected a bullet-list block (schema note, section "Groceries" block 2)
+note.md:3: error[TLMD_152]: expected a bullet-list block (schema note, section "Groceries" block 2)
 1 error, 0 warnings
 [exit 1]
 ```
@@ -770,6 +772,7 @@ $ tramlines validate --schema note.yaml note.md
 
 <!-- sokf:links -->
 
+[sokf:explanation-block-matching#groups]: /docs/explanation/block-matching.md#groups
 [sokf:tramlines:tramlines-md-spec#tlmd_146]: /knowledge/spec/tramlines-md-spec.md#tlmd_146
 [sokf:tramlines:tramlines-md-spec#tlmd_147]: /knowledge/spec/tramlines-md-spec.md#tlmd_147
 [sokf:tramlines:tramlines-md-spec#tlmd_152]: /knowledge/spec/tramlines-md-spec.md#tlmd_152

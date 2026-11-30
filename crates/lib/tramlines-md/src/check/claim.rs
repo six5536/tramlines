@@ -213,7 +213,9 @@ pub(crate) fn is_run(kind: BlockKind) -> bool {
 }
 
 /// A body's blocks against declared blocks. `None` means one prose block
-/// of one or more paragraphs; `[]` an empty body.
+/// of one or more paragraphs; `[]` an empty body. `at` is the line where
+/// the body starts: its heading, the first line of the document's body for
+/// the preamble, or its item.
 // sokf-implements: TLMD_39
 // sokf-implements: TLMD_40
 pub(super) fn check_blocks(
@@ -233,9 +235,21 @@ pub(super) fn check_blocks(
         prose_only = default_prose();
         vec![&prose_only]
     };
+    // A block missing once no block is left goes after the last block of
+    // the body, where the writer adds it. The walk can remove that block
+    // from its list, to take it back out of place (TLMD_169), so the line
+    // is read before the walk. Inside a group it stays where the body
+    // starts, because whether the group keeps a repetition reads the errors
+    // on the lines of its opening block (TLMD_71).
+    // sokf-implements: TLMD_152
+    let end = if c.group_depth > 0 {
+        at
+    } else {
+        docs.last().map_or(at, |b| last_line(c, b))
+    };
     let mut docs: Docs<'_> = docs.iter().map(|b| Cow::Borrowed(*b)).collect();
     if ordered {
-        let consumed = c.match_sequence(&rules, &mut docs, 0, section, at, &Outside::default());
+        let consumed = c.match_sequence(&rules, &mut docs, 0, section, end, &Outside::default());
         // Every block a position refused was either claimed by a later
         // position or set aside with its reason, so what is left here is
         // a block too many.
@@ -245,8 +259,23 @@ pub(super) fn check_blocks(
             unclaimed(c, b, matches!(b, Cow::Owned(_)));
         }
     } else {
-        free::match_free(c, &rules, &mut docs, section, at);
+        free::match_free(c, &rules, &mut docs, section, end);
     }
+}
+
+/// The last line of `block`. A region's block holds its open marker alone,
+/// because its content is the host's, so a region ends at its close marker.
+fn last_line(c: &Checker<'_>, block: &Block) -> usize {
+    let region = (block.kind == BlockKind::Region)
+        .then(|| {
+            c.doc
+                .segments
+                .regions
+                .iter()
+                .find(|r| r.open_line == block.line)
+        })
+        .flatten();
+    region.map_or(block.end_line.max(block.line), |r| r.close_line)
 }
 
 /// Report a block that no position claims. The rest of a run
@@ -326,7 +355,9 @@ pub(super) struct Claimed {
 
 impl Checker<'_> {
     /// The number of blocks consumed by the positions of `rules` against `docs` from `start`, in order,
-    /// with what lies `outside` them where they are one repetition of a group.
+    /// with what lies `outside` them where they are one repetition of a group. A position that
+    /// finds no block left is missing at `end`: the last line of the body's last block, or, for
+    /// a repetition of a group, the line of its opening block, which `TLMD_71` reads.
     #[expect(
         clippy::too_many_lines,
         reason = "one pass of the check, a split of which is a refactor of its own"
@@ -337,7 +368,7 @@ impl Checker<'_> {
         docs: &mut Docs<'_>,
         start: usize,
         section: Option<usize>,
-        at: usize,
+        end: usize,
         outside: &Outside<'_>,
     ) -> usize {
         let c = self;
@@ -559,7 +590,7 @@ impl Checker<'_> {
                             Some(b.line),
                             format!("; found {} block", b.kind.spoken_in(&c.host.dialect())),
                         ),
-                        None => (Some(at), String::new()),
+                        None => (Some(end), String::new()),
                     };
                     let at_rule = at_block(&c.at, rule);
                     // sokf-implements: TLMD_152
